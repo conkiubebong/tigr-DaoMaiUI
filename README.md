@@ -2,6 +2,18 @@
 
 Build native interfaces using Tigr widgets, layout and rendering.
 
+## Capabilities
+
+Install with `daomai install tigr-daomaiui`. Imports: `daomaiui` and its subpackages. No external Tigr packages. See the [consumer example](#import).
+
+| Task | Public API | Source owner |
+| --- | --- | --- |
+| Lay out widgets and collect per-frame input and draw commands | `Ui`, `UiInput`, `dct_row_begin`, `dct_row_end` | `daomaiui/core/context.tg`, `daomaiui/core/types.tg`, `daomaiui/containers/row.tg` |
+| Build buttons, line editors, message dialogs and tables | `dcl_push_button`, `din_line_edit`, `ddl_message`, `dvw_table_begin` | `daomaiui/widgets/push_button.tg`, `daomaiui/inputs/line_edit.tg`, `daomaiui/dialogs/message.tg`, `daomaiui/views/table.tg` |
+| Rasterize drawing commands into a framebuffer or present them in a Win32 window | `UiFramebuffer`, `dui_render`, `dui_render_region`, `UiWindow` | `daomaiui/render/raster.tg`, `daomaiui/platform/win32.tg` |
+
+The core sample and fixture are headless on Windows x64 and Linux x64. The Win32 window backend uses Windows system APIs.
+
 ## Install
 
 Run from the consumer project's directory.
@@ -26,7 +38,7 @@ print(dcl_push_button(ui, "Save", 0, False))
 ui.end_frame()
 ```
 
-Save this as `app.tg` and run it after installation. The button returns `0` because the input frame contains no activation. `Ui` manages layout, interaction state and drawing commands. `UiInput` carries the input events and viewport dimensions. `dcl_push_button` lays out and draws a button and returns interaction flags. A platform backend presents the draw list in a window.
+Save this as `app.tg` and run `daomai run app.tg` after installation. The button returns `0` because the input frame contains no activation. `Ui` manages layout, interaction state and drawing commands. `UiInput` carries the input events and viewport dimensions. `dcl_push_button` lays out and draws a button and returns interaction flags. A platform backend presents the draw list in a window.
 
 | Subpackage | Responsibility |
 | --- | --- |

@@ -4,6 +4,18 @@ Generated from the current .tg source tree for **tigr-DaoMaiUI**.
 
 - Distribution/import identifiers: `daomaiui`
 
+## Capabilities
+
+Install with `daomai install tigr-daomaiui`. Imports: `daomaiui` and its subpackages. No external Tigr packages. See the [consumer example](README.md#import).
+
+| Task | Public API | Source owner |
+| --- | --- | --- |
+| Lay out widgets and collect per-frame input and draw commands | `Ui`, `UiInput`, `dct_row_begin`, `dct_row_end` | `daomaiui/core/context.tg`, `daomaiui/core/types.tg`, `daomaiui/containers/row.tg` |
+| Build buttons, line editors, message dialogs and tables | `dcl_push_button`, `din_line_edit`, `ddl_message`, `dvw_table_begin` | `daomaiui/widgets/push_button.tg`, `daomaiui/inputs/line_edit.tg`, `daomaiui/dialogs/message.tg`, `daomaiui/views/table.tg` |
+| Rasterize drawing commands into a framebuffer or present them in a Win32 window | `UiFramebuffer`, `dui_render`, `dui_render_region`, `UiWindow` | `daomaiui/render/raster.tg`, `daomaiui/platform/win32.tg` |
+
+The core sample and fixture are headless on Windows x64 and Linux x64. The Win32 window backend uses Windows system APIs.
+
 ## Source ownership
 
 - `daomaiui/__init__.tg`
