@@ -1,0 +1,4 @@
+
+
+def _din_is_digit(cp: int) -> bool:
+    return cp >= 48 and cp <= 57

@@ -1,0 +1,5 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_TABLE
+
+def _dvw_sticky(v: DvwView) -> bool:
+    return v.sticky_first and v.kind == _DVW_TABLE and len(v.c_log) > 1

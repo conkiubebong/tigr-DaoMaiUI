@@ -1,0 +1,154 @@
+from daomaiui.widgets._shared.abs import _dcl_abs
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.widgets._shared.cos import _dcl_cos
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets._shared.sin import _dcl_sin
+from daomaiui.widgets.constants import DCL_DIAL_VALUE, DCL_DIAL_WRAP
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_state, dss_widget
+from daomaiui.render.paint import DUI_CAP_BUTT, DUI_CAP_ROUND, dui_color_mix
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, DUI_SHADOW_KNOB, Ui
+
+def _dcl_atan2(dy: int, dx: int) -> int:
+    """Angle of the vector (dx, dy) in 24.8 degrees, 0 .. 360, clockwise from
+    +x when y points down (the screen's convention, as `paint_arc`)."""
+    if dx == 0 and dy == 0:
+        return 0
+    ax = _dcl_abs(dx)
+    ay = _dcl_abs(dy)
+    # a = atan(min/max) in degrees * 256 for min/max in 0..1:
+    # 45 t + 15.6 t (1 - t)  (error about 0.2 degree)
+    lo = ay
+    hi = ax
+    if ay > ax:
+        lo = ax
+        hi = ay
+    t = (lo * 1024) // hi
+    a = (45 * 256 * t) // 1024 + (3994 * t * (1024 - t)) // (1024 * 1024)
+    if ay > ax:
+        a = 90 * 256 - a
+    if dx < 0:
+        a = 180 * 256 - a
+    if dy < 0:
+        a = 360 * 256 - a
+    return a % (360 * 256)
+
+# ------------------------------------------------------------------- dial ---
+
+def dcl_dial(ui: Ui, label: str, value: int, lo: int, hi: int, step: int, opts: int, notches: int, size_pt: int, cls: str = "") -> int:
+    """A rotary knob over `lo..hi`: drag round the centre (the value follows
+    the pointer's angle), or with focus Left/Down and Right/Up by `step`,
+    PageUp/PageDown by ten steps, Home/End; the wheel turns it while hovered.
+    The sweep is 270 degrees with the gap at the bottom; DCL_DIAL_WRAP makes
+    it a full circle starting at the top where `hi` wraps back to `lo` (a
+    compass); `notches` marks are painted round the outside (0: none).
+    DCL_DIAL_VALUE writes the value in the middle. Returns the value."""
+    wid = ui.make_id(label)
+    s = ui.px(size_pt)
+    ui.allocate(s, s)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `dial` (its box; `color` is the value arc and the pointer) ---
+    sty = dss_widget(ui, "dial", cls, label, wid, dss_state(ui, wid, False))
+    acc = ui.style.col_accent
+    if sty:
+        acc = dss_color_or(acc)
+        dss_box_begin(ui, x, y, s, s)
+    # --- end ONO-0451 ---
+    ui.interact(wid, x, y, s, s, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    wrap = (opts & DCL_DIAL_WRAP) != 0
+    rng = hi - lo
+    period = rng + 1
+    cx = x * 256 + s * 128
+    cy = y * 256 + s * 128
+    v = value
+    if ui.last.pressed and rng > 0:
+        ang = _dcl_atan2(ui.pointer_y * 256 - cy, ui.pointer_x * 256 - cx)
+        if wrap:
+            rel = (ang - 270 * 256) % (360 * 256)
+            v = lo + ((rel * period + 180 * 256) // (360 * 256)) % period
+        else:
+            rel = (ang - 135 * 256) % (360 * 256)
+            if rel > 270 * 256:
+                if rel - 270 * 256 < 45 * 256:
+                    rel = 270 * 256
+                else:
+                    rel = 0
+            v = lo + (rel * rng + 135 * 256) // (270 * 256)
+    if ui.last.focused:
+        v = v + step * (ui.key_count(DUI_KEY_RIGHT) + ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT) - ui.key_count(DUI_KEY_DOWN))
+        v = v + step * 10 * (ui.key_count(DUI_KEY_PAGE_UP) - ui.key_count(DUI_KEY_PAGE_DOWN))
+        if not wrap:
+            if ui.key_count(DUI_KEY_HOME) > 0:
+                v = lo
+            if ui.key_count(DUI_KEY_END) > 0:
+                v = hi
+    if ui.last.hovered:
+        wy = ui.take_wheel_y()
+        if wy > 0:
+            v = v + step
+        elif wy < 0:
+            v = v - step
+    if wrap:
+        v = lo + (v - lo) % period
+    else:
+        v = _dcl_clamp(v, lo, hi)
+    hov = ui.last.hovered or ui.last.pressed
+    foc = ui.last.focused
+    t1 = _dcl_hover_t(ui, wid, hov)
+    # geometry
+    outer = s * 128 - ui.px(6) * 256
+    tw = ui.px(4) * 256
+    start = 135 * 256
+    sweep = 270 * 256
+    if wrap:
+        start = 270 * 256
+        sweep = 360 * 256
+    ang_v = start + ((v - lo) * sweep) // period
+    if not wrap and rng > 0:
+        ang_v = start + ((v - lo) * sweep) // rng
+    # notches
+    if notches > 1:
+        i = 0
+        cnt = notches - 1
+        if wrap:
+            cnt = notches
+        while i < notches:
+            a = start + (i * sweep) // cnt
+            r0 = outer + tw // 2 + 128
+            r1 = r0 + ui.px(4) * 256
+            ca = _dcl_cos(a)
+            sa = _dcl_sin(a)
+            ui.paint_line(cx + (r0 * ca) // 1024, cy + (r0 * sa) // 1024, cx + (r1 * ca) // 1024, cy + (r1 * sa) // 1024, 256, DUI_CAP_BUTT, ui.style.col_text_dim)
+            i += 1
+    # track and value arcs
+    ui.paint_arc(cx, cy, outer, tw, start, start + sweep - 1, DUI_CAP_ROUND, ui.style.col_border)
+    if ang_v > start:
+        ui.paint_arc(cx, cy, outer, tw, start, ang_v, DUI_CAP_ROUND, acc)
+    # the knob face
+    fr = outer - tw
+    ui.paint_shadow_preset(cx - fr, cy - fr, fr * 2, fr * 2, fr, DUI_SHADOW_KNOB, True)
+    ui.paint_circle(cx, cy, fr, dui_color_mix(ui.style.col_field, ui.style.col_hover, t1))
+    ui.paint_circle_stroke(cx, cy, fr, 256, ui.style.col_border)
+    # the pointer
+    r0 = (fr * 45) // 100
+    r1 = (fr * 82) // 100
+    if (opts & DCL_DIAL_VALUE) != 0:
+        r0 = (fr * 72) // 100
+    cav = _dcl_cos(ang_v)
+    sav = _dcl_sin(ang_v)
+    ui.paint_line(cx + (r0 * cav) // 1024, cy + (r0 * sav) // 1024, cx + (r1 * cav) // 1024, cy + (r1 * sav) // 1024, 512, DUI_CAP_ROUND, acc)
+    if (opts & DCL_DIAL_VALUE) != 0:
+        font = ui.font_of(ui.style.font_small_pt, False)
+        vs = str(v)
+        vw = dui_text_width(vs, font)
+        vh = dui_text_height(font)
+        ui.paint_text(x + (s - vw) // 2, y + (s - vh) // 2, vs, font, ui.style.col_text)
+    if foc and not sty:
+        ui.paint_circle_stroke(cx, cy, outer + tw // 2 + ui.px(5) * 256, 384, ui.style.col_focus)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    chg = v != value
+    ui.last.set_changed(chg)
+    return v

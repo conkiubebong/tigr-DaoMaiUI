@@ -1,0 +1,8 @@
+from daomaiui.widgets.shared_state import _DCL_RULES
+from daomaiui.kit.sheet import dk_sheet_vars
+
+def dcl_sheet(dark: bool = False) -> str:
+    """A complete style sheet for the controls (types in
+    docs/css_types_core.md), light or `dark`, on the palette of
+    `dk_sheet_vars`."""
+    return dk_sheet_vars(dark) + _DCL_RULES

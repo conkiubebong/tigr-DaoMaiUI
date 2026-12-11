@@ -1,0 +1,34 @@
+from daomaiui.widgets._shared.clear import _dcl_clear
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets._shared.press_t import _dcl_press_t
+from daomaiui.render.paint import dui_color_mix
+from daomaiui.core.context import Ui
+
+def _dcl_face4(ui: Ui, wid: int, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, flat: bool, on: int) -> int:
+    hov = ui.last.hovered or ui.last.pressed
+    prs = ui.last.pressed
+    t1 = _dcl_hover_t(ui, wid, hov)
+    t2 = _dcl_press_t(ui, wid, prs)
+    bg0 = ui.style.col_widget
+    bg1 = ui.style.col_widget_hover
+    bg2 = ui.style.col_widget_active
+    if flat:
+        bg1 = ui.style.col_ghost_hover
+        bg0 = _dcl_clear(bg1)
+        bg2 = ui.style.col_widget
+    if on == 1:
+        bg0 = ui.style.col_accent
+        bg1 = ui.style.col_accent_strong
+        bg2 = ui.style.col_accent_strong
+    elif on == 2:
+        bg0 = ui.style.col_widget_active
+        bg1 = ui.style.col_widget_active
+        bg2 = ui.style.col_widget_active
+    c = dui_color_mix(bg0, bg1, t1)
+    bg = dui_color_mix(c, bg2, t2)
+    ui.paint_rrect4(x * 256, y * 256, w * 256, h * 256, tl, tr, br, bl, bg)
+    if on == 1:
+        return ui.style.col_on_accent
+    if on == 2:
+        return ui.style.col_accent
+    return dui_color_mix(ui.style.col_text, ui.style.col_accent, t1)

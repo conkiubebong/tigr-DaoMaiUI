@@ -1,0 +1,17 @@
+from daomaiui.views.model import DvwView
+
+def _dvw_clamp_scroll(v: DvwView):
+    my = v.content_h - v.bh
+    if my < 0:
+        my = 0
+    if v.scroll_y > my:
+        v.scroll_y = my
+    if v.scroll_y < 0:
+        v.scroll_y = 0
+    mx = v.content_w - v.bw
+    if mx < 0:
+        mx = 0
+    if v.scroll_x > mx:
+        v.scroll_x = mx
+    if v.scroll_x < 0:
+        v.scroll_x = 0

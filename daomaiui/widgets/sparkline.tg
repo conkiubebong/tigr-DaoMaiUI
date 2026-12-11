@@ -1,0 +1,97 @@
+from daomaiui.widgets.constants import DCL_SPARK_AREA, DCL_SPARK_BARS
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_widget
+from daomaiui.render.paint import dui_color_with_alpha
+from daomaiui.core.context import Ui
+
+# -------------------------------------------------------------- sparkline ---
+
+def dcl_sparkline(ui: Ui, values: list[int], width_pt: int, height_pt: int, kind: int, color: int, cls: str = "") -> int:
+    """A tiny chart of `values`, scaled between their smallest and largest:
+    DCL_SPARK_LINE (the last point marked), _AREA (the line over a faint
+    fill) or _BARS (bars from zero or the minimum). `color` 0 is the accent.
+    `width_pt` 0 takes the width left. Returns the number of values."""
+    w = ui.px(width_pt)
+    if width_pt == 0:
+        w = ui.available_width()
+    h = ui.px(height_pt)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    n = len(values)
+    col = color
+    if col == 0:
+        col = ui.style.col_accent
+    # --- ONO-0451: type `sparkline` (its box; `color` is the line) ---
+    sty = dss_widget(ui, "sparkline", cls, "", 0, 0)
+    if sty:
+        col = dss_color_or(col)
+        dss_box_begin(ui, x, y, w, h)
+    # --- end ONO-0451 ---
+    pad = ui.px(3)
+    if n > 0:
+        vmin = values[0]
+        vmax = values[0]
+        for v in values:
+            if v < vmin:
+                vmin = v
+            if v > vmax:
+                vmax = v
+        base = vmin
+        if kind == DCL_SPARK_BARS and base > 0:
+            base = 0
+        span = vmax - base
+        if span <= 0:
+            span = 1
+        ih = h - 2 * pad
+        iw = w - 2 * pad
+        if kind == DCL_SPARK_BARS:
+            gap = ui.px(2)
+            bw = (iw - (n - 1) * gap) // n
+            if bw < 1:
+                bw = 1
+                gap = 0
+            i = 0
+            while i < n:
+                bh = ((values[i] - base) * ih) // span
+                if bh < ui.px(1):
+                    bh = ui.px(1)
+                c = dui_color_with_alpha(col, 140)
+                if i == n - 1:
+                    c = col
+                ui.paint_rrect((x + pad + i * (bw + gap)) * 256, (y + pad + ih - bh) * 256, bw * 256, bh * 256, 128, c)
+                i += 1
+        else:
+            xs: list[int] = []
+            ys: list[int] = []
+            i2 = 0
+            while i2 < n:
+                den = n - 1
+                if den < 1:
+                    den = 1
+                px_ = (x + pad) * 256 + (iw * 256 * i2) // den
+                if n == 1:
+                    px_ = (x + w // 2) * 256
+                py_ = (y + pad + ih) * 256 - ((values[i2] - base) * ih * 256) // span
+                xs.append(px_)
+                ys.append(py_)
+                i2 += 1
+            if kind == DCL_SPARK_AREA and n > 1:
+                ax_: list[int] = []
+                ay_: list[int] = []
+                j = 0
+                while j < n:
+                    ax_.append(xs[j])
+                    ay_.append(ys[j])
+                    j += 1
+                ax_.append(xs[n - 1])
+                ay_.append((y + h - pad) * 256)
+                ax_.append(xs[0])
+                ay_.append((y + h - pad) * 256)
+                ui.paint_polygon(ax_, ay_, dui_color_with_alpha(col, 50))
+            if n > 1:
+                ui.paint_polyline(xs, ys, 384, False, col)
+            ui.paint_circle(xs[n - 1], ys[n - 1], ui.px(2) * 256 + 64, col)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(0, x, y, w, h)
+    return n

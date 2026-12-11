@@ -1,0 +1,11 @@
+from daomaiui.text.labels import dui_text_height
+from daomaiui.core.context import Ui
+
+def _dct_row_h(ui: Ui) -> int:
+    """Height of one line of controls (the core's row height)."""
+    h = dui_text_height(ui.font) + 2 * ui.px(ui.style.pad_y_pt)
+    if ui.style.kit_look:
+        c = ui.px(ui.style.control_h_pt)
+        if c > h:
+            return c
+    return h

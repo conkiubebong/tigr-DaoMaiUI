@@ -1,0 +1,4 @@
+from daomaiui.core.context import Ui
+
+def _dct_g(ui: Ui, i: int) -> int:
+    return ui.lay_stack[i]

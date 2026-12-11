@@ -1,0 +1,104 @@
+from daomaiui.widgets.constants import DCL_BB_APPLY, DCL_BB_CANCEL, DCL_BB_CLOSE, DCL_BB_DISCARD, DCL_BB_HELP, DCL_BB_NO, DCL_BB_OK, DCL_BB_RETRY, DCL_BB_SAVE, DCL_BB_YES, DCL_BTN_DEFAULT, DCL_ORDER_MAC, DCL_R_CLICK
+from daomaiui.widgets.push_button import dcl_push_button
+from daomaiui.theme.style_sheet import dss_scope_begin, dss_scope_end
+from daomaiui.text.labels import dui_hash_int, dui_text_width
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------- button box ---
+
+def _dcl_bb_text(b: int) -> str:
+    if b == DCL_BB_OK:
+        return "OK"
+    if b == DCL_BB_CANCEL:
+        return "Cancel"
+    if b == DCL_BB_YES:
+        return "Yes"
+    if b == DCL_BB_NO:
+        return "No"
+    if b == DCL_BB_APPLY:
+        return "Apply"
+    if b == DCL_BB_CLOSE:
+        return "Close"
+    if b == DCL_BB_SAVE:
+        return "Save"
+    if b == DCL_BB_DISCARD:
+        return "Discard"
+    if b == DCL_BB_HELP:
+        return "Help"
+    return "Retry"
+
+def dcl_button_box(ui: Ui, label: str, mask: int, default_btn: int, order: int, cls: str = "") -> int:
+    """A dialog's standard buttons (QDialogButtonBox): `mask` is a bit set of
+    DCL_BB_* (OK, Cancel, Yes, No, Apply, Close, Save, Discard, Help, Retry),
+    right-aligned in the width left. `default_btn` (one DCL_BB_* bit, or 0)
+    gets the default ring and answers Enter while nothing else has focus;
+    Escape answers the rejecting button (Cancel, else Close, else No) while
+    nothing has focus. `order` DCL_ORDER_WINDOWS (OK Cancel ... Help) or
+    DCL_ORDER_MAC (Help ... Discard Cancel OK). Returns the DCL_BB_* bit of
+    the button that fired on this frame, else 0."""
+    wid = ui.make_id(label)
+    font = ui.font_of(ui.style.font_button_pt, False)
+    h = ui.px(ui.style.control_h_pt)
+    padx = ui.px(ui.style.pad_x_pt)
+    gap = ui.px(ui.style.spacing_pt)
+    # the order of the bits
+    seq: list[int] = []
+    if order == DCL_ORDER_MAC:
+        seq = [DCL_BB_HELP, DCL_BB_DISCARD, DCL_BB_NO, DCL_BB_CLOSE, DCL_BB_CANCEL, DCL_BB_RETRY, DCL_BB_APPLY, DCL_BB_SAVE, DCL_BB_YES, DCL_BB_OK]
+    else:
+        seq = [DCL_BB_SAVE, DCL_BB_OK, DCL_BB_YES, DCL_BB_RETRY, DCL_BB_APPLY, DCL_BB_NO, DCL_BB_DISCARD, DCL_BB_CANCEL, DCL_BB_CLOSE, DCL_BB_HELP]
+    shown: list[int] = []
+    widest = ui.px(72)
+    for b in seq:
+        if (mask & b) != 0:
+            shown.append(b)
+            tw = dui_text_width(_dcl_bb_text(b), font) + 2 * padx
+            if tw > widest:
+                widest = tw
+    n = len(shown)
+    total = n * widest + (n - 1) * gap
+    if n == 0:
+        total = 0
+    avail = ui.available_width()
+    lead = avail - total
+    if lead < 0:
+        lead = 0
+    ui.begin_row()
+    dss_scope_begin("button-box", cls, label, 0)     # ONO-0451: `button-box push-button` matches
+    if lead > 0:
+        ui.add_space_px(lead)
+    res = 0
+    bx = 0
+    by = 0
+    reject = 0
+    if (mask & DCL_BB_CANCEL) != 0:
+        reject = DCL_BB_CANCEL
+    elif (mask & DCL_BB_CLOSE) != 0:
+        reject = DCL_BB_CLOSE
+    elif (mask & DCL_BB_NO) != 0:
+        reject = DCL_BB_NO
+    esc_hit = False
+    if reject != 0 and ui.is_enabled() and ui.focus_id == 0:
+        esc_hit = ui.take_cancel()
+    i = 0
+    while i < n:
+        b = shown[i]
+        bid = dui_hash_int(wid, b)
+        ui.next_w = widest
+        opts = 0
+        if b == default_btn:
+            opts = DCL_BTN_DEFAULT
+        r = dcl_push_button(ui, _dcl_bb_text(b) + "##" + str(bid), opts, False)
+        hit = (r & DCL_R_CLICK) != 0
+        if esc_hit and b == reject:
+            hit = True
+        if hit and res == 0:
+            res = b
+        if i == 0:
+            bx = ui.last.x
+            by = ui.last.y
+        i += 1
+    dss_scope_end()                  # ONO-0451
+    ui.end_row()
+    ui.last.reset(wid, bx, by, total, h)
+    return res

@@ -1,0 +1,4 @@
+from daomaiui.widgets._shared.sin import _dcl_sin
+
+def _dcl_cos(deg256: int) -> int:
+    return _dcl_sin(deg256 + 90 * 256)

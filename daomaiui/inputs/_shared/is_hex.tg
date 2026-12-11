@@ -1,0 +1,8 @@
+from daomaiui.inputs._shared.is_digit import _din_is_digit
+
+def _din_is_hex(cp: int) -> bool:
+    if _din_is_digit(cp):
+        return True
+    if cp >= 65 and cp <= 70:
+        return True
+    return cp >= 97 and cp <= 102

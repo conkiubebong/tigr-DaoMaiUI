@@ -1,0 +1,102 @@
+from daomaiui.widgets._shared.clear import _dcl_clear
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets._shared.press_t import _dcl_press_t
+from daomaiui.widgets.constants import DCL_ICON_ARROW_RIGHT
+from daomaiui.widgets.icon import dcl_icon
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_h, dss_content_x, dss_content_y, dss_fit_h, dss_font_or, dss_state, dss_widget
+from daomaiui.render.paint import DUI_STROKE_INSIDE, dui_color_mix
+from daomaiui.text.labels import dui_label_text, dui_text_height
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# --- ONO-0451 ---
+def _dcl_command_link_sheet(ui: Ui, wid: int, title: str, text: str, desc: str, cls: str, f1: int, f2: int) -> bool:
+    """The command link drawn by the sheet (style `command-link` current):
+    its box, the arrow disc in the accent, the title in its `color` / font,
+    the description as part `command-link::desc`."""
+    g1 = dss_font_or(ui, f1)
+    c1 = dss_color_or(ui.style.col_label)
+    did = ui.anim_id(wid, 11)
+    dss_widget(ui, "command-link::desc", cls, title, did, dss_state(ui, wid, False))
+    g2 = dss_font_or(ui, f2)
+    c2 = dss_color_or(ui.style.col_text_dim)
+    dss_widget(ui, "command-link", cls, title, wid, dss_state(ui, wid, False))
+    h1 = dui_text_height(g1)
+    h2 = dui_text_height(g2)
+    ar = ui.px(11)
+    ch = h1
+    if len(desc) > 0:
+        ch = h1 + ui.px(4) + h2
+    if 2 * ar > ch:
+        ch = 2 * ar
+    w = ui.take_width(ui.available_width())
+    h = dss_fit_h(ui, ch, 0)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    dss_box_begin(ui, x, y, w, h)
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cch = dss_content_h()
+    acx = (cx + ar) * 256
+    acy = cy * 256 + cch * 128
+    ui.paint_circle(acx, acy, ar * 256, c1)     # the title's colour
+    dcl_icon(ui, DCL_ICON_ARROW_RIGHT, acx, acy, ar * 256 + 128, ui.style.col_on_accent)
+    tx = cx + 2 * ar + ui.px(10)
+    tb = h1
+    if len(desc) > 0:
+        tb = h1 + ui.px(4) + h2
+    ty = cy + (cch - tb) // 2
+    ui.paint_text(tx, ty, text, g1, c1)
+    if len(desc) > 0:
+        ui.paint_text(tx, ty + h1 + ui.px(4), desc, g2, c2)
+    dss_box_end(ui)
+    return ui.last.clicked
+
+# --- end ONO-0451 ---
+
+
+def dcl_command_link(ui: Ui, title: str, desc: str, cls: str = "") -> bool:
+    """A command link: a title line, a description under it and an arrow at the
+    left; the whole row is the button. Takes the width left in the layout
+    (or `ui.set_next_width`). True on the frame it is clicked."""
+    wid = ui.make_id(title)
+    text = dui_label_text(title)
+    f1 = ui.font_of(ui.style.font_button_pt + 1, True)
+    f2 = ui.font_of(ui.style.font_small_pt, False)
+    h1 = dui_text_height(f1)
+    h2 = dui_text_height(f2)
+    pad = ui.px(10)
+    h = h1 + h2 + ui.px(4) + 2 * pad
+    if len(desc) == 0:
+        h = h1 + 2 * pad
+    # --- ONO-0451 ---
+    if dss_widget(ui, "command-link", cls, title, wid, dss_state(ui, wid, False)):
+        return _dcl_command_link_sheet(ui, wid, title, text, desc, cls, f1, f2)
+    # --- end ONO-0451 ---
+    w = ui.take_width(ui.available_width())
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hov = ui.last.hovered or ui.last.pressed
+    t1 = _dcl_hover_t(ui, wid, hov)
+    t2 = _dcl_press_t(ui, wid, ui.last.pressed)
+    r = ui.px(ui.style.radius_pt) * 256
+    bg = dui_color_mix(_dcl_clear(ui.style.col_ghost_hover), ui.style.col_ghost_hover, t1)
+    bg = dui_color_mix(bg, ui.style.col_widget_active, t2)
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, r, bg)
+    ui.paint_stroke(x * 256, y * 256, w * 256, h * 256, r, 256, DUI_STROKE_INSIDE, dui_color_mix(ui.style.col_line, ui.style.col_accent, t1))
+    ac = dui_color_mix(ui.style.col_accent, ui.style.col_accent_strong, t1)
+    ar = ui.px(11)
+    cx = (x + pad + ar) * 256
+    cy = y * 256 + h * 128
+    ui.paint_circle(cx, cy, ar * 256, ac)
+    dcl_icon(ui, DCL_ICON_ARROW_RIGHT, cx, cy, ar * 256 + 128, ui.style.col_on_accent)
+    tx = x + pad + 2 * ar + ui.px(10)
+    ty = y + pad
+    ui.paint_text(tx, ty, text, f1, dui_color_mix(ui.style.col_label, ui.style.col_accent, t1))
+    if len(desc) > 0:
+        ui.paint_text(tx, ty + h1 + ui.px(4), desc, f2, ui.style.col_text_dim)
+    ui.focus_ring()
+    return ui.last.clicked

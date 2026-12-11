@@ -1,0 +1,10 @@
+from daomaiui.containers._shared.line_share import _dct_line_share
+from daomaiui.core.context import Ui
+
+def dct_spring(ui: Ui, weight: int):
+    """Empty space taking a `weight` share of the room left in the enclosing
+    `dct_row_begin` / `dct_column_begin` (one spring before the last
+    widgets right-aligns them; one on each side centres)."""
+    share = _dct_line_share(ui, weight)
+    if share > 0:
+        ui.add_space_px(share)

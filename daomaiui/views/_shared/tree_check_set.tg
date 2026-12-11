@@ -1,0 +1,41 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_ASKED
+
+def _dvw_tree_check_set(v: DvwView, n: int, st: int):
+    """Check state of node n and its whole known branch; parents follow
+    (all children checked -> checked, none -> unchecked, else partial)."""
+    stack: list[int] = [n]
+    while len(stack) > 0:
+        m = stack.pop()
+        v.t_check[m] = st
+        if (v.t_flags[m] & _DVW_ASKED) != 0:
+            i = v.t_first[m]
+            e = i + v.t_count[m]
+            while i < e:
+                stack.append(i)
+                i += 1
+    p = v.t_parent[n]
+    going = True
+    while going and p >= 0:
+        all2 = True
+        all0 = True
+        i = v.t_first[p]
+        e = i + v.t_count[p]
+        while i < e:
+            if v.t_check[i] != 2:
+                all2 = False
+            if v.t_check[i] != 0:
+                all0 = False
+            i += 1
+        ps = 1
+        if all2:
+            ps = 2
+        elif all0:
+            ps = 0
+        if ps == v.t_check[p]:
+            going = False
+        else:
+            v.t_check[p] = ps
+            p = v.t_parent[p]
+    v.check_changed = True
+    v.check_key = v.t_key[n]

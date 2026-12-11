@@ -1,0 +1,8 @@
+from daomaiui.widgets._shared.face4 import _dcl_face4
+from daomaiui.core.context import Ui
+
+# Face of a button at the pixel rectangle; reads hover / press from `ui.last`
+# (call right after `interact`). `on`: 0 plain, 1 solid accent, 2 soft accent.
+# Returns the foreground colour.
+def _dcl_face(ui: Ui, wid: int, x: int, y: int, w: int, h: int, r: int, flat: bool, on: int) -> int:
+    return _dcl_face4(ui, wid, x, y, w, h, r, r, r, r, flat, on)

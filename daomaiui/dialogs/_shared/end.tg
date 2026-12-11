@@ -1,0 +1,35 @@
+from daomaiui.dialogs.shared_state import _DDL_STACK
+from daomaiui.theme.style_sheet import dss_box_end, dss_scope_end
+from daomaiui.kit.modal import dk_end_modal
+from daomaiui.core.context import DUI_MEM_CONTENT_H, Ui, _DUI_MOD_STRIDE
+
+def _ddl_end(ui: Ui):
+    sty = 0
+    if len(_DDL_STACK) > 0:
+        sty = _DDL_STACK.pop()
+    if sty == 0:
+        dk_end_modal(ui)
+        return
+    ui.pop_layout_measure()
+    body = ui.ah
+    ui.id_stack.pop()
+    ui.pop_clip()
+    dss_box_end(ui)
+    dss_scope_end()
+    mb = len(ui.mods) - _DUI_MOD_STRIDE
+    mid = ui.mods[mb]
+    x = ui.mods[mb + 1]
+    y = ui.mods[mb + 2]
+    w = ui.mods[mb + 3]
+    h = ui.mods[mb + 4]
+    i = 0
+    while i < _DUI_MOD_STRIDE:
+        ui.mods.pop()
+        i += 1
+    ui._layer_end()
+    # (the body is measured under the header: the header is added back when
+    # the box is sized)
+    if body != ui.mem_get(mid, DUI_MEM_CONTENT_H, -1):
+        ui.mem_set(mid, DUI_MEM_CONTENT_H, body)
+        ui.request_repaint(0)
+    ui._reset_last(mid, x, y, w, h)

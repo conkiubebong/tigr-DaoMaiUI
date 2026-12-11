@@ -1,0 +1,24 @@
+from daomaiui.containers._shared.bottom import _dct_bottom
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_M_LINE
+from daomaiui.core.context import DUI_DIR_VERTICAL, Ui
+
+def _dct_line_begin(ui: Ui, label: str, direction: int, size: int):
+    lid = ui.make_id(label)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    br = _dct_lay(ui, 7)
+    fixed = ui.mem_get(lid, _DCT_K_A, 0)
+    weights = ui.mem_get(lid, _DCT_K_B, 0)
+    free = size - fixed
+    if free < 0:
+        free = 0
+    old = _dct_bottom(ui)
+    if direction == DUI_DIR_VERTICAL:
+        _dct_set_bottom(ui, y + size)
+    ui.push_layout_at(direction, x, y, br)
+    # id, dir, x, y, size, free, weights last frame, weights so far, given so far, stretched px, old bottom
+    rec: list[int] = [lid, direction, x, y, size, free, weights, 0, 0, 0, old]
+    _dct_push(ui, rec, _DCT_M_LINE)

@@ -1,0 +1,9 @@
+
+
+# ================================================================== sliders ===
+
+def _dcl_pos(v: int, lo: int, rng: int, span: int) -> int:
+    """Pixel distance from the start of the travel for value `v`."""
+    if rng <= 0 or span <= 0:
+        return 0
+    return ((v - lo) * span + rng // 2) // rng

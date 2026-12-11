@@ -1,0 +1,8 @@
+from daomaiui.containers.constants import DCT_FILL
+from daomaiui.containers.space_below import dct_space_below
+from daomaiui.core.context import Ui
+
+def _dct_height(ui: Ui, h_pt: int) -> int:
+    if h_pt == DCT_FILL or h_pt == 0:
+        return dct_space_below(ui)
+    return ui.px(h_pt)

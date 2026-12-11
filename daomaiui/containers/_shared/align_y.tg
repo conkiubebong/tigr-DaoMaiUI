@@ -1,0 +1,12 @@
+from daomaiui.containers.constants import DCT_ALIGN_TOP, DCT_ALIGN_VCENTER
+from daomaiui.containers.shared_state import _DCT_K_CH
+from daomaiui.core.context import Ui
+
+def _dct_align_y(ui: Ui, cid: int, y: int, h: int, align: int) -> int:
+    va = align & 48
+    if va == 0 or va == DCT_ALIGN_TOP:
+        return y
+    ch = ui.mem_get(cid, _DCT_K_CH, 0)
+    if va == DCT_ALIGN_VCENTER:
+        return y + (h - ch) // 2
+    return y + h - ch

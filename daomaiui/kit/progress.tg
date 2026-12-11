@@ -1,0 +1,63 @@
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_box_fx, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_fit_h, dss_fit_w, dss_widget
+from daomaiui.core.context import Ui
+
+# --- ONO-0451: a bar with a chunk drawn by the sheet ---
+def dk_bar_sheet(ui: Ui, cls: str, label: str, wid: int, chunk: str, x: int, y: int, w: int, h: int, permille: int, state: int):
+    """The box of the styled bar (current style) at the pixel rectangle and
+    its chunk, part `chunk` (id `anim_id(wid, 11)`), over `permille` of the
+    content box (the accent when the sheet does not style the chunk)."""
+    dss_box_begin(ui, x, y, w, h)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    ch = dss_content_h()
+    fw = (cw * 256 * permille) // 1000
+    if fw > 0:
+        if dss_widget(ui, chunk, cls, label, ui.anim_id(wid, 11), state):
+            dss_box_fx(ui, cx * 256, cy * 256, fw, ch * 256)
+            dss_box_end(ui)
+        else:
+            ui.paint_rrect(cx * 256, cy * 256, fw, ch * 256, ch * 128, ui.style.col_accent)
+    dss_box_end(ui)
+
+# --- end ONO-0477 ---
+
+
+def dk_progress(ui: Ui, label: str, permille: int, cls: str = ""):
+    """Progress bar, `style.progress_h_pt` high, radius half its height; the
+    filled part glides to a new value over `style.anim_slow_ms`. Width
+    `style.slider_w_pt` unless `ui.set_next_width` / `_fill`. `label` is
+    only its id. [ONO-0451] Sheet type `progress` (the track), part
+    `progress::chunk` (the filled part)."""
+    wid = ui.make_id(label)
+    h = ui.px(ui.style.progress_h_pt)
+    dw = ui.px(ui.style.slider_w_pt)
+    # --- ONO-0451 ---
+    sty = dss_widget(ui, "progress", cls, label, wid, 0)
+    if sty:
+        h = dss_fit_h(ui, 0, h)
+        dw = dss_fit_w(ui, 0, dw)
+    # --- end ONO-0451 ---
+    w = ui.take_width(dw)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    p = permille
+    if p < 0:
+        p = 0
+    if p > 1000:
+        p = 1000
+    a1 = ui.anim_id(wid, 1)
+    shown = ui.animate_value(a1, p, ui.style.anim_slow_ms)
+    # --- ONO-0451 ---
+    if sty:
+        dss_widget(ui, "progress", cls, label, wid, 0)
+        dk_bar_sheet(ui, cls, label, wid, "progress::chunk", x, y, w, h, shown, 0)
+        ui.last.reset(wid, x, y, w, h)
+        return
+    # --- end ONO-0451 ---
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, h * 128, ui.style.col_line)
+    fw = (w * 256 * shown) // 1000
+    if fw > 0:
+        ui.paint_rrect(x * 256, y * 256, fw, h * 256, h * 128, ui.style.col_accent)
+    ui.last.reset(wid, x, y, w, h)

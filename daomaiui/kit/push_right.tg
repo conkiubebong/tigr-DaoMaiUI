@@ -1,0 +1,8 @@
+from daomaiui.core.context import Ui
+
+def dk_push_right(ui: Ui, w: int):
+    """In a row: move the cursor so that a widget `w` pixels wide placed
+    next ends at the right edge of the room left."""
+    room = ui.available_width() - w
+    if room > 0:
+        ui.add_space_px(room)

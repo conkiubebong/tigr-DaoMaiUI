@@ -1,0 +1,11 @@
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_K_D, _DCT_K_E, _DCT_K_F
+from daomaiui.core.context import Ui
+
+def _dct_menu_close(ui: Ui, mb: int):
+    if ui.mem_get(mb, _DCT_K_A, -1) >= 0:
+        ui.mem_set(mb, _DCT_K_A, -1)
+        ui.mem_set(mb, _DCT_K_B, 0)
+        ui.mem_set(mb, _DCT_K_D, 0)
+        ui.mem_set(mb, _DCT_K_E, 0)
+        ui.focus_id = ui.mem_get(mb, _DCT_K_F, 0)
+        ui.request_repaint(0)

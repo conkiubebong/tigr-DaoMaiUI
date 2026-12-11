@@ -1,0 +1,6 @@
+
+
+def _din_upper_cp(cp: int) -> int:
+    if cp >= 97 and cp <= 122:
+        return cp - 32
+    return cp

@@ -1,0 +1,13 @@
+from daomaiui.text.labels import dui_text_height
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------- frame setup ---
+
+def _dvw_default_row_h(ui: Ui) -> int:
+    th = dui_text_height(ui.font)
+    rh = th + 2 * ui.px(ui.style.pad_y_pt) - ui.px(2)
+    if ui.style.kit_look:
+        k = ui.px(30)
+        if k > rh:
+            rh = k
+    return rh

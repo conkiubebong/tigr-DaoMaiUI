@@ -1,0 +1,337 @@
+from daomaiui.dialogs._shared.begin import _ddl_begin
+from daomaiui.dialogs._shared.deco import _ddl_deco
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.focus_done import _ddl_focus_done
+from daomaiui.dialogs._shared.focus_widget import _ddl_focus_widget
+from daomaiui.dialogs._shared.footer import _ddl_footer
+from daomaiui.dialogs._shared.is_top import _ddl_is_top
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs._shared.note import _ddl_note
+from daomaiui.dialogs._shared.password_field import _ddl_password_field
+from daomaiui.dialogs._shared.pt import _ddl_pt
+from daomaiui.dialogs.constants import DDL_BTN_CANCEL, DDL_BTN_OK
+from daomaiui.dialogs.modal import ddl_open
+from daomaiui.dialogs.shared_state import _DDL_K_A
+from daomaiui.kit.constants import DK_BTN_PLAIN, DK_ICON_MINUS, DK_ICON_PLUS
+from daomaiui.kit.button import dk_button_icon
+from daomaiui.kit.text_field import dk_text_field
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.text.layout import DUI_ALIGN_LEFT
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_UP
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------ input dialogs ---
+
+class DdlInput:
+    """The value of an input dialog, kept by the application: `text` for the
+    text dialog (and the edited text of the number dialogs), `ival` for the
+    number dialogs (a whole number, or a fixed-point number scaled by
+    10^decimals), `index` for the item dialog (-1: none chosen)."""
+    text: str
+    ival: int
+    index: int
+
+    def __init__(self):
+        self.text = ""
+        self.ival = 0
+        self.index = -1
+
+def ddl_text_valid(text: str, required: bool, max_len: int) -> bool:
+    """The simple rule of the text dialog: not empty when `required`, at
+    most `max_len` characters when `max_len` > 0."""
+    if required and len(text) == 0:
+        return False
+    if max_len > 0 and len(text) > max_len:
+        return False
+    return True
+
+def ddl_number_valid(s: str, decimals: int) -> bool:
+    """`s` is a number: optional sign, digits, and when `decimals` > 0 an
+    optional point with at most `decimals` digits after it."""
+    n = len(s)
+    if n == 0:
+        return False
+    i = 0
+    c0 = ord(s[0])
+    if c0 == 45 or c0 == 43:
+        i = 1
+    digits = 0
+    frac = -1
+    while i < n:
+        c = ord(s[i])
+        if c == 46 and decimals > 0 and frac < 0:
+            frac = 0
+        elif c >= 48 and c <= 57:
+            digits += 1
+            if frac >= 0:
+                frac += 1
+        else:
+            return False
+        i += 1
+    if digits == 0 or digits > 15 or frac > decimals:
+        return False
+    return True
+
+def ddl_number_value(s: str, decimals: int) -> int:
+    """The value of a valid number text, scaled by 10^decimals ("2.5", 2
+    gives 250). 0 for an invalid text."""
+    if not ddl_number_valid(s, decimals):
+        return 0
+    n = len(s)
+    neg = False
+    i = 0
+    c0 = ord(s[0])
+    if c0 == 45:
+        neg = True
+        i = 1
+    elif c0 == 43:
+        i = 1
+    v = 0
+    frac = -1
+    while i < n:
+        c = ord(s[i])
+        if c == 46:
+            frac = 0
+        else:
+            if frac < 0 or frac < decimals:
+                v = v * 10 + (c - 48)
+            if frac >= 0:
+                frac += 1
+        i += 1
+    if frac < 0:
+        frac = 0
+    while frac < decimals:
+        v = v * 10
+        frac += 1
+    if neg:
+        return 0 - v
+    return v
+
+def ddl_number_text(v: int, decimals: int) -> str:
+    """`v` (scaled by 10^decimals) as text with `decimals` digits after the
+    point."""
+    if decimals <= 0:
+        return str(v)
+    neg = v < 0
+    a = v
+    if neg:
+        a = 0 - v
+    scale = 1
+    k = 0
+    while k < decimals:
+        scale = scale * 10
+        k += 1
+    ip = a // scale
+    fp = a - ip * scale
+    fs = str(fp)
+    while len(fs) < decimals:
+        fs = "0" + fs
+    out = str(ip) + "." + fs
+    if neg:
+        out = "-" + out
+    return out
+
+def ddl_input_text_open(ui: Ui, id: str, st: DdlInput, initial: str):
+    """Open the text dialog `id` editing `st.text`, starting from `initial`."""
+    st.text = initial
+    ddl_open(ui, id)
+    k = _ddl_key(ui, id)
+    ui.mem_set(k, _DDL_K_A, len(initial))
+
+def ddl_input_text(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, hint: str, password: bool, required: bool, max_len: int, cls: str = "") -> int:
+    """A text input dialog (QInputDialog::getText): `prompt`, a field with a
+    `hint` while empty, optionally in password mode (bullets). The rule:
+    `required` (not empty) and `max_len` (0: unlimited; typing stops there).
+    OK is disabled while the text breaks the rule. The text is `st.text`
+    after OK. Returns OK, Cancel (also Escape and the header close button)
+    or 0."""
+    s = _ddl_begin(ui, id, title, 360, "input text", cls)
+    if s == 0:
+        return 0
+    if s == 2:
+        return DDL_BTN_CANCEL
+    fid = ui.make_id("##value")
+    ui.label_wrap(prompt, DUI_ALIGN_LEFT)
+    _ddl_focus_widget(ui, id, fid)
+    ui.set_next_width_fill()
+    if password:
+        st.text = _ddl_password_field(ui, id, st.text, hint)
+    else:
+        st.text = dk_text_field(ui, "##value", st.text, hint)
+    _ddl_focus_done(ui, id, fid)
+    if max_len > 0 and len(st.text) > max_len:
+        st.text = st.text[0:max_len]
+    ok = ddl_text_valid(st.text, required, max_len)
+    if not ok and len(st.text) > 0:
+        _ddl_note(ui, "At most " + str(max_len) + " characters", ui.style.col_danger)
+    dis = 0
+    if not ok:
+        dis = DDL_BTN_OK
+    res = _ddl_footer(ui, id, DDL_BTN_OK | DDL_BTN_CANCEL, DDL_BTN_OK, dis, False, cls)
+    _ddl_end(ui)
+    if res != 0:
+        return _ddl_finish(ui, id, res)
+    return 0
+
+def ddl_input_number_open(ui: Ui, id: str, st: DdlInput, initial: int, decimals: int):
+    """Open the number dialog `id` (`ddl_input_int` / `ddl_input_float`)
+    starting from `initial` (scaled by 10^decimals)."""
+    st.ival = initial
+    st.text = ddl_number_text(initial, decimals)
+    ddl_open(ui, id)
+
+def ddl_input_int_open(ui: Ui, id: str, st: DdlInput, initial: int):
+    ddl_input_number_open(ui, id, st, initial, 0)
+
+def ddl_input_float_open(ui: Ui, id: str, st: DdlInput, initial: int, decimals: int):
+    ddl_input_number_open(ui, id, st, initial, decimals)
+
+def _ddl_number(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, lo: int, hi: int, step: int, decimals: int, cls: str) -> int:
+    s = _ddl_begin(ui, id, title, 360, "input number", cls)
+    if s == 0:
+        return 0
+    if s == 2:
+        return DDL_BTN_CANCEL
+    fid = ui.make_id("##value")
+    ui.label_wrap(prompt, DUI_ALIGN_LEFT)
+    ui.begin_row()
+    _ddl_focus_widget(ui, id, fid)
+    ui.set_next_width(150)
+    st.text = dk_text_field(ui, "##value", st.text, "")
+    focused = ui.last.focused
+    _ddl_focus_done(ui, id, fid)
+    ok = ddl_number_valid(st.text, decimals)
+    val = 0
+    if ok:
+        val = ddl_number_value(st.text, decimals)
+        if val < lo or val > hi:
+            ok = False
+    delta = 0
+    if dk_button_icon(ui, "##dec", DK_BTN_PLAIN, DK_ICON_MINUS):
+        delta = 0 - step
+    if dk_button_icon(ui, "##inc", DK_BTN_PLAIN, DK_ICON_PLUS):
+        delta = step
+    if focused:
+        delta = delta + step * (ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_DOWN))
+    ui.end_row()
+    if delta != 0:
+        nv = val + delta
+        if not ok and not ddl_number_valid(st.text, decimals):
+            nv = lo
+        if nv < lo:
+            nv = lo
+        if nv > hi:
+            nv = hi
+        st.text = ddl_number_text(nv, decimals)
+        val = nv
+        ok = True
+    _ddl_note(ui, "From " + ddl_number_text(lo, decimals) + " to " + ddl_number_text(hi, decimals), ui.style.col_text_dim)
+    if not ok and len(st.text) > 0:
+        _ddl_note(ui, "Enter a number from " + ddl_number_text(lo, decimals) + " to " + ddl_number_text(hi, decimals), ui.style.col_danger)
+    dis = 0
+    if not ok:
+        dis = DDL_BTN_OK
+    res = _ddl_footer(ui, id, DDL_BTN_OK | DDL_BTN_CANCEL, DDL_BTN_OK, dis, False, cls)
+    _ddl_end(ui)
+    if res != 0:
+        if res == DDL_BTN_OK:
+            st.ival = val
+        return _ddl_finish(ui, id, res)
+    return 0
+
+def ddl_input_int(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, lo: int, hi: int, step: int, cls: str = "") -> int:
+    """A whole-number input dialog: a field plus minus / plus buttons
+    (Up / Down in the field too), range `lo`..`hi`, `step`. OK is disabled
+    while the text is not a number in range. The value is `st.ival` after
+    OK."""
+    return _ddl_number(ui, id, st, title, prompt, lo, hi, step, 0, cls)
+
+def ddl_input_float(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, lo: int, hi: int, step: int, decimals: int, cls: str = "") -> int:
+    """A decimal-number input dialog; `lo`, `hi`, `step` and the value
+    (`st.ival`) are fixed point scaled by 10^`decimals` (2 decimals: 150 is
+    1.50). The text takes at most `decimals` digits after the point."""
+    return _ddl_number(ui, id, st, title, prompt, lo, hi, step, decimals, cls)
+
+def ddl_input_item_open(ui: Ui, id: str, st: DdlInput, index: int):
+    """Open the item dialog `id` with item `index` chosen (-1: none)."""
+    st.index = index
+    ddl_open(ui, id)
+    k = _ddl_key(ui, id)
+    ui.mem_set(k, _DDL_K_A, 1)
+
+def ddl_input_item(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, items: list[str], cls: str = "") -> int:
+    """A choose-from-a-list dialog: `prompt` over a scrolling list; click,
+    Up / Down / Home / End choose (`st.index`), a double click or Enter is
+    OK. OK is disabled while nothing is chosen."""
+    s = _ddl_begin(ui, id, title, 360, "input item", cls)
+    if s == 0:
+        return 0
+    if s == 2:
+        return DDL_BTN_CANCEL
+    n = len(items)
+    ui.label_wrap(prompt, DUI_ALIGN_LEFT)
+    rowh = ui.px(ui.style.menu_row_h_pt)
+    viewh = rowh * 6 + ui.px(6)
+    idx = st.index
+    if idx >= n:
+        idx = n - 1
+    top = _ddl_is_top(ui, id)
+    moved = False
+    if top and n > 0:
+        if ui.raw_key_downs(DUI_KEY_DOWN) > 0:
+            idx = idx + ui.raw_key_downs(DUI_KEY_DOWN)
+            moved = True
+        if ui.raw_key_downs(DUI_KEY_UP) > 0:
+            idx = idx - ui.raw_key_downs(DUI_KEY_UP)
+            if idx < 0:
+                idx = 0
+            moved = True
+        if ui.raw_key_downs(DUI_KEY_HOME) > 0:
+            idx = 0
+            moved = True
+        if ui.raw_key_downs(DUI_KEY_END) > 0:
+            idx = n - 1
+            moved = True
+        if idx >= n:
+            idx = n - 1
+        if idx < 0 and moved:
+            idx = 0
+    if moved:
+        off = ui.scroll_offset_y("items")
+        if idx * rowh < off:
+            off = idx * rowh
+        if (idx + 1) * rowh > off + viewh - ui.px(6):
+            off = (idx + 1) * rowh - viewh + ui.px(6)
+        ui.set_scroll_y("items", off)
+    ui.begin_scroll("items", 0, _ddl_pt(ui, viewh))
+    bx = ui.ax
+    by = ui.ay
+    bw = ui.aw
+    bh = ui.ah
+    if not _ddl_deco(ui, "dialog::list", "items", ui.make_id("##items"), 0, bx, by, bw, bh):
+        ui.paint_rrect(bx * 256, by * 256, bw * 256, bh * 256, ui.px(ui.style.radius_pt) * 256, ui.style.col_field)
+        ui.paint_stroke(bx * 256, by * 256, bw * 256, bh * 256, ui.px(ui.style.radius_pt) * 256, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+    ui.add_space_px(ui.px(3) - ui.px(ui.style.spacing_pt))
+    dbl = False
+    i = 0
+    while i < n:
+        ui.push_id_int(i)
+        if ui.selectable(items[i], i == idx):
+            idx = i
+            if ui.last.double_clicked:
+                dbl = True
+        ui.pop_id()
+        i += 1
+    ui.end_scroll()
+    st.index = idx
+    dis = 0
+    if idx < 0 or idx >= n:
+        dis = DDL_BTN_OK
+    res = _ddl_footer(ui, id, DDL_BTN_OK | DDL_BTN_CANCEL, DDL_BTN_OK, dis, False, cls)
+    if res == 0 and dbl and dis == 0:
+        res = DDL_BTN_OK
+    _ddl_end(ui)
+    if res != 0:
+        return _ddl_finish(ui, id, res)
+    return 0

@@ -1,0 +1,8 @@
+from daomaiui.theme.style_sheet import DSS_DISABLED
+from daomaiui.core.context import Ui
+
+def _dvw_sheet_state(ui: Ui) -> int:
+    """DISABLED inside a disabled scope, else 0."""
+    if ui.is_enabled():
+        return 0
+    return DSS_DISABLED

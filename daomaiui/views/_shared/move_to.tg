@@ -1,0 +1,24 @@
+from daomaiui.views._shared.set_current import _dvw_set_current
+from daomaiui.views.constants import DVW_SELECTION_EXTENDED
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import _dvw_select
+from daomaiui.core.context import Ui
+
+def _dvw_move_to(ui: Ui, v: DvwView, r: int, c: int, shift: bool, ctrl: bool):
+    if v.n_rows <= 0:
+        return
+    if r < 0:
+        r = 0
+    if r > v.n_rows - 1:
+        r = v.n_rows - 1
+    ext = v.selection == DVW_SELECTION_EXTENDED
+    _dvw_set_current(v, r, c)
+    if shift and ext:
+        how = 2
+        if ctrl:
+            how = 3
+        _dvw_select(v, r, c, how)
+    elif ctrl and ext:
+        pass
+    else:
+        _dvw_select(v, r, c, 0)

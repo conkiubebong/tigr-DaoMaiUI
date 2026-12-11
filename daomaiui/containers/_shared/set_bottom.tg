@@ -1,0 +1,6 @@
+from daomaiui.containers.shared_state import _DCT_K_BOTTOM, _DCT_K_FRAME, _DCT_ROOT
+from daomaiui.core.context import Ui
+
+def _dct_set_bottom(ui: Ui, b: int):
+    ui.mem_set(_DCT_ROOT, _DCT_K_FRAME, ui.frame_no)
+    ui.mem_set(_DCT_ROOT, _DCT_K_BOTTOM, b)

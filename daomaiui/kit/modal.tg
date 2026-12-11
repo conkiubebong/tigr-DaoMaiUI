@@ -1,0 +1,101 @@
+from daomaiui.kit._shared.t256 import _dk_t256
+from daomaiui.kit._shared.text_in import _dk_text_in
+from daomaiui.kit.constants import DK_ICON_CLOSE
+from daomaiui.kit.icon import dk_icon
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font_or, dss_part, dss_state, dss_widget
+from daomaiui.render.paint import DUI_STROKE_INSIDE, dui_color_mix
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, Ui
+
+# --- ONO-0451: dialog chrome drawn by the sheet ---
+def _dk_modal_sheet(ui: Ui, mwid: int, name: str, title: str, cls: str, x: int, y: int, w: int, hh: int):
+    """The styled chrome (style `modal` current): its box over the panel
+    of `ui.begin_modal` (painted at once: the body is not transformed),
+    the header `modal::header` with the title in its `color`, and the
+    close button `modal::close`."""
+    dss_box_begin(ui, x, y, w, ui.cont_h)
+    dss_box_end(ui)
+    hid = ui.anim_id(mwid, 11)
+    font = ui.font_of(ui.style.font_heading_pt, True)
+    ink = ui.style.col_on_accent
+    if dss_part(ui, "modal::header", cls, name, hid, 0, x, y, w, hh):
+        f = dss_font_or(ui, font)
+        _dk_text_in(ui, dss_content_x(), dss_content_y(), dss_content_w(), dss_content_h(), title, f, dss_color_or(ink), 0)
+        dss_box_end(ui)
+    else:
+        b = ui.style.border_modal_fx
+        rm = ui.px(ui.style.radius_modal_pt) * 256
+        ri = rm - b
+        deg = ui.style.grad_head_deg * 256
+        ui.paint_gradient_in(x * 256 + b, y * 256 + b, w * 256 - 2 * b, hh * 256 - b, ri, ri, 0, 0, x * 256 + b, y * 256 + b, w * 256 - 2 * b, hh * 256 - b, deg, ui.style.grad_head_a, ui.style.grad_head_b, 255)
+        px_ = ui.px(ui.style.modal_pad_x_pt)
+        _dk_text_in(ui, x + px_, y + ui.px(1), w, hh, title, font, ink, 0)
+    cs = ui.px(30)
+    cx = x + w - cs - ui.px(12)
+    cy = y + (hh - cs) // 2
+    mid = dui_hash_str(mwid, "##close")
+    cst = dss_state(ui, mid, False)
+    if dss_part(ui, "modal::close", cls, name, mid, cst, cx, cy, cs, cs):
+        ui.interact(mid, cx, cy, cs, cs, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        dk_icon(ui, DK_ICON_CLOSE, cx * 256 + cs * 128, cy * 256 + cs * 128, ui.px(16) * 256, dss_color_or(ink))
+        dss_box_end(ui)
+    else:
+        ui.interact(mid, cx, cy, cs, cs, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        dk_icon(ui, DK_ICON_CLOSE, cx * 256 + cs * 128, cy * 256 + cs * 128, ui.px(16) * 256, ink)
+    if ui.last.clicked:
+        ui.close_modal()
+
+# --- end ONO-0451 ---
+
+
+def dk_begin_modal(ui: Ui, name: str, title: str, w_pt: int, cls: str = "") -> bool:
+    """Dialog chrome over `ui.begin_modal`: three-layer shadow, 2 px border,
+    radius 8, a 50 px header with the style's header gradient and rounded
+    top corners, the title in white semibold and a close button (it closes
+    the dialog). Returns True while the modal is open; then submit the body,
+    optionally `dk_footer_begin` .. `dk_footer_end`, and `dk_end_modal`.
+    [ONO-0451] Sheet type `modal` (a box over the dialog's panel), parts
+    `modal::header` and `modal::close`."""
+    if not ui.begin_modal(name, w_pt):
+        return False
+    x = ui.cont_x
+    y = ui.cont_y
+    w = ui.cont_w
+    hh = ui.px(ui.style.modal_header_h_pt)
+    # --- ONO-0451 ---
+    mwid = dui_hash_str(0x4D44, name)
+    if dss_widget(ui, "modal", cls, name, mwid, 0):
+        _dk_modal_sheet(ui, mwid, name, title, cls, x, y, w, hh)
+        pad0 = ui.px(ui.style.margin_pt)
+        ui.add_space_px(hh + ui.px(ui.style.modal_pad_top_pt) + ui.px(8) - pad0)
+        return True
+    # --- end ONO-0451 ---
+    b = ui.style.border_modal_fx
+    rm = ui.px(ui.style.radius_modal_pt) * 256
+    ri = rm - b
+    deg = ui.style.grad_head_deg * 256
+    ui.paint_gradient_in(x * 256 + b, y * 256 + b, w * 256 - 2 * b, hh * 256 - b, ri, ri, 0, 0, x * 256 + b, y * 256 + b, w * 256 - 2 * b, hh * 256 - b, deg, ui.style.grad_head_a, ui.style.grad_head_b, 255)
+    ui.paint_stroke(x * 256, y * 256, w * 256, ui.cont_h * 256, rm, b, DUI_STROKE_INSIDE, ui.style.col_modal_border)
+    font = ui.font_of(ui.style.font_heading_pt, True)
+    px_ = ui.px(ui.style.modal_pad_x_pt)
+    _dk_text_in(ui, x + px_, y + ui.px(1), w, hh, title, font, ui.style.col_on_accent, 0)
+    cs = ui.px(30)
+    cx = x + w - cs - ui.px(12)
+    cy = y + (hh - cs) // 2
+    mid = dui_hash_str(dui_hash_str(0x4D44, name), "##close")
+    ui.interact(mid, cx, cy, cs, cs, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    a1 = ui.anim_id(mid, 1)
+    ht = ui.animate_bool(a1, ui.last.hovered, ui.style.anim_fast_ms)
+    if ht > 0:
+        hc = dui_color_mix(0x00FFFFFF, 0x33FFFFFF, _dk_t256(ht))
+        ui.paint_rrect(cx * 256, cy * 256, cs * 256, cs * 256, ui.px(6) * 256, hc)
+    dk_icon(ui, DK_ICON_CLOSE, cx * 256 + cs * 128, cy * 256 + cs * 128, ui.px(16) * 256, ui.style.col_on_accent)
+    if ui.last.clicked:
+        ui.close_modal()
+    # The body starts under the header.
+    pad = ui.px(ui.style.margin_pt)
+    ui.add_space_px(hh + ui.px(ui.style.modal_pad_top_pt) + ui.px(8) - pad)
+    return True
+
+def dk_end_modal(ui: Ui):
+    ui.end_modal()

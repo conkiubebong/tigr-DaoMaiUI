@@ -1,0 +1,6 @@
+
+
+# ------------------------------------------------------- small helpers ---
+
+def _din_cp(s: str, i: int) -> int:
+    return ord(s[i:i + 1])

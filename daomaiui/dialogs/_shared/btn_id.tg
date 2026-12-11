@@ -1,0 +1,4 @@
+from daomaiui.core.context import Ui
+
+def _ddl_btn_id(ui: Ui, label: str) -> int:
+    return ui.make_id(label)

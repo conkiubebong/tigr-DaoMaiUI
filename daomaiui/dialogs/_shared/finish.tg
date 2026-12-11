@@ -1,0 +1,12 @@
+from daomaiui.dialogs._shared.is_top import _ddl_is_top
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs.shared_state import _DDL_K_OPEN
+from daomaiui.core.context import Ui
+
+def _ddl_finish(ui: Ui, id: str, code: int) -> int:
+    """The dialog closes with `code` (inside its body)."""
+    k = _ddl_key(ui, id)
+    ui.mem_set(k, _DDL_K_OPEN, 0)
+    if _ddl_is_top(ui, id):
+        ui.close_modal()
+    return code

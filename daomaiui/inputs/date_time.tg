@@ -1,0 +1,476 @@
+from daomaiui.inputs._shared.is_digit import _din_is_digit
+from daomaiui.inputs._shared.lower import _din_lower
+from daomaiui.inputs._shared.min import _din_min
+from daomaiui.inputs._shared.pad import _din_pad
+from daomaiui.inputs.constants import DIN_SEC_AMPM, DIN_SEC_DAY, DIN_SEC_HOUR, DIN_SEC_HOUR12, DIN_SEC_LITERAL, DIN_SEC_MINUTE, DIN_SEC_MONTH, DIN_SEC_MONTH_NAME, DIN_SEC_SECOND, DIN_SEC_YEAR, DIN_SEC_YEAR2
+from daomaiui.inputs.line_edit import _DIN_MONTHS, _DIN_WDAYS
+
+# ------------------------------------------------------- date arithmetic ---
+# Dates are packed ints yyyymmdd (20261203), years 1..9999; 0 means "none".
+# Times are seconds since midnight (0..86399). A date-time is packed as
+# date * 100000 + seconds (din_datetime). Day numbers count days since
+# 1970-01-01 (negative before it); the conversion is H. Hinnant's
+# days_from_civil / civil_from_days, exact over the whole range. The current
+# date is never read here: the application passes "today" in.
+
+def din_is_leap(y: int) -> bool:
+    if y % 4 != 0:
+        return False
+    if y % 100 != 0:
+        return True
+    return y % 400 == 0
+
+def din_days_in_month(y: int, m: int) -> int:
+    if m == 2:
+        if din_is_leap(y):
+            return 29
+        return 28
+    if m == 4 or m == 6 or m == 9 or m == 11:
+        return 30
+    return 31
+
+def din_date(y: int, m: int, d: int) -> int:
+    return y * 10000 + m * 100 + d
+
+def din_date_y(dt: int) -> int:
+    return dt // 10000
+
+def din_date_m(dt: int) -> int:
+    return (dt // 100) % 100
+
+def din_date_d(dt: int) -> int:
+    return dt % 100
+
+def din_date_valid(dt: int) -> bool:
+    y = din_date_y(dt)
+    m = din_date_m(dt)
+    d = din_date_d(dt)
+    if y < 1 or y > 9999 or m < 1 or m > 12 or d < 1:
+        return False
+    return d <= din_days_in_month(y, m)
+
+def din_days_from_civil(y: int, m: int, d: int) -> int:
+    """Days from 1970-01-01 to the date (y >= 1)."""
+    yy = y
+    if m <= 2:
+        yy = y - 1
+    era = yy // 400
+    yoe = yy - era * 400
+    mm = m - 3
+    if m <= 2:
+        mm = m + 9
+    doy = (153 * mm + 2) // 5 + d - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return era * 146097 + doe - 719468
+
+def din_date_to_days(dt: int) -> int:
+    return din_days_from_civil(din_date_y(dt), din_date_m(dt), din_date_d(dt))
+
+def din_days_to_date(n: int) -> int:
+    """The packed date `n` days after 1970-01-01."""
+    z = n + 719468
+    era = z // 146097
+    doe = z - era * 146097
+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+    y = yoe + era * 400
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    mp = (5 * doy + 2) // 153
+    d = doy - (153 * mp + 2) // 5 + 1
+    m = mp + 3
+    if mp >= 10:
+        m = mp - 9
+    if m <= 2:
+        y += 1
+    return din_date(y, m, d)
+
+def din_weekday(dt: int) -> int:
+    """0 = Monday .. 6 = Sunday."""
+    n = din_date_to_days(dt) + 3
+    return ((n % 7) + 7) % 7
+
+def din_iso_week(dt: int) -> int:
+    """ISO 8601 week number (1..53): the week of the year that holds its
+    Thursday."""
+    n = din_date_to_days(dt)
+    thu = n - din_weekday(dt) + 3
+    ty = din_date_y(din_days_to_date(thu))
+    return (thu - din_days_from_civil(ty, 1, 1)) // 7 + 1
+
+def din_add_days(dt: int, k: int) -> int:
+    return din_days_to_date(din_date_to_days(dt) + k)
+
+def din_add_months(dt: int, k: int) -> int:
+    """`k` months later (earlier for k < 0); the day is clamped to the
+    length of the month (31 Jan + 1 month = 28/29 Feb)."""
+    y = din_date_y(dt)
+    t = y * 12 + din_date_m(dt) - 1 + k
+    ny = t // 12
+    nm = t - ny * 12 + 1
+    d = din_date_d(dt)
+    dim = din_days_in_month(ny, nm)
+    if d > dim:
+        d = dim
+    return din_date(ny, nm, d)
+
+def din_add_years(dt: int, k: int) -> int:
+    return din_add_months(dt, 12 * k)
+
+def din_date_clamp(dt: int, lo: int, hi: int) -> int:
+    """`dt` limited to lo..hi (0 for an open end)."""
+    if lo != 0 and dt < lo:
+        return lo
+    if hi != 0 and dt > hi:
+        return hi
+    return dt
+
+def din_days_between(a: int, b: int) -> int:
+    return din_date_to_days(b) - din_date_to_days(a)
+
+def din_time(h: int, m: int, s: int) -> int:
+    return h * 3600 + m * 60 + s
+
+def din_datetime(dt: int, secs: int) -> int:
+    return dt * 100000 + secs
+
+def din_datetime_date(v: int) -> int:
+    return v // 100000
+
+def din_datetime_secs(v: int) -> int:
+    return v % 100000
+
+def din_month_name(m: int) -> str:
+    if m < 1 or m > 12:
+        return ""
+    return _DIN_MONTHS[m - 1]
+
+def din_month_short(m: int) -> str:
+    s = din_month_name(m)
+    return s[0:3]
+
+def din_weekday_short(wd: int) -> str:
+    return _DIN_WDAYS[((wd % 7) + 7) % 7]
+
+class DinDateFmt:
+    """A parsed date/time format: parallel lists of token kinds
+    (DIN_SEC_*), zero-padding widths and literal texts."""
+
+    kinds: list[int]
+    pads: list[int]
+    lits: list[str]
+    has_date: bool
+    has_time: bool
+
+    def __init__(self):
+        self.kinds = []
+        self.pads = []
+        self.lits = []
+        self.has_date = False
+        self.has_time = False
+
+    def _add(self, kind: int, pad: int, lit: str):
+        self.kinds.append(kind)
+        self.pads.append(pad)
+        self.lits.append(lit)
+        if kind >= DIN_SEC_DAY and kind <= DIN_SEC_YEAR:
+            self.has_date = True
+        if kind >= DIN_SEC_HOUR:
+            self.has_time = True
+
+    def parse(self, fmt: str):
+        e1: list[int] = []
+        e2: list[int] = []
+        e3: list[str] = []
+        self.kinds = e1
+        self.pads = e2
+        self.lits = e3
+        self.has_date = False
+        self.has_time = False
+        n = len(fmt)
+        i = 0
+        while i < n:
+            c = fmt[i]
+            run = 1
+            while i + run < n and fmt[i + run] == c:
+                run += 1
+            if c == "'":
+                j = i + 1
+                lit = ""
+                while j < n and fmt[j] != "'":
+                    lit = lit + fmt[j]
+                    j += 1
+                self._add(DIN_SEC_LITERAL, 0, lit)
+                i = j + 1
+            elif c == "d":
+                self._add(DIN_SEC_DAY, _din_min(run, 2), "")
+                i += run
+            elif c == "M":
+                if run >= 3:
+                    self._add(DIN_SEC_MONTH_NAME, 0, "")
+                else:
+                    self._add(DIN_SEC_MONTH, run, "")
+                i += run
+            elif c == "y":
+                if run >= 4:
+                    self._add(DIN_SEC_YEAR, 4, "")
+                else:
+                    self._add(DIN_SEC_YEAR2, 2, "")
+                i += run
+            elif c == "H":
+                self._add(DIN_SEC_HOUR, _din_min(run, 2), "")
+                i += run
+            elif c == "h":
+                self._add(DIN_SEC_HOUR12, _din_min(run, 2), "")
+                i += run
+            elif c == "m":
+                self._add(DIN_SEC_MINUTE, _din_min(run, 2), "")
+                i += run
+            elif c == "s":
+                self._add(DIN_SEC_SECOND, _din_min(run, 2), "")
+                i += run
+            elif (c == "A" or c == "a") and i + 1 < n and (fmt[i + 1] == "P" or fmt[i + 1] == "p"):
+                self._add(DIN_SEC_AMPM, 0, "")
+                i += 2
+            else:
+                self._add(DIN_SEC_LITERAL, 0, c)
+                i += 1
+
+    def count(self) -> int:
+        return len(self.kinds)
+
+    def sections(self) -> list[int]:
+        """Token indices of the editable sections, in order."""
+        r: list[int] = []
+        i = 0
+        while i < len(self.kinds):
+            if self.kinds[i] != DIN_SEC_LITERAL:
+                r.append(i)
+            i += 1
+        return r
+
+def _din_sub(s: str, a: int, b: int) -> str:
+    """s[a:b] with both ends clamped to the string."""
+    n = len(s)
+    x = a
+    y = b
+    if x > n:
+        x = n
+    if y > n:
+        y = n
+    if y < x:
+        y = x
+    return s[x:y]
+
+def din_section_value(kind: int, dt: int, secs: int) -> int:
+    """The number a section shows (AM/PM: 0 or 1)."""
+    if kind == DIN_SEC_DAY:
+        return din_date_d(dt)
+    if kind == DIN_SEC_MONTH or kind == DIN_SEC_MONTH_NAME:
+        return din_date_m(dt)
+    if kind == DIN_SEC_YEAR:
+        return din_date_y(dt)
+    if kind == DIN_SEC_YEAR2:
+        return din_date_y(dt) % 100
+    hh = secs // 3600
+    if kind == DIN_SEC_HOUR:
+        return hh
+    if kind == DIN_SEC_HOUR12:
+        h12 = hh % 12
+        if h12 == 0:
+            h12 = 12
+        return h12
+    if kind == DIN_SEC_MINUTE:
+        return (secs // 60) % 60
+    if kind == DIN_SEC_SECOND:
+        return secs % 60
+    if kind == DIN_SEC_AMPM:
+        if hh >= 12:
+            return 1
+        return 0
+    return 0
+
+def din_section_text(kind: int, pad: int, lit: str, dt: int, secs: int) -> str:
+    if kind == DIN_SEC_LITERAL:
+        return lit
+    if kind == DIN_SEC_MONTH_NAME:
+        return din_month_short(din_date_m(dt))
+    v = din_section_value(kind, dt, secs)
+    if kind == DIN_SEC_AMPM:
+        if v == 1:
+            return "PM"
+        return "AM"
+    return _din_pad(v, pad)
+
+def din_format_datetime(fmt: str, dt: int, secs: int) -> str:
+    """`dt` (packed date) and `secs` (time of day) written with `fmt`."""
+    f = DinDateFmt()
+    f.parse(fmt)
+    s = ""
+    i = 0
+    while i < f.count():
+        s = s + din_section_text(f.kinds[i], f.pads[i], f.lits[i], dt, secs)
+        i += 1
+    return s
+
+def din_format_date(fmt: str, dt: int) -> str:
+    return din_format_datetime(fmt, dt, 0)
+
+def din_format_time(fmt: str, secs: int) -> str:
+    return din_format_datetime(fmt, 19700101, secs)
+
+def din_section_set(kind: int, v: int, dt: int, secs: int) -> int:
+    """The date-time (packed, din_datetime) with the section `kind` set to
+    `v`; the day is clamped to the month. `v` must be in the section's
+    range (din_section_range)."""
+    y = din_date_y(dt)
+    m = din_date_m(dt)
+    d = din_date_d(dt)
+    hh = secs // 3600
+    mi = (secs // 60) % 60
+    ss = secs % 60
+    if kind == DIN_SEC_DAY:
+        d = v
+    elif kind == DIN_SEC_MONTH or kind == DIN_SEC_MONTH_NAME:
+        m = v
+    elif kind == DIN_SEC_YEAR:
+        y = v
+    elif kind == DIN_SEC_YEAR2:
+        y = (y // 100) * 100 + v
+        if y < 1:
+            y = 1
+    elif kind == DIN_SEC_HOUR:
+        hh = v
+    elif kind == DIN_SEC_HOUR12:
+        pm = hh >= 12
+        hh = v % 12
+        if pm:
+            hh += 12
+    elif kind == DIN_SEC_MINUTE:
+        mi = v
+    elif kind == DIN_SEC_SECOND:
+        ss = v
+    elif kind == DIN_SEC_AMPM:
+        hh = hh % 12 + 12 * v
+    dim = din_days_in_month(y, m)
+    if d > dim:
+        d = dim
+    return din_datetime(din_date(y, m, d), din_time(hh, mi, ss))
+
+def din_section_range(kind: int, dt: int) -> int:
+    """lo * 10000 + hi of a section's values (the day: of dt's month)."""
+    if kind == DIN_SEC_DAY:
+        return 10000 + din_days_in_month(din_date_y(dt), din_date_m(dt))
+    if kind == DIN_SEC_MONTH or kind == DIN_SEC_MONTH_NAME:
+        return 10012
+    if kind == DIN_SEC_YEAR:
+        return 19999
+    if kind == DIN_SEC_YEAR2:
+        return 99
+    if kind == DIN_SEC_HOUR:
+        return 23
+    if kind == DIN_SEC_HOUR12:
+        return 10012
+    if kind == DIN_SEC_MINUTE or kind == DIN_SEC_SECOND:
+        return 59
+    if kind == DIN_SEC_AMPM:
+        return 1
+    return 0
+
+def din_parse_datetime(fmt: str, text: str) -> int:
+    """`text` read with `fmt`: the packed date-time (din_datetime; a format
+    without a date gives 1970-01-01), or -1 when it does not match or is
+    not a real date."""
+    f = DinDateFmt()
+    f.parse(fmt)
+    y = 1970
+    m = 1
+    d = 1
+    hh = 0
+    mi = 0
+    ss = 0
+    h12 = -1
+    pm = -1
+    p = 0
+    n = len(text)
+    i = 0
+    while i < f.count():
+        kind = f.kinds[i]
+        if kind == DIN_SEC_LITERAL:
+            lit = f.lits[i]
+            if _din_sub(text, p, p + len(lit)) != lit:
+                return -1
+            p += len(lit)
+        elif kind == DIN_SEC_MONTH_NAME:
+            found = 0
+            k = 1
+            while k <= 12:
+                nm = din_month_short(k)
+                if _din_lower(_din_sub(text, p, p + 3)) == _din_lower(nm):
+                    found = k
+                k += 1
+            if found == 0:
+                return -1
+            m = found
+            p += 3
+        elif kind == DIN_SEC_AMPM:
+            t2 = _din_lower(_din_sub(text, p, p + 2))
+            if t2 == "am":
+                pm = 0
+            elif t2 == "pm":
+                pm = 1
+            else:
+                return -1
+            p += 2
+        else:
+            mx = 2
+            if kind == DIN_SEC_YEAR:
+                mx = 4
+            v = 0
+            cnt = 0
+            while p < n and cnt < mx and _din_is_digit(ord(text[p])):
+                v = v * 10 + ord(text[p]) - 48
+                p += 1
+                cnt += 1
+            if cnt == 0:
+                return -1
+            if kind == DIN_SEC_YEAR and cnt != 4:
+                return -1
+            if kind == DIN_SEC_DAY:
+                d = v
+            elif kind == DIN_SEC_MONTH:
+                m = v
+            elif kind == DIN_SEC_YEAR:
+                y = v
+            elif kind == DIN_SEC_YEAR2:
+                y = 2000 + v
+            elif kind == DIN_SEC_HOUR:
+                hh = v
+            elif kind == DIN_SEC_HOUR12:
+                h12 = v
+            elif kind == DIN_SEC_MINUTE:
+                mi = v
+            elif kind == DIN_SEC_SECOND:
+                ss = v
+        i += 1
+    if p != n:
+        return -1
+    if h12 >= 0:
+        if h12 < 1 or h12 > 12:
+            return -1
+        hh = h12 % 12
+        if pm == 1:
+            hh += 12
+    elif pm == 1 and hh < 12:
+        hh += 12
+    if hh > 23 or mi > 59 or ss > 59:
+        return -1
+    dt = din_date(y, m, d)
+    if not din_date_valid(dt):
+        return -1
+    return din_datetime(dt, din_time(hh, mi, ss))
+
+def din_parse_date(fmt: str, text: str) -> int:
+    """The packed date of `text` read with `fmt`, or -1."""
+    v = din_parse_datetime(fmt, text)
+    if v < 0:
+        return -1
+    return din_datetime_date(v)

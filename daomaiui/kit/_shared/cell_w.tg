@@ -1,0 +1,12 @@
+from daomaiui.theme.style_sheet import dss_fit_w, dss_font_or, dss_state, dss_widget
+from daomaiui.text.labels import dui_text_width
+from daomaiui.core.context import Ui
+
+# --- ONO-0451: a row of cells drawn by the sheet (segmented control, tabs) ---
+def _dk_cell_w(ui: Ui, part: str, cls: str, it: str, cid: int, sel: bool, font: int, pad: int) -> int:
+    tw = dui_text_width(it, font)
+    if dss_widget(ui, part, cls, it, cid, dss_state(ui, cid, sel)):
+        f = dss_font_or(ui, font)
+        tw = dui_text_width(it, f)
+        return dss_fit_w(ui, tw, tw + pad)
+    return tw + pad

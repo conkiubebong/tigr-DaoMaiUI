@@ -1,0 +1,186 @@
+from daomaiui.views._shared.cell_ref import _dvw_cell_ref
+from daomaiui.views._shared.done_here import _dvw_done_here
+from daomaiui.views._shared.end import _dvw_end
+from daomaiui.views._shared.next import _dvw_next
+from daomaiui.views._shared.paint_text import _dvw_paint_text
+from daomaiui.views._shared.run_editor import _dvw_run_editor
+from daomaiui.views._shared.take_edit import _dvw_take_edit
+from daomaiui.views.cells import dvw_cell_check, dvw_cell_text
+from daomaiui.views.constants import DVW_SELECTION_SINGLE, DVW_SELECT_ROWS
+from daomaiui.views.header import DvwHeader
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_HEX, _DVW_PROPS
+from daomaiui.views.tree import dvw_tree_begin
+from daomaiui.text.labels import dui_text_height
+from daomaiui.text.layout import DUI_ALIGN_LEFT
+from daomaiui.core.context import Ui
+
+# ============================================================ property grid ===
+
+def dvw_property_grid_begin(ui: Ui, v: DvwView, hdr: DvwHeader, label: str, w_pt: int, h_pt: int, cls: str):
+    """A two-column tree of names and editors. `hdr` has two columns
+    (name, value); groups are nodes with children. Then the `dvw_tree_ask`
+    loop, then `while dvw_property_grid_next(ui, v):` with `dvw_cell_text`
+    for column 0 and a `dvw_prop_*` editor for column 1. A click on a value
+    (or F2, or typing) edits text, numbers and colours in place."""
+    v.kind = _DVW_PROPS
+    v.select_mode = DVW_SELECT_ROWS
+    v.selection = DVW_SELECTION_SINGLE
+    v.checkable = False
+    v.drag_items = False
+    if len(hdr.editable) > 1:
+        hdr.editable[1] = 1
+    if v.cur_col < 1:
+        v.cur_col = 1
+    dvw_tree_begin(ui, v, hdr, label, w_pt, h_pt, 0, cls)
+
+def dvw_property_grid_next(ui: Ui, v: DvwView) -> bool:
+    ok = _dvw_next(ui, v)
+    if ok and v.col == 1:
+        v.cur_col = 1
+    return ok
+
+def dvw_property_grid_end(ui: Ui, v: DvwView):
+    _dvw_end(ui, v)
+
+def _dvw_parse_int(s: str, fallback: int) -> int:
+    n = len(s)
+    i = 0
+    while i < n and s[i:i + 1] == " ":
+        i += 1
+    neg = False
+    if i < n and (s[i:i + 1] == "-" or s[i:i + 1] == "+"):
+        neg = s[i:i + 1] == "-"
+        i += 1
+    val = 0
+    digits = 0
+    while i < n:
+        o = ord(s[i:i + 1])
+        if o >= 48 and o <= 57:
+            val = val * 10 + (o - 48)
+            digits += 1
+        elif o != 32:
+            return fallback
+        i += 1
+    if digits == 0:
+        return fallback
+    if neg:
+        return 0 - val
+    return val
+
+def _dvw_hex2(b: int) -> str:
+    return _DVW_HEX[(b >> 4) & 15:((b >> 4) & 15) + 1] + _DVW_HEX[b & 15:(b & 15) + 1]
+
+def dvw_color_text(c: int) -> str:
+    """`#RRGGBB` (opaque) or `#AARRGGBB`."""
+    a = (c >> 24) & 255
+    s = "#"
+    if a != 255:
+        s = s + _dvw_hex2(a)
+    return s + _dvw_hex2((c >> 16) & 255) + _dvw_hex2((c >> 8) & 255) + _dvw_hex2(c & 255)
+
+def dvw_parse_color(s: str, fallback: int) -> int:
+    """`#RGB`, `#RRGGBB` or `#AARRGGBB` (the `#` optional, either case)."""
+    t = s
+    if len(t) > 0 and t[0:1] == "#":
+        t = t[1:len(t)]
+    n = len(t)
+    if n != 3 and n != 6 and n != 8:
+        return fallback
+    val = 0
+    i = 0
+    while i < n:
+        o = ord(t[i:i + 1])
+        d = -1
+        if o >= 48 and o <= 57:
+            d = o - 48
+        elif o >= 65 and o <= 70:
+            d = o - 55
+        elif o >= 97 and o <= 102:
+            d = o - 87
+        if d < 0:
+            return fallback
+        val = val * 16 + d
+        if n == 3:
+            val = val * 16 + d
+        i += 1
+    if n != 8:
+        val = val | (255 << 24)
+    return val
+
+def dvw_prop_text(ui: Ui, v: DvwView, s: str) -> str:
+    """A text property; returns the new text when an edit is committed."""
+    return dvw_cell_text(ui, v, s)
+
+def dvw_prop_int(ui: Ui, v: DvwView, n: int) -> int:
+    """A whole-number property, edited as text; text that is not a number
+    is ignored (the value stays)."""
+    s = str(n)
+    if _dvw_take_edit(ui, v):
+        out = _dvw_run_editor(ui, v, s)
+        if out != s:
+            return _dvw_parse_int(out, n)
+        return n
+    if _dvw_done_here(v):
+        nv = _dvw_parse_int(v.edit_done_text, n)
+        _dvw_paint_text(ui, v, str(nv), DUI_ALIGN_LEFT)
+        return nv
+    _dvw_paint_text(ui, v, s, DUI_ALIGN_LEFT)
+    return n
+
+def dvw_prop_bool(ui: Ui, v: DvwView, on: bool) -> bool:
+    """A yes / no property: a check box (click or Space)."""
+    old = v.cell_align
+    v.cell_align = DUI_ALIGN_LEFT
+    val = dvw_cell_check(ui, v, on)
+    v.cell_align = old
+    return val
+
+def dvw_prop_choice(ui: Ui, v: DvwView, current: int, items: list[str]) -> int:
+    """One of `items`: the toolkit's combo box over the cell."""
+    rh = dui_text_height(ui.font) + 2 * ui.px(ui.style.pad_y_pt)
+    if ui.style.kit_look:
+        rh = ui.px(ui.style.control_h_pt)
+    ey = v.cell_y + (v.cell_h - rh) // 2
+    ui.push_clip(v.cell_x, v.cell_y, v.cell_w, v.cell_h)
+    ui.begin_at(v.cell_x, ey, v.cell_w)
+    ui.next_w = v.cell_w
+    lbl = "##dvw_choice_" + str(v.vid) + "_" + str(v.key)
+    nv = ui.combo(lbl, current, items)
+    ui.end_at()
+    ui.pop_clip()
+    if nv != current:
+        v.edit_done = True
+        v.edit_done_row = _dvw_cell_ref(v)
+        v.edit_done_col = v.col
+        v.edit_done_text = items[nv]
+    return nv
+
+def dvw_prop_color(ui: Ui, v: DvwView, c: int) -> int:
+    """A colour property: a swatch and its hex text, edited as text."""
+    s = dvw_color_text(c)
+    sw = v.cell_h - ui.px(8)
+    if sw < 4:
+        sw = 4
+    sx = v.cell_x + v.pad
+    sy = v.cell_y + (v.cell_h - sw) // 2
+    val = c
+    if _dvw_take_edit(ui, v):
+        out = _dvw_run_editor(ui, v, s)
+        if out != s:
+            val = dvw_parse_color(out, c)
+        return val
+    if _dvw_done_here(v):
+        val = dvw_parse_color(v.edit_done_text, c)
+        s = dvw_color_text(val)
+    r = ui.px(3) * 256
+    ui.paint_rrect(sx * 256, sy * 256, sw * 256, sw * 256, r, val)
+    ui.paint_stroke(sx * 256, sy * 256, sw * 256, sw * 256, r, 256, 0, ui.style.col_border)
+    ox = v.cell_x
+    ow = v.cell_w
+    v.cell_x = sx + sw
+    v.cell_w = ow - (sx + sw - ox)
+    _dvw_paint_text(ui, v, s, DUI_ALIGN_LEFT)
+    v.cell_x = ox
+    v.cell_w = ow
+    return val

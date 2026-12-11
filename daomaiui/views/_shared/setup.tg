@@ -1,0 +1,119 @@
+from daomaiui.views._shared.default_row_h import _dvw_default_row_h
+from daomaiui.views._shared.has_fill import _dvw_has_fill
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.names import _dvw_names
+from daomaiui.views._shared.pc_reset import _dvw_pc_reset
+from daomaiui.views.model import DvwView
+from daomaiui.theme.style_sheet import DSS_BG, DSS_DISABLED, DSS_FOCUS, DSS_GRAD_KIND, DSS_HEIGHT, DSS_MAX_H, DSS_MIN_H, DSS_PADDING, dss_begin, dss_box_begin, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_get, dss_is_set, dss_px, dss_rule_count, dss_scope_begin, dss_state, dss_styled
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import Ui
+
+def _dvw_setup(ui: Ui, v: DvwView, kind: int, label: str, nrows: int, w_pt: int, h_pt: int, row_h_pt: int, show_header: bool, ncols: int, cls: str):
+    """Common start of a frame: ids, the rectangle, metrics, frame events."""
+    v.kind = kind
+    v.cls = cls
+    v.vid = ui.make_id(label)
+    v.hid = dui_hash_str(v.vid, "##dvw_head")
+    v.edit_label = "##dvw_edit_" + str(v.vid)
+    v.edit_id = ui.make_id(v.edit_label)
+    w = ui.px(w_pt)
+    if w_pt <= 0:
+        w = ui.available_width()
+    h = ui.px(h_pt)
+    if h_pt <= 0:
+        h = ui.screen_h - ui.ay - ui.px(ui.style.margin_pt)
+        if h < ui.px(60):
+            h = ui.px(60)
+    ui.allocate(w, h)
+    v.x = ui.ax
+    v.y = ui.ay
+    v.w = w
+    v.h = h
+    # --- ONO-0452: the view's own box (`table`, `tree`, `list`, `property-grid`) ---
+    v.sheet = dss_rule_count() > 0
+    v.sty = False
+    v.sty_bg = False
+    _dvw_names(v)
+    if v.sheet:
+        _dvw_pc_reset(v)             # ONO-0477
+        dss_begin(ui, v.tname, cls, label, v.vid, dss_state(ui, v.vid, False))
+        v.sty = dss_styled()
+        if v.sty:
+            v.sty_bg = _dvw_has_fill(dss_get(DSS_BG), dss_get(DSS_GRAD_KIND))
+            dss_box_begin(ui, v.x, v.y, v.w, v.h)
+            # the rows lie inside the border and padding of the view's box
+            v.x = dss_content_x()
+            v.y = dss_content_y()
+            v.w = dss_content_w()
+            v.h = dss_content_h()
+        # Parts match `table:focus table::row:checked` (a selection of an unfocused view).
+        dss_scope_begin(v.tname, cls, label, dss_state(ui, v.vid, False) & (DSS_FOCUS | DSS_DISABLED))
+        v.scoped = True
+    rh = ui.px(row_h_pt)
+    if row_h_pt <= 0:
+        rh = _dvw_default_row_h(ui)
+        if v.sheet:
+            dss_begin(ui, v.n_row, cls, "", ui.anim_id(v.vid, 1), 0)
+            if dss_styled():
+                if dss_is_set(DSS_HEIGHT):
+                    rh = dss_px(ui, DSS_HEIGHT)
+                if dss_is_set(DSS_MIN_H) and dss_px(ui, DSS_MIN_H) > rh:
+                    rh = dss_px(ui, DSS_MIN_H)
+                if dss_is_set(DSS_MAX_H) and dss_px(ui, DSS_MAX_H) < rh:
+                    rh = dss_px(ui, DSS_MAX_H)
+    if rh < 1:
+        rh = 1
+    v.row_h = rh
+    v.pad = ui.px(6)
+    if v.sheet:
+        dss_begin(ui, v.n_cell, cls, "", ui.anim_id(v.vid, 2), 0)
+        if dss_styled() and dss_is_set(DSS_PADDING + 3):
+            v.pad = dss_px(ui, DSS_PADDING + 3)
+    v.r_sty = False
+    v.ind = ui.px(ui.style.indent_pt)
+    if v.ind < ui.px(12):
+        v.ind = ui.px(12)
+    cb = rh - ui.px(8)
+    if cb > ui.px(16):
+        cb = ui.px(16)
+    if cb < ui.px(8):
+        cb = ui.px(8)
+    v.cb = cb
+    v.hh = 0
+    if show_header:
+        v.hh = rh
+    if nrows < 0:
+        nrows = 0
+    v.n_rows = nrows
+    v.n_flat = nrows
+    v.n_cols = ncols
+    if len(v.fit_cur) != ncols:
+        fc: list[int] = []
+        fp: list[int] = []
+        i = 0
+        while i < ncols:
+            fc.append(0)
+            fp.append(0)
+            i += 1
+        v.fit_cur = fc
+        v.fit_prev = fp
+    v.sel_changed = False
+    v.cur_changed = False
+    v.activated = False
+    v.activated_row = -1
+    v.clicked_row = -1
+    v.context_row = -1
+    v.dropped = False
+    v.moved = False
+    v.check_changed = False
+    v.open_changed = False
+    v.edit_done = False
+    v.edit_cancelled = False
+    v.press_now = False
+    v.space_now = False
+    v.ring_on = False
+    v.edit_seen = False
+    v.it_on = False
+    v.it_clip = 0
+    if v.cur_row >= nrows and not _dvw_is_tree(v):
+        v.cur_row = nrows - 1

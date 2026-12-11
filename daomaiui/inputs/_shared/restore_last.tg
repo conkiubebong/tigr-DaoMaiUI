@@ -1,0 +1,10 @@
+from daomaiui.core.context import Ui
+
+def _din_restore_last(ui: Ui, wid: int, x: int, y: int, w: int, h: int, hovered: bool, pressed: bool, clicked: bool, focused: bool, enabled: bool):
+    """`ui.last` back to a widget's own rectangle and state after helper
+    rectangles (buttons, popups) were submitted."""
+    ui.last.reset(wid, x, y, w, h)
+    if not enabled:
+        ui.last.set_enabled(False)
+        return
+    ui.last.set_state(hovered, pressed, clicked, focused)

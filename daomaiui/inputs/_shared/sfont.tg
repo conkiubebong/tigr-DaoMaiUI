@@ -1,0 +1,9 @@
+from daomaiui.theme.style_sheet import dss_font
+from daomaiui.core.context import Ui
+
+def _din_sfont(ui: Ui) -> int:
+    """Use the style's font for this widget: returns the font to put back
+    (`ui.font = saved`) when the widget is done."""
+    saved = ui.font
+    ui.font = dss_font(ui)
+    return saved

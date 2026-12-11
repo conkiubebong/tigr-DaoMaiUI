@@ -1,0 +1,16 @@
+from daomaiui.views.model import DvwView
+from daomaiui.core.context import Ui
+
+def _dvw_clip_to(ui: Ui, v: DvwView, which: int):
+    """0 none, 1 the scrolling part of the body (beside a sticky column),
+    2 the whole body."""
+    if v.it_clip == which:
+        return
+    if v.it_clip != 0:
+        ui.pop_clip()
+    v.it_clip = which
+    if which == 1:
+        sw = v.c_w[0]
+        ui.push_clip(v.bx + sw, v.by, v.bw - sw, v.bh)
+    elif which == 2:
+        ui.push_clip(v.bx, v.by, v.bw, v.bh)

@@ -1,0 +1,7 @@
+from daomaiui.text.labels import dui_text_height
+from daomaiui.core.context import Ui
+
+def _dct_text(ui: Ui, x: int, y: int, h: int, s: str, font: int, color: int) -> int:
+    """One line at x, centred vertically in [y, y + h). Returns its width."""
+    th = dui_text_height(font)
+    return ui.paint_text(x, y + (h - th) // 2, s, font, color)

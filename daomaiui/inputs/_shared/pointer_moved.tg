@@ -1,0 +1,10 @@
+from daomaiui.inputs.line_edit import _DIN_MEM_PTR
+from daomaiui.core.context import Ui
+
+def _din_pointer_moved(ui: Ui, wid: int) -> bool:
+    """Whether the pointer moved since the last frame `wid` asked; a
+    highlight follows the pointer only then, so the keys can move it."""
+    pp = ui.pointer_x * 65536 + ui.pointer_y
+    old = ui.mem_get(wid, _DIN_MEM_PTR, -1)
+    ui.mem_set(wid, _DIN_MEM_PTR, pp)
+    return old != pp

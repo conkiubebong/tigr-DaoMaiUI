@@ -1,0 +1,23 @@
+from daomaiui.dialogs._shared.begin_chrome import _ddl_begin_chrome
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs.shared_state import _DDL_K_CLOSING, _DDL_K_OPEN
+from daomaiui.core.context import Ui
+
+def _ddl_begin(ui: Ui, id: str, title: str, w_pt: int, kind: str = "dialog", cls: str = "") -> int:
+    """0: not open, nothing to do. 2: the dialog was closed since the last
+    frame by the header button or Escape (report the cancel result). 1: open
+    and its chrome is submitted: submit the body, then the footer, then
+    `_ddl_end`. `kind` and `cls` are the classes of the style sheet."""
+    k = _ddl_key(ui, id)
+    if ui.mem_get(k, _DDL_K_CLOSING, 0) == 1:
+        if not ui.modal_is_open(id):
+            ui.mem_set(k, _DDL_K_CLOSING, 0)
+        return 0
+    if not ui.modal_is_open(id):
+        if ui.mem_get(k, _DDL_K_OPEN, 0) == 1:
+            ui.mem_set(k, _DDL_K_OPEN, 0)
+            return 2
+        return 0
+    if not _ddl_begin_chrome(ui, id, title, w_pt, kind, cls, True):
+        return 0
+    return 1

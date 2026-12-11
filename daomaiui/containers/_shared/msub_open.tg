@@ -1,0 +1,13 @@
+from daomaiui.containers.shared_state import _DCT_K_B, _DCT_K_ITEM, _DCT_K_ITEMC
+from daomaiui.core.context import Ui
+
+def _dct_msub_open(ui: Ui, mb: int, level: int, index: int, keyboard: bool):
+    """Open the sub-menu of item `index` of panel `level`."""
+    ui.mem_set(mb, _DCT_K_ITEM + level, index)
+    ui.mem_set(mb, _DCT_K_B, level + 2)
+    ui.mem_set(mb, _DCT_K_ITEM + level + 1, -1)
+    hl = -1
+    if keyboard:
+        hl = -2
+    ui.mem_set(mb, _DCT_K_ITEMC + level + 1, hl)
+    ui.request_repaint(0)

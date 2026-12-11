@@ -1,0 +1,41 @@
+from daomaiui.views._shared.clip_to import _dvw_clip_to
+from daomaiui.views._shared.decode_flat import _dvw_decode_flat
+from daomaiui.views._shared.section_of import _dvw_section_of
+from daomaiui.views.model import DvwView
+from daomaiui.core.context import Ui
+
+def _dvw_list_sticky(ui: Ui, v: DvwView) -> bool:
+    """The section header pinned at the top when its own row has scrolled
+    away (pushed up by the next section's header)."""
+    if len(v.sec_starts) == 0 or v.n_flat == 0:
+        return False
+    ft = v.scroll_y // v.row_h
+    _dvw_decode_flat(v, ft)
+    s = v.hit_section
+    if s < 0:
+        it = v.hit_row
+        if it < 0:
+            return False
+        s = _dvw_section_of(v, it)
+    if s < 0:
+        return False
+    hy = (v.sec_starts[s] + s) * v.row_h
+    if hy >= v.scroll_y:
+        return False
+    y = v.by
+    if s + 1 < len(v.sec_starts):
+        ny = v.by + (v.sec_starts[s + 1] + s + 1) * v.row_h - v.scroll_y
+        if ny < y + v.row_h:
+            y = ny - v.row_h
+    _dvw_clip_to(ui, v, 2)
+    v.is_section = True
+    v.is_sticky = True
+    v.section = s
+    v.item = -1
+    v.row = -1
+    v.col = 0
+    v.cell_x = v.bx
+    v.cell_y = y
+    v.cell_w = v.bw
+    v.cell_h = v.row_h
+    return True

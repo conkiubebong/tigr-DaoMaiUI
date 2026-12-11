@@ -1,0 +1,18 @@
+from daomaiui.containers._shared.height import _dct_height
+from daomaiui.containers._shared.line_begin import _dct_line_begin
+from daomaiui.containers._shared.line_end import _dct_line_end
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.core.context import DUI_DIR_VERTICAL, Ui
+
+def dct_column_begin(ui: Ui, label: str, h_pt: int, cls: str):
+    """A column `h_pt` high (`DCT_FILL` / 0: the room below) whose
+    `dct_spring` calls share the height left (bottom alignment, centring).
+    It is a region: `DCT_FILL` heights inside end at its bottom."""
+    h = _dct_height(ui, h_pt)
+    _dct_line_begin(ui, label, DUI_DIR_VERTICAL, h)
+    _dct_scope_begin("column", cls, label)
+
+def dct_column_end(ui: Ui):
+    _dct_scope_end()
+    _dct_line_end(ui)

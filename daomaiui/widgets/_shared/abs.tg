@@ -1,0 +1,6 @@
+
+
+def _dcl_abs(v: int) -> int:
+    if v < 0:
+        return 0 - v
+    return v

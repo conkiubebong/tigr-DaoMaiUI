@@ -1,0 +1,33 @@
+from daomaiui.views.model import DvwView
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.text.layout import DUI_ALIGN_CENTER, DUI_ALIGN_RIGHT, dui_text_ellipsis
+from daomaiui.core.context import Ui
+
+# ============================================================ cell helpers ===
+
+def _dvw_paint_text(ui: Ui, v: DvwView, s: str, align: int):
+    font = ui.font
+    pad = v.pad
+    if v.cell_sty:
+        font = v.cell_font
+        pad = v.cell_pad
+    avail = v.cell_w - 2 * pad
+    full = dui_text_width(s, font)
+    if v.col >= 0 and v.col < len(v.fit_cur) and full > v.fit_cur[v.col]:
+        v.fit_cur[v.col] = full
+    if avail <= 0 or full == 0:
+        return
+    t = s
+    tw = full
+    if full > avail:
+        t = dui_text_ellipsis(s, font, avail)
+        tw = dui_text_width(t, font)
+    th = dui_text_height(font)
+    tx = v.cell_x + pad
+    if align == DUI_ALIGN_RIGHT:
+        tx = v.cell_x + v.cell_w - pad - tw
+    elif align == DUI_ALIGN_CENTER:
+        tx = v.cell_x + (v.cell_w - tw) // 2
+    ty = v.cell_y + (v.cell_h - th) // 2
+    if tw > 0:
+        ui.paint_text(tx, ty, t, font, v.cell_ink)

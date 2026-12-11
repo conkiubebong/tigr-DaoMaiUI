@@ -1,0 +1,56 @@
+
+
+# ============================================================ order helpers ===
+
+def _dvw_msort_int(a: list[int], keys: list[int], desc: bool) -> list[int]:
+    """Stable merge sort of the indexes `a` by `keys[index]`."""
+    n = len(a)
+    buf: list[int] = []
+    for v in a:
+        buf.append(v)
+    for v2 in a:
+        buf.append(v2)
+    so = 0
+    do = n
+    width = 1
+    while width < n:
+        lo = 0
+        while lo < n:
+            mid = lo + width
+            if mid > n:
+                mid = n
+            hi = lo + 2 * width
+            if hi > n:
+                hi = n
+            i = lo
+            j = mid
+            k = lo
+            while k < hi:
+                take_j = False
+                if i >= mid:
+                    take_j = True
+                elif j < hi:
+                    ki = keys[buf[so + i]]
+                    kj = keys[buf[so + j]]
+                    if desc:
+                        take_j = kj > ki
+                    else:
+                        take_j = kj < ki
+                if take_j:
+                    buf[do + k] = buf[so + j]
+                    j += 1
+                else:
+                    buf[do + k] = buf[so + i]
+                    i += 1
+                k += 1
+            lo = hi
+        tmp = so
+        so = do
+        do = tmp
+        width = width * 2
+    res: list[int] = []
+    q = 0
+    while q < n:
+        res.append(buf[so + q])
+        q += 1
+    return res

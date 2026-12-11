@@ -1,0 +1,104 @@
+from daomaiui.views._shared.clip_to import _dvw_clip_to
+from daomaiui.views._shared.edit_commit import _dvw_edit_commit
+from daomaiui.views._shared.flat_of import _dvw_flat_of
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.layout_rows import _dvw_layout_rows
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views._shared.tree_col0_x import _dvw_tree_col0_x
+from daomaiui.views.constants import DVW_DROP_BEFORE, DVW_DROP_ONTO
+from daomaiui.views.model import DvwView
+from daomaiui.theme.style_sheet import dss_box_end, dss_scope_end
+from daomaiui.kit.scroll_bars import dk_scroll_bars
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import Ui
+
+def _dvw_end(ui: Ui, v: DvwView):
+    if not v.it_on:
+        _dvw_layout_rows(ui, v)
+    # The focus ring goes over every cell, so no later row hides an edge.
+    if v.ring_on:
+        _dvw_clip_to(ui, v, v.ring_clip)
+        ring_col = ui.style.col_focus
+        ring_x = v.ring_x
+        ring_y = v.ring_y
+        ring_w = v.ring_w
+        ring_h = v.ring_h
+        ui.draw.rect_stroke(ring_x, ring_y, ring_w, ring_h, ring_col, 0, 1)
+    _dvw_clip_to(ui, v, 2)
+    # Drop indicator of a drag in progress.
+    if v.drag_mode == 2 and v.drop_ok and ui.pointer_down:
+        ac = ui.style.col_accent
+        lw = ui.px(2)
+        if _dvw_is_tree(v):
+            ry = v.by + v.drop_row * v.row_h - v.scroll_y
+            nx = _dvw_tree_col0_x(v) + v.t_depth[v.t_vis[v.drop_row]] * v.ind + v.ind
+            if v.drop_pos == DVW_DROP_ONTO:
+                ui.draw.rect_stroke(v.bx + 1, ry, v.bw - 2, v.row_h, ac, 0, lw)
+            elif v.drop_pos == DVW_DROP_BEFORE:
+                ui.draw.rect(nx, ry - lw // 2, v.bx + v.bw - nx, lw, ac, 0)
+            else:
+                ui.draw.rect(nx, ry + v.row_h - lw // 2, v.bx + v.bw - nx, lw, ac, 0)
+        else:
+            fy = v.drop_row
+            if fy >= v.n_rows:
+                fy = _dvw_flat_of(v, v.n_rows - 1) + 1
+            else:
+                fy = _dvw_flat_of(v, fy)
+            ly = v.by + fy * v.row_h - v.scroll_y
+            ui.draw.rect(v.bx, ly - lw // 2, v.bw, lw, ac, 0)
+    _dvw_clip_to(ui, v, 0)
+    # An editor whose cell was not laid out this frame (scrolled away) commits.
+    if v.editing and not v.edit_seen and not v.edit_new:
+        _dvw_edit_commit(ui, v, v.edit_text, ui.focus_id == v.edit_id)
+    v.edit_req = False
+    bar = ui.px(ui.style.scrollbar_pt)
+    # --- ONO-0477: `<type>::scroll-bar` and `::scroll-bar::handle` paint the bars ---
+    nb = len(ui.bar_log)
+    skin0 = ui.skin_bars
+    if v.sheet:
+        ui.skin_bars = True
+    # --- end ONO-0477 ---
+    if v.need_v:
+        vb = dui_hash_str(v.vid, "##dvw_vbar")
+        ny = ui.scrollbar(vb, False, v.x + v.w - bar, v.by, bar, v.bh, v.content_h, v.bh, v.scroll_y)
+        if ny != v.scroll_y:
+            v.scroll_y = ny
+            ui.request_repaint(0)
+    if v.need_h:
+        hb = dui_hash_str(v.vid, "##dvw_hbar")
+        nx2 = ui.scrollbar(hb, True, v.bx, v.by + v.bh, v.bw, bar, v.content_w, v.bw, v.scroll_x)
+        if nx2 != v.scroll_x:
+            v.scroll_x = nx2
+            ui.request_repaint(0)
+    # --- ONO-0477 ---
+    if v.sheet:
+        ui.skin_bars = skin0
+        dk_scroll_bars(ui, nb, v.n_sbar, v.n_shandle, v.cls, _dvw_sheet_state(ui))
+    # --- end ONO-0477 ---
+    if v.scoped:
+        dss_scope_end()
+        v.scoped = False
+    if v.sty:
+        dss_box_end(ui)
+        v.sty = False
+    else:
+        bc = ui.style.col_border
+        if v.focused:
+            bc = ui.style.col_accent
+        ui.draw.rect_stroke(v.x, v.y, v.w, v.h, bc, 0, 1)
+    fp: list[int] = []
+    fc: list[int] = []
+    i = 0
+    while i < v.n_cols:
+        w = 0
+        if i < len(v.fit_cur):
+            w = v.fit_cur[i]
+        fp.append(w)
+        fc.append(0)
+        i += 1
+    v.fit_prev = fp
+    v.fit_cur = fc
+    v.it_on = False
+    ui.last.reset(v.vid, v.x, v.y, v.w, v.h)
+    ch = v.sel_changed or v.edit_done or v.check_changed or v.moved or v.dropped or v.activated
+    ui.last.set_changed(ch)

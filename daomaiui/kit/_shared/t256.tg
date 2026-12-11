@@ -1,0 +1,4 @@
+
+
+def _dk_t256(permille: int) -> int:
+    return (permille * 256 + 500) // 1000

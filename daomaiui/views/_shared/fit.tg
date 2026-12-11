@@ -1,0 +1,73 @@
+from daomaiui.views._shared.clamp_scroll import _dvw_clamp_scroll
+from daomaiui.views.constants import DVW_CELL_TEXT
+from daomaiui.views.header import DvwHeader, dvw_header_layout
+from daomaiui.views.model import DvwView
+from daomaiui.text.layout import DUI_ALIGN_LEFT
+from daomaiui.core.context import Ui
+
+def _dvw_fit(ui: Ui, v: DvwView, h: DvwHeader, use_hdr: bool):
+    """Scrollbars, body rectangle, column layout of the frame."""
+    bar = ui.px(ui.style.scrollbar_pt)
+    avail_h = v.h - v.hh
+    ch = v.n_flat * v.row_h
+    need_v = ch > avail_h
+    vw = v.w
+    if need_v:
+        vw = v.w - bar
+    total = vw
+    if use_hdr:
+        dvw_header_layout(ui, h, vw)
+        total = h.total_w
+    need_h = total > vw
+    vh = avail_h
+    if need_h:
+        vh = avail_h - bar
+        if not need_v and ch > vh:
+            need_v = True
+            vw = v.w - bar
+            if use_hdr:
+                dvw_header_layout(ui, h, vw)
+                total = h.total_w
+    v.need_v = need_v
+    v.need_h = need_h
+    v.bx = v.x
+    v.by = v.y + v.hh
+    v.bw = vw
+    v.bh = vh
+    v.content_w = total
+    v.content_h = ch
+    _dvw_clamp_scroll(v)
+    cl: list[int] = []
+    cx: list[int] = []
+    cw: list[int] = []
+    ck: list[int] = []
+    ca: list[int] = []
+    ce: list[int] = []
+    if use_hdr:
+        k = 0
+        n = len(h.vis)
+        while k < n:
+            c = h.vis[k]
+            cl.append(c)
+            cx.append(h.vx[k])
+            cw.append(h.vw[k])
+            ck.append(h.kind[c])
+            ca.append(h.align[c])
+            ce.append(h.editable[c])
+            k += 1
+    else:
+        cl.append(0)
+        cx.append(0)
+        cw.append(vw)
+        ck.append(DVW_CELL_TEXT)
+        ca.append(DUI_ALIGN_LEFT)
+        e = 0
+        if v.list_editable:
+            e = 1
+        ce.append(e)
+    v.c_log = cl
+    v.c_x = cx
+    v.c_w = cw
+    v.c_kind = ck
+    v.c_align = ca
+    v.c_edit = ce

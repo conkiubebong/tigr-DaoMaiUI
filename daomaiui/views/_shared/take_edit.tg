@@ -1,0 +1,19 @@
+from daomaiui.views._shared.cell_ref import _dvw_cell_ref
+from daomaiui.views._shared.edit_commit import _dvw_edit_commit
+from daomaiui.views.model import DvwView
+from daomaiui.core.context import Ui
+
+def _dvw_take_edit(ui: Ui, v: DvwView) -> bool:
+    """This cell is being edited (an edit request for it is accepted here)."""
+    ref = _dvw_cell_ref(v)
+    if v.edit_req and v.req_row == ref and v.req_col == v.col:
+        v.edit_req = False
+        if v.editing:
+            _dvw_edit_commit(ui, v, v.edit_text, False)
+        v.editing = True
+        v.edit_row = ref
+        v.edit_col = v.col
+        v.edit_new = True
+        v.edit_init = v.req_init
+        v.edit_use_init = v.req_use_init
+    return v.editing and v.edit_row == ref and v.edit_col == v.col

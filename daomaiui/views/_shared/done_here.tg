@@ -1,0 +1,5 @@
+from daomaiui.views._shared.cell_ref import _dvw_cell_ref
+from daomaiui.views.model import DvwView
+
+def _dvw_done_here(v: DvwView) -> bool:
+    return v.edit_done and v.edit_done_row == _dvw_cell_ref(v) and v.edit_done_col == v.col

@@ -1,0 +1,11 @@
+from daomaiui.containers._shared.bottom import _dct_bottom
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.core.context import Ui
+
+def dct_space_below(ui: Ui) -> int:
+    """Pixels from the layout cursor down to the bottom of the enclosing
+    region (surface less its margin, pane, page, cell, dock, column)."""
+    d = _dct_bottom(ui) - _dct_lay(ui, 4)
+    if d < 0:
+        return 0
+    return d

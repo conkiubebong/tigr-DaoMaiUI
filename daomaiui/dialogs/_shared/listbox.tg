@@ -1,0 +1,77 @@
+from daomaiui.dialogs._shared.deco import _ddl_deco
+from daomaiui.dialogs._shared.ring import _ddl_ring
+from daomaiui.theme.style_sheet import dss_state
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------- list boxes ---
+
+def _ddl_listbox(ui: Ui, label: str, items: list[str], sel: int, w_pt: int, h_pt: int) -> int:
+    """A scrolling single-choice list `w_pt` x `h_pt` points: click a row,
+    Up / Down / Home / End / Page Up / Page Down with the focus (the list is
+    a Tab stop). Returns the chosen index (`sel` when nothing happened).
+    `_ddl_listbox_activated` says whether a row was double-clicked this
+    frame."""
+    n = len(items)
+    rowh = ui.px(ui.style.menu_row_h_pt)
+    lid = ui.make_id(label)
+    viewh = ui.px(h_pt)
+    idx = sel
+    pk = ui.mem_get(lid, 9201, 0)
+    if pk == 1 and n > 0:
+        # (the list had the focus last frame: its keys are this frame's)
+        d = ui.key_count(DUI_KEY_DOWN) - ui.key_count(DUI_KEY_UP)
+        d = d + 5 * (ui.key_count(DUI_KEY_PAGE_DOWN) - ui.key_count(DUI_KEY_PAGE_UP))
+        if d != 0:
+            if idx < 0:
+                idx = 0
+            else:
+                idx = idx + d
+        if ui.key_count(DUI_KEY_HOME) > 0:
+            idx = 0
+        if ui.key_count(DUI_KEY_END) > 0:
+            idx = n - 1
+        if idx >= n:
+            idx = n - 1
+        if idx < 0 and (d != 0 or ui.key_count(DUI_KEY_HOME) > 0):
+            idx = 0
+        if idx != sel and idx >= 0:
+            off = ui.scroll_offset_y(label + "##sc")
+            if idx * rowh < off:
+                off = idx * rowh
+            if (idx + 1) * rowh > off + viewh - ui.px(6):
+                off = (idx + 1) * rowh - viewh + ui.px(6)
+            ui.set_scroll_y(label + "##sc", off)
+    ui.begin_scroll(label + "##sc", w_pt, h_pt)
+    bx = ui.ax
+    by = ui.ay
+    bw = ui.aw
+    bh = ui.ah
+    rr = ui.px(ui.style.radius_pt) * 256
+    listed = _ddl_deco(ui, "dialog::list", label, lid, dss_state(ui, lid, False), bx, by, bw, bh)
+    if not listed:
+        ui.paint_rrect(bx * 256, by * 256, bw * 256, bh * 256, rr, ui.style.col_field)
+    ui.interact(lid, bx, by, bw, bh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    focused = ui.last.focused
+    if focused:
+        ui.mem_set(lid, 9201, 1)
+    else:
+        ui.mem_set(lid, 9201, 0)
+    ui.add_space_px(ui.px(3))
+    dbl = 0
+    i = 0
+    while i < n:
+        ui.push_id_int(i)
+        if ui.selectable(items[i], i == idx):
+            idx = i
+            if ui.last.double_clicked:
+                dbl = 1
+        ui.pop_id()
+        i += 1
+    ui.end_scroll()
+    ui.mem_set(lid, 9200, dbl)
+    if not listed:
+        ui.paint_stroke(bx * 256, by * 256, bw * 256, bh * 256, rr, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+        _ddl_ring(ui, bx, by, bw, bh, focused)
+    return idx

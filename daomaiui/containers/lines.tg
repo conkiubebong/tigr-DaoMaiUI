@@ -1,0 +1,52 @@
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_MARGIN, DSS_WIDTH, dss_box_begin, dss_box_end, dss_is_set, dss_px
+from daomaiui.core.context import Ui
+
+def dct_hline(ui: Ui, cls: str):
+    """A horizontal line across the width left (QFrame::HLine)."""
+    w = ui.available_width()
+    t = ui.px(1)
+    if t < 1:
+        t = 1
+    if _dct_style(ui, "hline", cls, "hline", ui.make_id("##hline"), 0):
+        # --- ONO-0453: a box `height` thick (default 1 px), margins above and below
+        sh = t
+        if dss_is_set(DSS_HEIGHT):
+            sh = dss_px(ui, DSS_HEIGHT)
+        mt = dss_px(ui, DSS_MARGIN)
+        mb = dss_px(ui, DSS_MARGIN + 2)
+        ui.allocate(w, sh + mt + mb)
+        ui.last.reset(0, ui.ax, ui.ay, ui.aw, ui.ah)
+        dss_box_begin(ui, ui.ax, ui.ay + mt, w, sh)
+        dss_box_end(ui)
+        return
+    ui.allocate(w, t + 2 * ui.px(2))
+    ui.last.reset(0, ui.ax, ui.ay, ui.aw, ui.ah)
+    _dct_rect(ui, ui.ax, ui.ay + ui.px(2), w, t, _dct_line(ui))
+
+def dct_vline(ui: Ui, h_pt: int, cls: str):
+    """A vertical line `h_pt` high (0: one row) in a row (QFrame::VLine)."""
+    h = _dct_row_h(ui)
+    if h_pt > 0:
+        h = ui.px(h_pt)
+    t = ui.px(1)
+    if t < 1:
+        t = 1
+    if _dct_style(ui, "vline", cls, "vline", ui.make_id("##vline"), 0):
+        # --- ONO-0453: a box `width` thick (default 1 px), margins left and right
+        sw = t
+        if dss_is_set(DSS_WIDTH):
+            sw = dss_px(ui, DSS_WIDTH)
+        ml = dss_px(ui, DSS_MARGIN + 3)
+        mr = dss_px(ui, DSS_MARGIN + 1)
+        ui.allocate(sw + ml + mr, h)
+        ui.last.reset(0, ui.ax, ui.ay, ui.aw, ui.ah)
+        dss_box_begin(ui, ui.ax + ml, ui.ay, sw, h)
+        dss_box_end(ui)
+        return
+    ui.allocate(t + 2 * ui.px(2), h)
+    ui.last.reset(0, ui.ax, ui.ay, ui.aw, ui.ah)
+    _dct_rect(ui, ui.ax + ui.px(2), ui.ay, t, h, _dct_line(ui))

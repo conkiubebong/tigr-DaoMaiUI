@@ -1,0 +1,10 @@
+from daomaiui.containers._shared.line_share import _dct_line_share
+from daomaiui.core.context import Ui
+
+def dct_stretch(ui: Ui, weight: int):
+    """The next sizable widget (one that honours `ui.set_next_width`: text
+    field, slider, progress, combo, label_wrap / label_fit, dk_button) gets
+    a `weight` share of the room left in the enclosing row on top of
+    nothing: it is as wide as that share."""
+    share = _dct_line_share(ui, weight)
+    ui.next_w = share

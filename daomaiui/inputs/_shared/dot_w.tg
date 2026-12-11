@@ -1,0 +1,17 @@
+from daomaiui.text.labels import dui_text_height
+from daomaiui.core.context import Ui
+
+# -------------------------------------------------------------- line core ---
+# The editing engine of every single-line field here: the focused field's
+# state is `ui.edit` (dui_textedit.UiTextEdit, shared with `ui.text_edit`),
+# fed with this frame's pointer, key and text events, with the field's
+# rules on top: read-only, echo (no copy out of a password), maximum length,
+# validator (an edit whose result is invalid is rolled back, paste
+# included), input mask (position-wise typing).
+
+def _din_dot_w(ui: Ui) -> int:
+    w = (dui_text_height(ui.font) * 2) // 3
+    m = ui.px(6)
+    if w < m:
+        return m
+    return w

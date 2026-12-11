@@ -1,0 +1,11 @@
+from daomaiui.dialogs.constants import DDL_BTN_BACK, DDL_BTN_CANCEL, DDL_BTN_CLOSE, DDL_BTN_DISCARD, DDL_BTN_NEXT, DDL_BTN_NO, DDL_BTN_OK, DDL_BTN_RETRY, DDL_BTN_SAVE, DDL_BTN_YES
+
+def _ddl_codes(buttons: int) -> list[int]:
+    """The bits of `buttons` in the order they are shown (Windows order:
+    affirmative first, Cancel last)."""
+    out: list[int] = []
+    order: list[int] = [DDL_BTN_BACK, DDL_BTN_NEXT, DDL_BTN_OK, DDL_BTN_YES, DDL_BTN_NO, DDL_BTN_RETRY, DDL_BTN_SAVE, DDL_BTN_DISCARD, DDL_BTN_CLOSE, DDL_BTN_CANCEL]
+    for c in order:
+        if (buttons & c) != 0:
+            out.append(c)
+    return out

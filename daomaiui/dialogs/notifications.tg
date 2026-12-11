@@ -1,0 +1,368 @@
+from daomaiui.dialogs._shared.pt import _ddl_pt
+from daomaiui.dialogs.constants import DDL_KIND_ERROR, DDL_KIND_INFO, DDL_KIND_SUCCESS, DDL_KIND_WARNING
+from daomaiui.theme.style_sheet import dss_begin, dss_box_begin, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_outer_h, dss_rule_count, dss_state, dss_styled
+from daomaiui.kit.constants import DK_ICON_CHECK, DK_ICON_CLOSE, DK_ICON_INFO
+from daomaiui.kit.icon import dk_icon
+from daomaiui.kit.toast import dk_toast
+from daomaiui.render.paint import dui_color_tint
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import DUI_DIR_VERTICAL, DUI_SENSE_CLICK, DUI_SENSE_HOVER, Ui
+
+class DdlNotes:
+    """The notifications on screen (`ddl_notify`): each has a kind, a text,
+    an optional action button and the time it has left; the centre
+    `ddl_notifications` shows them stacked at the bottom right."""
+    ids: list[int]
+    kinds: list[int]
+    texts: list[str]
+    actions: list[str]
+    left: list[int]
+    next_id: int
+    last_t: int
+    action_id: int
+    dismiss_id: int
+    max_shown: int
+
+    def __init__(self):
+        self.ids = []
+        self.kinds = []
+        self.texts = []
+        self.actions = []
+        self.left = []
+        self.next_id = 1
+        self.last_t = -1
+        self.action_id = 0
+        self.dismiss_id = 0
+        self.max_shown = 5
+
+def ddl_notify(st: DdlNotes, kind: int, text: str, action: str, duration_ms: int) -> int:
+    """Post a notification of `kind` (DDL_KIND_*, DDL_KIND_SUCCESS) with an
+    optional `action` button label ("" for none) that stays `duration_ms`
+    (0: 4 s, 8 s for an error). Returns its id (1, 2, ...)."""
+    d = duration_ms
+    if d <= 0:
+        d = 4000
+        if kind == DDL_KIND_ERROR:
+            d = 8000
+        elif kind == DDL_KIND_WARNING:
+            d = 6000
+    nid = st.next_id
+    st.next_id = st.next_id + 1
+    st.ids.append(nid)
+    st.kinds.append(kind)
+    st.texts.append(text)
+    st.actions.append(action)
+    st.left.append(d)
+    return nid
+
+def ddl_notify_count(st: DdlNotes) -> int:
+    return len(st.ids)
+
+def _ddl_notify_remove(st: DdlNotes, i: int):
+    ids: list[int] = []
+    kinds: list[int] = []
+    texts: list[str] = []
+    actions: list[str] = []
+    left: list[int] = []
+    j = 0
+    while j < len(st.ids):
+        if j != i:
+            ids.append(st.ids[j])
+            kinds.append(st.kinds[j])
+            texts.append(st.texts[j])
+            actions.append(st.actions[j])
+            left.append(st.left[j])
+        j += 1
+    st.ids = ids
+    st.kinds = kinds
+    st.texts = texts
+    st.actions = actions
+    st.left = left
+
+def ddl_notify_dismiss(st: DdlNotes, id: int):
+    """Remove the notification `id` (nothing when it is gone already)."""
+    i = 0
+    while i < len(st.ids):
+        if st.ids[i] == id:
+            _ddl_notify_remove(st, i)
+            return
+        i += 1
+
+def ddl_notify_clear(st: DdlNotes):
+    st.ids = []
+    st.kinds = []
+    st.texts = []
+    st.actions = []
+    st.left = []
+
+def _ddl_fit(text: str, font: int, maxw: int) -> str:
+    """`text` shortened with "..." to fit `maxw` pixels."""
+    if dui_text_width(text, font) <= maxw:
+        return text
+    n = len(text)
+    while n > 1 and dui_text_width(text[0:n] + "...", font) > maxw:
+        n -= 1
+    return text[0:n] + "..."
+
+# --- ONO-0453: notifications from the sheet ---
+
+def _ddl_note_cls(kind: int, cls: str) -> str:
+    base = "info"
+    if kind == DDL_KIND_WARNING:
+        base = "warning"
+    elif kind == DDL_KIND_ERROR:
+        base = "error"
+    elif kind == DDL_KIND_SUCCESS:
+        base = "success"
+    if cls == "":
+        return base
+    return base + " " + cls
+
+def _ddl_note_height(ui: Ui, cls: str) -> int:
+    """The height of a notification as the sheet sets it (`notification`
+    rules are assumed to give every kind the same height); 0 when no rule
+    styles notifications."""
+    dss_begin(ui, "notification", _ddl_note_cls(DDL_KIND_INFO, cls), "toast", 0xA17, 0)
+    if not dss_styled():
+        return 0
+    f = dss_font(ui)
+    th = dui_text_height(f)
+    isz = ui.px(20)
+    if isz > th:
+        th = isz
+    return dss_outer_h(ui, th)
+
+def _ddl_note_styled(ui: Ui, kind: int, cls: str, text: str, alab: str, w: int, h: int, icon: int, col: int) -> int:
+    """One notification `w` x `h` pixels in the layout from the sheet (type
+    `notification`, class by kind; parts `::icon`, `::close`, `::action`).
+    Returns -1 when no rule styles it, else bit 1: the X was clicked, bit 2:
+    the action was clicked, bit 4: the pointer is over it."""
+    ncls = _ddl_note_cls(kind, cls)
+    wid = ui.make_id("toast")
+    dss_begin(ui, "notification", ncls, "toast", wid, dss_state(ui, wid, False))
+    if not dss_styled():
+        return -1
+    f = dss_font(ui)
+    fcol = dss_color(ui)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    dss_box_begin(ui, x, y, w, h)
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    hov = ui.pointer_present and ui.pointer_x >= x and ui.pointer_x < x + w and ui.pointer_y >= y and ui.pointer_y < y + h
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    ch = dss_content_h()
+    isz = ui.px(20)
+    gap = ui.px(10)
+    out = 0
+    # the icon
+    dss_begin(ui, "notification::icon", ncls, "icon", wid + 1, 0)
+    iy = cy + (ch - isz) // 2
+    ink = col
+    if dss_styled():
+        dss_box_begin(ui, cx, iy, isz, isz)
+        ink = dss_color(ui)
+        dk_icon(ui, icon, (cx + isz // 2) * 256, (iy + isz // 2) * 256, ui.px(12) * 256, ink)
+        dss_box_end(ui)
+    else:
+        ui.paint_circle((cx + isz // 2) * 256, (iy + isz // 2) * 256, (isz // 2) * 256, dui_color_tint(col, 160))
+        dk_icon(ui, icon, (cx + isz // 2) * 256, (iy + isz // 2) * 256, ui.px(12) * 256, col)
+    # the buttons on the right: X, then the action
+    xs = ui.px(24)
+    xx = cx + cw - xs
+    xy = cy + (ch - xs) // 2
+    right = xs + gap
+    aw = 0
+    small = ui.font_of(ui.style.font_small_pt, True)
+    if alab != "":
+        aw = dui_text_width(alab, small) + ui.px(20)
+        right = right + aw + ui.px(2)
+    # the text
+    avail = cw - isz - gap - right
+    shown = _ddl_fit(text, f, avail)
+    ui.push_clip(cx + isz + gap, cy, avail + gap // 2, ch)
+    ui.paint_text(cx + isz + gap, cy + (ch - dui_text_height(f)) // 2, shown, f, fcol)
+    ui.pop_clip()
+    xid = ui.make_id("x")
+    dss_begin(ui, "notification::close", ncls, "close", xid, dss_state(ui, xid, False))
+    xink = fcol
+    xsty = dss_styled()
+    if xsty:
+        dss_box_begin(ui, xx, xy, xs, xs)
+        xink = dss_color(ui)
+    ui.interact(xid, xx, xy, xs, xs, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    xclick = ui.last.clicked
+    if xsty:
+        dk_icon(ui, DK_ICON_CLOSE, (xx + xs // 2) * 256, (xy + xs // 2) * 256, ui.px(10) * 256, xink)
+        dss_box_end(ui)
+    else:
+        dk_icon(ui, DK_ICON_CLOSE, (xx + xs // 2) * 256, (xy + xs // 2) * 256, ui.px(10) * 256, fcol)
+    if xclick:
+        out = out | 1
+    if alab != "":
+        ah = ui.px(26)
+        ax0 = xx - aw - ui.px(2)
+        ay0 = cy + (ch - ah) // 2
+        aid = ui.make_id("action")
+        dss_begin(ui, "notification::action", ncls, "action", aid, dss_state(ui, aid, False))
+        asty = dss_styled()
+        aink = col
+        if asty:
+            dss_box_begin(ui, ax0, ay0, aw, ah)
+            aink = dss_color(ui)
+        ui.interact(aid, ax0, ay0, aw, ah, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        aclick = ui.last.clicked
+        ui.paint_text(ax0 + ui.px(10), ay0 + (ah - dui_text_height(small)) // 2, alab, small, aink)
+        if asty:
+            dss_box_end(ui)
+        if aclick:
+            out = out | 2
+    dss_box_end(ui)
+    if hov:
+        out = out | 4
+    return out
+
+def ddl_notifications(ui: Ui, st: DdlNotes, cls: str = "") -> int:
+    """The notification centre; call it every frame (it draws above
+    everything, bottom right, the newest at the bottom). A notification
+    leaves when its time is up, when its X is clicked, or after its action
+    button; while the pointer is over one its time stands still. Returns the
+    id of the notification whose action button was clicked this frame (0
+    otherwise; `st.dismiss_id` is the one the X removed). It asks for a frame
+    only for the next expiry: nothing while none is posted, nothing while
+    the pointer holds them."""
+    st.action_id = 0
+    st.dismiss_id = 0
+    dt = 0
+    if st.last_t >= 0:
+        dt = ui.time_ms - st.last_t
+        if dt < 0:
+            dt = 0
+    st.last_t = ui.time_ms
+    n = len(st.ids)
+    if n == 0:
+        return 0
+    first = 0
+    if n > st.max_shown:
+        first = n - st.max_shown
+    mx = ui.px(ui.style.margin_pt) + ui.px(8)
+    w = ui.px(ui.style.toast_max_w_pt)
+    if w > ui.screen_w - 2 * mx:
+        w = ui.screen_w - 2 * mx
+    h = ui.px(44)
+    nsh = 0
+    if dss_rule_count() > 0:
+        nsh = _ddl_note_height(ui, cls)
+        if nsh > 0:
+            h = nsh
+    sp = ui.px(ui.style.spacing_pt)
+    shown = n - first
+    total = shown * h + (shown - 1) * sp
+    x = ui.screen_w - mx - w
+    y = ui.screen_h - mx - total
+    font = ui.font_of(13, False)
+    small = ui.font_of(ui.style.font_small_pt, True)
+    ui.begin_overlay()
+    ui._push_layout(DUI_DIR_VERTICAL, x, y, x + w)
+    gone: list[int] = []
+    actioned = 0
+    soonest = 0
+    i = first
+    while i < n:
+        ui.push_id_int(st.ids[i])
+        col = ui.style.col_accent
+        icon = DK_ICON_INFO
+        if st.kinds[i] == DDL_KIND_WARNING:
+            col = ui.style.col_warn
+        elif st.kinds[i] == DDL_KIND_ERROR:
+            col = ui.style.col_danger
+            icon = DK_ICON_CLOSE
+        elif st.kinds[i] == DDL_KIND_SUCCESS:
+            col = ui.style.col_ok
+            icon = DK_ICON_CHECK
+        rightw = ui.px(36)
+        alab = st.actions[i]
+        aw = 0
+        if alab != "":
+            aw = dui_text_width(alab, small) + ui.px(20)
+            rightw = rightw + aw
+        hov = False
+        nres = -1
+        if nsh > 0:
+            nres = _ddl_note_styled(ui, st.kinds[i], cls, st.texts[i], alab, w, h, icon, col)
+        if nres >= 0:
+            # --- ONO-0453: painted from the sheet (bit 1: X, 2: action, 4: pointer over) ---
+            hov = (nres & 4) != 0
+            if (nres & 1) != 0:
+                gone.append(i)
+                st.dismiss_id = st.ids[i]
+            if (nres & 2) != 0:
+                actioned = st.ids[i]
+                gone.append(i)
+        else:
+            shown_text = _ddl_fit(st.texts[i], font, w - ui.px(42) - rightw)
+            ui.set_next_width(_ddl_pt(ui, w))
+            dk_toast(ui, "toast", shown_text, col, icon)
+            cx0 = ui.ax
+            cy0 = ui.ay
+            cw0 = ui.aw
+            ch0 = ui.ah
+            hov = ui.pointer_present and ui.pointer_x >= cx0 and ui.pointer_x < cx0 + cw0 and ui.pointer_y >= cy0 and ui.pointer_y < cy0 + ch0
+            # the X
+            xs = ui.px(24)
+            xx = cx0 + cw0 - xs - ui.px(6)
+            xy = cy0 + (ch0 - xs) // 2
+            xid = ui.make_id("x")
+            ui.interact(xid, xx, xy, xs, xs, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+            if ui.last.hovered:
+                ui.paint_rrect(xx * 256, xy * 256, xs * 256, xs * 256, ui.px(6) * 256, ui.style.col_menu_hover)
+            dk_icon(ui, DK_ICON_CLOSE, (xx + xs // 2) * 256, (xy + xs // 2) * 256, ui.px(10) * 256, ui.style.col_text2)
+            if ui.last.clicked:
+                gone.append(i)
+                st.dismiss_id = st.ids[i]
+            if alab != "":
+                ah = ui.px(26)
+                ax0 = xx - aw - ui.px(2)
+                ay0 = cy0 + (ch0 - ah) // 2
+                aid = ui.make_id("action")
+                ui.interact(aid, ax0, ay0, aw, ah, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+                if ui.last.hovered:
+                    ui.paint_rrect(ax0 * 256, ay0 * 256, aw * 256, ah * 256, ui.px(6) * 256, ui.style.col_menu_hover)
+                ui.paint_text(ax0 + ui.px(10), ay0 + (ah - dui_text_height(small)) // 2, alab, small, col)
+                if ui.last.clicked:
+                    actioned = st.ids[i]
+                    gone.append(i)
+        if not hov:
+            st.left[i] = st.left[i] - dt
+            if st.left[i] <= 0:
+                gone.append(i)
+            elif soonest == 0 or st.left[i] < soonest:
+                soonest = st.left[i]
+        ui.pop_id()
+        i += 1
+    ui._pop_layout_raw()
+    ui.end_overlay()
+    # (hidden older ones keep running without being drawn)
+    j = 0
+    while j < first:
+        st.left[j] = st.left[j] - dt
+        if st.left[j] <= 0:
+            gone.append(j)
+        j += 1
+    if len(gone) > 0:
+        c = len(st.ids) - 1
+        while c >= 0:
+            hit = False
+            for g2 in gone:
+                if g2 == c:
+                    hit = True
+            if hit:
+                _ddl_notify_remove(st, c)
+            c -= 1
+        ui.request_repaint(0)
+    elif soonest > 0:
+        ui.request_repaint(soonest)
+    st.action_id = actioned
+    return actioned

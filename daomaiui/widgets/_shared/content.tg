@@ -1,0 +1,30 @@
+from daomaiui.widgets._shared.text_in import _dcl_text_in
+from daomaiui.widgets.icon import dcl_icon
+from daomaiui.kit.constants import DK_ICON_NONE
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# Content of a button: icon and text centred in the box; `under` puts the text
+# below the icon.
+def _dcl_content(ui: Ui, x: int, y: int, w: int, h: int, text: str, icon: int, font: int, fg: int, under: bool):
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    isz = ui.px(ui.style.font_button_pt + 2)
+    gap = ui.px(ui.style.icon_gap_pt)
+    if under and icon != DK_ICON_NONE and tw > 0:
+        total = isz + gap // 2 + th
+        top = y + (h - total) // 2
+        dcl_icon(ui, icon, (x + w // 2) * 256, top * 256 + isz * 128, isz * 256, fg)
+        ui.paint_text(x + (w - tw) // 2, top + isz + gap // 2, text, font, fg)
+        return
+    iw = 0
+    if icon != DK_ICON_NONE:
+        iw = isz
+        if tw > 0:
+            iw = isz + gap
+    tx = x + (w - tw - iw) // 2
+    if icon != DK_ICON_NONE:
+        dcl_icon(ui, icon, tx * 256 + isz * 128, y * 256 + h * 128, isz * 256, fg)
+        tx += iw
+    if tw > 0:
+        _dcl_text_in(ui, tx, y, tw, h, text, font, fg, 0)

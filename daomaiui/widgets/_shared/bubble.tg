@@ -1,0 +1,25 @@
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+def _dcl_bubble(ui: Ui, cx: int, cy: int, vertical: bool, text: str, font: int):
+    """A value bubble pointing at (cx, cy) (pixels): above it, or left of it
+    for a vertical slider."""
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    bw = tw + ui.px(14)
+    bh = th + ui.px(8)
+    bx = cx - bw // 2
+    by = cy - ui.px(22) - bh
+    if vertical:
+        bx = cx - ui.px(22) - bw
+        by = cy - bh // 2
+    ui.paint_rrect(bx * 256, by * 256, bw * 256, bh * 256, ui.px(5) * 256, ui.style.col_accent)
+    if vertical:
+        xs: list[int] = [(bx + bw) * 256 - 128, (bx + bw + ui.px(5)) * 256, (bx + bw) * 256 - 128]
+        ys: list[int] = [(cy - ui.px(4)) * 256, cy * 256, (cy + ui.px(4)) * 256]
+        ui.paint_polygon(xs, ys, ui.style.col_accent)
+    else:
+        xs2: list[int] = [(cx - ui.px(4)) * 256, cx * 256, (cx + ui.px(4)) * 256]
+        ys2: list[int] = [(by + bh) * 256 - 128, (by + bh + ui.px(5)) * 256, (by + bh) * 256 - 128]
+        ui.paint_polygon(xs2, ys2, ui.style.col_accent)
+    ui.paint_text(bx + (bw - tw) // 2, by + (bh - th) // 2, text, font, ui.style.col_on_accent)

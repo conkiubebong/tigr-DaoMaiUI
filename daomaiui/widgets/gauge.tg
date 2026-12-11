@@ -1,0 +1,77 @@
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.widgets._shared.cos import _dcl_cos
+from daomaiui.widgets._shared.sin import _dcl_sin
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_state, dss_widget
+from daomaiui.render.paint import DUI_CAP_BUTT, DUI_CAP_ROUND
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------------ gauge ---
+
+def dcl_gauge(ui: Ui, label: str, value: int, lo: int, hi: int, size_pt: int, zones: list[int], unit: str, cls: str = "") -> int:
+    """An arc gauge `size_pt` across: a 270 degree scale from `lo` to `hi`
+    (clamped), coloured zones (`zones` holds three ints per zone: from, to,
+    colour; data colours chosen by the caller, e.g. green / amber / red), a
+    needle that glides to the value and the value with `unit` under the hub.
+    Returns the value shown (clamped)."""
+    wid = ui.make_id(label)
+    s = ui.px(size_pt)
+    ui.allocate(s, s)
+    x = ui.ax
+    y = ui.ay
+    rng = hi - lo
+    v = _dcl_clamp(value, lo, hi)
+    target = 0
+    if rng > 0:
+        target = ((v - lo) * 270 * 256) // rng
+    ang = ui.animate_value(ui.anim_id(wid, 1), target, ui.style.anim_slow_ms)
+    cx = x * 256 + s * 128
+    cy = y * 256 + s * 128
+    wd = s // 11
+    if wd < ui.px(4):
+        wd = ui.px(4)
+    r = s * 128 - ui.px(6) * 256 - wd * 128
+    start = 135 * 256
+    # --- ONO-0451: type `gauge` (its box; `color` is the needle and the value) ---
+    ink = ui.style.col_text
+    vink = ui.style.col_label
+    sty = dss_widget(ui, "gauge", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        ink = dss_color_or(ink)
+        vink = dss_color_or(vink)
+        dss_box_begin(ui, x, y, s, s)
+    # --- end ONO-0451 ---
+    ui.paint_arc(cx, cy, r, wd * 256, start, start + 270 * 256 - 1, DUI_CAP_BUTT, ui.style.col_line)
+    nz = len(zones) // 3
+    z = 0
+    while z < nz:
+        z0 = zones[z * 3]
+        z1 = zones[z * 3 + 1]
+        zc = zones[z * 3 + 2]
+        a0 = start + ((_dcl_clamp(z0, lo, hi) - lo) * 270 * 256) // rng
+        a1 = start + ((_dcl_clamp(z1, lo, hi) - lo) * 270 * 256) // rng
+        if a1 > a0 and rng > 0:
+            ui.paint_arc(cx, cy, r, wd * 256, a0, a1, DUI_CAP_BUTT, zc)
+        z += 1
+    # the needle
+    na = start + ang
+    nr = r - wd * 128 - ui.px(2) * 256
+    c = _dcl_cos(na)
+    sn = _dcl_sin(na)
+    ui.paint_line(cx, cy, cx + (nr * c) // 1024, cy + (nr * sn) // 1024, 640, DUI_CAP_ROUND, ink)
+    ui.paint_circle(cx, cy, ui.px(5) * 256, ink)
+    ui.paint_circle(cx, cy, ui.px(2) * 256, ui.style.col_window)
+    font = ui.font_of(ui.style.font_button_pt, True)
+    txt = str(v) + unit
+    tw = dui_text_width(txt, font)
+    th = dui_text_height(font)
+    ui.paint_text(x + (s - tw) // 2, y + s - th - ui.px(4), txt, font, vink)
+    fs = ui.font_of(ui.style.font_small_pt - 2, False)
+    l0 = str(lo)
+    l1 = str(hi)
+    ui.paint_text(x + s // 4 - dui_text_width(l0, fs) // 2, y + s - dui_text_height(fs) - ui.px(4), l0, fs, ui.style.col_text_dim)
+    ui.paint_text(x + (s * 3) // 4 - dui_text_width(l1, fs) // 2, y + s - dui_text_height(fs) - ui.px(4), l1, fs, ui.style.col_text_dim)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(wid, x, y, s, s)
+    return v

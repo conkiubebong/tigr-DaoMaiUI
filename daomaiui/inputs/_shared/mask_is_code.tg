@@ -1,0 +1,4 @@
+
+
+def _din_mask_is_code(c: int) -> bool:
+    return c == 65 or c == 97 or c == 78 or c == 110 or c == 88 or c == 120 or c == 57 or c == 48 or c == 68 or c == 100 or c == 35 or c == 72 or c == 104 or c == 66 or c == 98

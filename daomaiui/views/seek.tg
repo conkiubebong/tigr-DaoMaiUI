@@ -1,0 +1,46 @@
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.set_current import _dvw_set_current
+from daomaiui.views.model import DvwView, dvw_text_starts
+from daomaiui.views.selection import _dvw_select
+
+# ------------------------------------------------------------- type-ahead ---
+
+def dvw_seek(v: DvwView) -> bool:
+    """Type-ahead: True while the view wants the text of row `v.seek_row`
+    (a tree: node `v.seek_key`) to compare with what was typed; answer with
+    `dvw_seek_text`. Only on the frames the user typed; each row is asked
+    at most once, starting at the current row."""
+    if not v.ta_pending or v.n_rows <= 0:
+        v.ta_pending = False
+        return False
+    if v.seek_left < 0:
+        v.seek_left = v.n_rows
+        start = v.cur_row
+        if start < 0:
+            start = 0
+        if len(v.ta_buf) == 1 and v.cur_row >= 0:
+            start = v.cur_row + 1
+        v.seek_row = start - 1
+    if v.seek_left == 0:
+        v.ta_pending = False
+        v.seek_left = -1
+        return False
+    v.seek_left -= 1
+    v.seek_row = v.seek_row + 1
+    if v.seek_row >= v.n_rows:
+        v.seek_row = 0
+    if _dvw_is_tree(v) and v.seek_row < len(v.t_vis):
+        v.seek_key = v.t_key[v.t_vis[v.seek_row]]
+    return True
+
+def dvw_seek_text(v: DvwView, text: str):
+    """The text of `v.seek_row`; when it starts with what was typed (case
+    ignored) that row becomes current and selected, and the search ends."""
+    if not v.ta_pending:
+        return
+    if dvw_text_starts(text, v.ta_buf):
+        v.ta_pending = False
+        v.seek_left = -1
+        _dvw_set_current(v, v.seek_row, v.cur_col)
+        _dvw_select(v, v.seek_row, v.cur_col, 0)
+        v.it_on = False

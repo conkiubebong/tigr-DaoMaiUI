@@ -1,0 +1,10 @@
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs._shared.take_fresh import _ddl_take_fresh
+from daomaiui.dialogs.shared_state import _DDL_K_FRESH
+from daomaiui.core.context import Ui
+
+def _ddl_focus_done(ui: Ui, id: str, wid: int):
+    """After the widget `wid`: once it is registered the wish is granted."""
+    if _ddl_take_fresh(ui, id) and ui._find_hit(wid) >= 0:
+        k = _ddl_key(ui, id)
+        ui.mem_set(k, _DDL_K_FRESH, 0)

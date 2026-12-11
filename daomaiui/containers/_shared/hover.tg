@@ -1,0 +1,6 @@
+from daomaiui.core.context import Ui
+
+def _dct_hover(ui: Ui) -> int:
+    if ui.style.kit_look:
+        return ui.style.col_menu_hover
+    return ui.style.col_widget_hover

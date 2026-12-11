@@ -1,0 +1,57 @@
+
+
+_DDL_SEED = 4482124
+
+# Retained integers per dialog (ui.mem_*, keyed by dialog id and these).
+_DDL_K_OPEN = 9001       # 1 from open until the close is reported
+
+_DDL_K_FRESH = 9002      # 1 for the first submitted frame
+
+_DDL_K_DETAILS = 9003    # message: details expanded
+
+_DDL_K_CHECK = 9004      # message: "do not show again" ticked
+
+_DDL_K_T0 = 9005         # time the dialog was opened (ms)
+
+_DDL_K_CLOSING = 9006    # 1: closed by the application, no longer submitted
+
+_DDL_K_A = 9010          # free slots of the individual dialogs
+
+_DDL_K_B = 9011
+
+_DDL_K_C = 9012
+
+_DDL_K_D = 9013
+
+_DDL_K_E = 9014
+
+_DDL_K_F = 9015
+
+_DDL_K_G = 9016
+
+_DDL_K_H = 9017
+
+# --- ONO-0453: style sheet wiring of the dialogs ---
+#
+# Selector scheme. A dialog is an element of type `dialog` whose class is the
+# kind of dialog: `message` (plus `info warning error question`), `input`,
+# `progress`, `error-log`, `color`, `font`, `about`, `file`, `wizard`,
+# `palette`; the caller's `cls` is added after it. It is also a scope, so
+# `dialog.font list` works. Parts: `dialog::scrim` (the veil over the
+# surface), `dialog::title`, `dialog::close`, `dialog::list` (the scrolling
+# lists and the details box), `dialog::preview` (font sample),
+# `dialog::progress` / `dialog::progress-bar`, `dialog::path` (the path bar of
+# the file dialogs), `dialog::step` / `dialog::step-line` (wizard steps; `:checked`
+# once reached), `dialog::row` (palette rows: `:hover`, `:checked` for the
+# chosen one) and `dialog::key` (a shortcut chip). Notifications are of type
+# `notification` with the class `info`, `success`, `warning` or `error` and the
+# parts `notification::icon`, `notification::close`, `notification::action`.
+# With no sheet, or no rule for `dialog`, the stock chrome of dui_kit is used.
+
+# One entry per dialog being submitted (they nest): 1 when its chrome is
+# painted from the sheet, 0 for the stock chrome.
+_DDL_STACK: list[int] = []
+
+_DDL_BASIC: list[int] = [0xFFEF4444, 0xFFF97316, 0xFFFACC15, 0xFF22C55E, 0xFF14B8A6, 0xFF3B82F6, 0xFF6366F1, 0xFFA855F7, 0xFFEC4899, 0xFFFFFFFF, 0xFF9CA3AF, 0xFF000000]
+
+_DDL_SIZES: list[int] = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72]

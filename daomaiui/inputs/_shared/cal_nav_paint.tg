@@ -1,0 +1,26 @@
+from daomaiui.inputs._shared.chevron import _din_chevron
+from daomaiui.inputs._shared.part_box import _din_part_box
+from daomaiui.theme.style_sheet import DSS_COLOR, DSS_HOVER, DSS_PRESSED, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_is_set
+from daomaiui.core.context import Ui
+
+def _din_cal_nav_paint(ui: Ui, x: int, y: int, w: int, h: int, flags: int, left: bool, double: bool, part: str = "", cls: str = "", label: str = "", wid: int = 0, slot: int = 0):
+    # --- ONO-0452: a styled calendar: the button is the part `calendar::nav` ---
+    if part != "":
+        nst = 0
+        if (flags & 2) != 0:
+            nst = DSS_HOVER
+        if (flags & 4) != 0:
+            nst = DSS_HOVER | DSS_PRESSED
+        if _din_part_box(ui, part, cls, label, wid, slot, nst, x, y, w, h):
+            ncol = dss_color(ui)
+            if not dss_is_set(DSS_COLOR):
+                ncol = ui.style.col_text_dim
+            _din_chevron(ui, dss_content_x() + dss_content_w() // 2, dss_content_y() + dss_content_h() // 2, h // 2, left, double, ncol)
+            dss_box_end(ui)
+            return
+    col = ui.style.col_text_dim
+    if (flags & 2) != 0 or (flags & 4) != 0:
+        col = ui.style.col_text
+        r = ui.px(ui.style.radius_pt) * 256
+        ui.paint_rrect(x * 256 + 512, y * 256 + 512, w * 256 - 1024, h * 256 - 1024, r, ui.style.col_widget_hover)
+    _din_chevron(ui, x + w // 2, y + h // 2, h // 2, left, double, col)

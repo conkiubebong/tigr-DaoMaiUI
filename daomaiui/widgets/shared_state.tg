@@ -1,0 +1,107 @@
+
+
+_DCL_PRESS_MS = 90
+
+# --- ONO-0451: the controls' style sheet ---
+_DCL_RULES = """
+/* buttons */
+push-button, tool-button, split-button, fab, icon-toggle {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 7px;
+  padding: 6px 14px; box-shadow: 0 1px 2px var(--shadow);
+  transition: background 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out;
+}
+push-button:hover, tool-button:hover, split-button:hover, icon-toggle:hover {
+  background: var(--hover); border-color: var(--border-strong); box-shadow: 0 3px 8px var(--shadow);
+}
+push-button:pressed, tool-button:pressed, split-button:pressed, icon-toggle:pressed {
+  background: var(--press); box-shadow: none; transform: scale(0.98);
+}
+push-button:focus, tool-button:focus, split-button:focus, fab:focus, icon-toggle:focus, command-link:focus {
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+push-button:checked, tool-button:checked, icon-toggle:checked { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+push-button.primary, push-button.default { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+push-button.primary:hover, push-button.default:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+push-button.flat, tool-button.autoraise { background: transparent; border-color: transparent; box-shadow: none; }
+push-button.flat:hover, tool-button.autoraise:hover { background: var(--hover); border-color: transparent; box-shadow: none; }
+tool-button { padding: 5px 9px; }
+tool-button::menu, split-button::menu { color: var(--muted); border-left: 1px solid var(--border); padding: 0 4px; }
+tool-button::menu:hover, split-button::menu:hover { background: var(--hover); color: var(--ink); }
+fab { background: var(--accent); color: var(--on-accent); border: none; border-radius: 50%; padding: 12px;
+      box-shadow: 0 6px 16px var(--shadow-2), 0 1px 3px var(--shadow); }
+fab:hover   { background: var(--accent-strong); transform: translateY(-1px); box-shadow: 0 10px 22px var(--shadow-2); }
+fab:pressed { transform: scale(0.95); box-shadow: 0 3px 8px var(--shadow-2); }
+command-link { background: transparent; color: var(--accent); border-radius: 8px; padding: 8px 12px;
+               font-size: 15px; transition: background 150ms ease-out; }
+command-link:hover   { background: var(--hover); }
+command-link:pressed { background: var(--press); }
+command-link::desc   { color: var(--muted); font-size: 12px; }
+button-group { background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 2px; }
+button-group::button { color: var(--ink); border-radius: 5px; padding: 5px 12px; transition: background 140ms ease-out; }
+button-group::button:hover   { background: var(--hover); }
+button-group::button:checked { background: var(--accent); color: var(--on-accent); }
+button-group::button:focus   { outline: 2px solid var(--focus); outline-offset: 0px; }
+push-button:disabled, tool-button:disabled, split-button:disabled, fab:disabled, icon-toggle:disabled, command-link:disabled {
+  background: var(--disabled-bg); color: var(--disabled-ink); border-color: var(--disabled-bg); box-shadow: none; transform: none;
+}
+
+/* ranges */
+slider, range-slider { color: var(--ink); }
+slider::groove, range-slider::groove { height: 4px; background: var(--track); border-radius: 2px; }
+slider::fill, range-slider::fill     { height: 4px; background: var(--accent); border-radius: 2px; }
+slider::handle, range-slider::handle {
+  width: 18px; height: 18px; background: #ffffff; border: 2px solid var(--accent); border-radius: 50%;
+  box-shadow: 0 1px 3px var(--shadow-2); transition: transform 140ms ease-out, background 140ms ease-out;
+}
+slider::handle:hover, range-slider::handle:hover     { transform: scale(1.12); }
+slider::handle:pressed, range-slider::handle:pressed { transform: scale(1.18); background: var(--accent-soft); }
+slider:focus, range-slider:focus, dial:focus, scroll-bar:focus, rating:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+slider::groove:disabled, range-slider::groove:disabled { background: var(--disabled-bg); }
+slider::fill:disabled, range-slider::fill:disabled { background: var(--disabled-ink); }
+slider::handle:disabled, range-slider::handle:disabled { border-color: var(--disabled-ink); box-shadow: none; transform: none; }
+dial { color: var(--accent); border-radius: 50%; }
+scroll-bar { background: var(--sunken); border-radius: 7px; }
+scroll-bar::handle { background: var(--border-strong); border-radius: 5px; transition: background 140ms ease-out; }
+scroll-bar::handle:hover   { background: var(--muted); }
+scroll-bar::handle:pressed { background: var(--accent); }
+rating { color: var(--warn); border-radius: 6px; }
+
+/* display */
+label-elide { color: var(--ink); }
+link { color: var(--accent); border-radius: 4px; transition: color 140ms ease-out; }
+link:hover   { color: var(--accent-strong); }
+link:checked { color: #8a5cd0; }
+link:focus   { outline: 2px solid var(--focus); outline-offset: 1px; }
+rich-label { color: var(--ink); }
+progress { height: 8px; background: var(--track); border-radius: 4px; }
+progress::chunk { background: linear-gradient(90deg, var(--accent), var(--accent-strong)); border-radius: 4px; }
+progress::chunk.ok     { background: var(--ok); }
+progress::chunk.warn   { background: var(--warn); }
+progress::chunk.danger { background: var(--danger); }
+progress-ring { color: var(--accent); }
+lcd-number { color: var(--accent); background: var(--sunken); border-radius: 6px; }
+gauge { color: var(--ink); }
+sparkline { color: var(--accent); background: var(--surface-2); border-radius: 6px; }
+status-light { color: var(--ink); }
+avatar { border-radius: 50%; color: #ffffff; box-shadow: 0 1px 3px var(--shadow-2); }
+color-swatch { border: 1px solid var(--border); border-radius: 7px; padding: 3px; background: var(--surface);
+               transition: border-color 140ms ease-out, box-shadow 140ms ease-out; }
+color-swatch:hover   { border-color: var(--accent); }
+color-swatch:checked { border: 2px solid var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+color-swatch:focus   { outline: 2px solid var(--focus); outline-offset: 2px; }
+key-cap, breadcrumb, pagination { color: var(--ink); }
+key-cap::key { background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 6px;
+               box-shadow: 0 2px 0 var(--border-strong); font-size: 12px; }
+breadcrumb::item { color: var(--muted); border-radius: 6px; padding: 4px 6px; transition: background 140ms ease-out, color 140ms ease-out; }
+breadcrumb::item:hover   { background: var(--hover); color: var(--accent); }
+breadcrumb::item:checked { color: var(--ink); font-weight: bold; }
+breadcrumb::item:focus   { outline: 2px solid var(--focus); outline-offset: 0px; }
+pagination::page { color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+                   transition: background 140ms ease-out, border-color 140ms ease-out; }
+pagination::page:hover    { border-color: var(--accent); color: var(--accent); }
+pagination::page:checked  { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+pagination::page:focus    { outline: 2px solid var(--focus); outline-offset: 1px; }
+pagination::page:disabled { background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--disabled-ink); }
+skeleton { border-radius: 6px; background: var(--sunken); }
+divider-label { color: var(--muted); font-size: 12px; }
+"""

@@ -1,0 +1,8 @@
+from daomaiui.theme.style_sheet import dss_begin, dss_state, dss_styled
+from daomaiui.core.context import Ui
+
+def _din_sbegin(ui: Ui, type_name: str, cls: str, label: str, wid: int, extra: int) -> bool:
+    """Make the style of widget `wid` current (pseudo-states from the core
+    plus `extra`: DSS_CHECKED, DSS_INVALID ...); True when the sheet styles it."""
+    dss_begin(ui, type_name, cls, label, wid, dss_state(ui, wid, False) | extra)
+    return dss_styled()

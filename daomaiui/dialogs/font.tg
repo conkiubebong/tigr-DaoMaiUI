@@ -1,0 +1,235 @@
+from daomaiui.dialogs._shared.begin import _ddl_begin
+from daomaiui.dialogs._shared.caption import _ddl_caption
+from daomaiui.dialogs._shared.deco import _ddl_deco
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.footer import _ddl_footer
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs._shared.listbox import _ddl_listbox
+from daomaiui.dialogs.constants import DDL_BTN_CANCEL, DDL_BTN_OK
+from daomaiui.dialogs.input import ddl_number_valid, ddl_number_value
+from daomaiui.dialogs.modal import ddl_open
+from daomaiui.dialogs.shared_state import _DDL_K_A, _DDL_K_B, _DDL_K_C, _DDL_K_D, _DDL_K_E, _DDL_SIZES
+from daomaiui.text.font_registry import dui_fonts_count, dui_fonts_handle
+from daomaiui.kit.text_field import dk_text_field
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.text.labels import dui_builtin_font, dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------- font dialog ---
+
+class DdlFont:
+    """The font chosen by the font dialog, kept by the application: the
+    families offered (`names`, with the font registry id of the face of
+    each style, -1 where the family has no such face; id 0 is the built-in
+    bitmap font), the chosen `family`, `style` (0 regular, 1 bold, 2 italic)
+    and `size` in points."""
+    names: list[str]
+    reg: list[int]
+    bold: list[int]
+    ital: list[int]
+    family: int
+    style: int
+    size: int
+    size_text: str           # the size field while it is being edited
+
+    def __init__(self):
+        self.names = []
+        self.reg = []
+        self.bold = []
+        self.ital = []
+        self.family = 0
+        self.style = 0
+        self.size = 12
+        self.size_text = ""
+
+def ddl_font_clear(st: DdlFont):
+    """Forget the families."""
+    a: list[str] = []
+    b: list[int] = []
+    c: list[int] = []
+    d: list[int] = []
+    st.names = a
+    st.reg = b
+    st.bold = c
+    st.ital = d
+    st.family = 0
+
+def ddl_font_add_family(st: DdlFont, name: str, regular_id: int, bold_id: int, italic_id: int):
+    """Offer a family: `regular_id`, `bold_id`, `italic_id` are font
+    registry ids (0: the built-in font), -1 where there is no such face."""
+    st.names.append(name)
+    st.reg.append(regular_id)
+    st.bold.append(bold_id)
+    st.ital.append(italic_id)
+
+def ddl_font_from_registry(st: DdlFont, names: list[str]):
+    """Offer the built-in bitmap font and every face of the font registry
+    (`dui_fonts`) as a family with a regular style only; `names[i]` names
+    registry id i + 1 ("Font N" where `names` is shorter)."""
+    ddl_font_clear(st)
+    ddl_font_add_family(st, "Built-in", 0, -1, -1)
+    n = dui_fonts_count()
+    i = 0
+    while i < n:
+        nm = "Font " + str(i + 1)
+        if i < len(names):
+            nm = names[i]
+        ddl_font_add_family(st, nm, i + 1, -1, -1)
+        i += 1
+
+def ddl_font_face(st: DdlFont) -> int:
+    """The registry id of the chosen face (0: built-in; -1: none)."""
+    f = st.family
+    if f < 0 or f >= len(st.reg):
+        return -1
+    if st.style == 1 and st.bold[f] >= 0:
+        return st.bold[f]
+    if st.style == 2 and st.ital[f] >= 0:
+        return st.ital[f]
+    return st.reg[f]
+
+def ddl_font_handle(st: DdlFont, scale_permille: int) -> int:
+    """Font handle for the chosen face and size at the DPI scale."""
+    fid = ddl_font_face(st)
+    if fid < 1:
+        return dui_builtin_font(st.size, scale_permille)
+    return dui_fonts_handle(fid, st.size, scale_permille)
+
+def ddl_font_open(ui: Ui, id: str, st: DdlFont, family: int, style: int, size: int):
+    """Open the font dialog `id` with the given family index, style and
+    size chosen."""
+    st.family = family
+    st.style = style
+    st.size = size
+    st.size_text = ""
+    ddl_open(ui, id)
+    k = _ddl_key(ui, id)
+    ui.mem_set(k, _DDL_K_A, 0)
+    ui.mem_set(k, _DDL_K_B, 0)
+    ui.mem_set(k, _DDL_K_C, family)
+    ui.mem_set(k, _DDL_K_D, style)
+    ui.mem_set(k, _DDL_K_E, size)
+
+def _ddl_font_styles(st: DdlFont, names: list[str], codes: list[int]):
+    """The styles the chosen family has (names and style codes)."""
+    names.append("Regular")
+    codes.append(0)
+    f = st.family
+    if f >= 0 and f < len(st.reg):
+        if st.bold[f] >= 0:
+            names.append("Bold")
+            codes.append(1)
+        if st.ital[f] >= 0:
+            names.append("Italic")
+            codes.append(2)
+
+def _ddl_font_restore(ui: Ui, k: int, st: DdlFont):
+    st.family = ui.mem_get(k, _DDL_K_C, st.family)
+    st.style = ui.mem_get(k, _DDL_K_D, st.style)
+    st.size = ui.mem_get(k, _DDL_K_E, st.size)
+
+def ddl_font(ui: Ui, id: str, st: DdlFont, title: str, sample: str, cls: str = "") -> int:
+    """The font dialog (QFontDialog): a list of families, the styles the
+    family has, a size field with a list of sizes, and a preview line
+    `sample` in the chosen font. OK is disabled while the size is not a
+    number from 1 to 400. The choice is `st.family`, `st.style`, `st.size`
+    (use `ddl_font_handle`). Returns OK, Cancel or 0."""
+    s = _ddl_begin(ui, id, title, 520, "font", cls)
+    if s == 0:
+        return 0
+    k = _ddl_key(ui, id)
+    if s == 2:
+        _ddl_font_restore(ui, k, st)
+        return DDL_BTN_CANCEL
+    if len(st.names) == 0:
+        ddl_font_add_family(st, "Built-in", 0, -1, -1)
+    ui.begin_row()
+    ui.begin_column()
+    _ddl_caption(ui, "Font")
+    nf = _ddl_listbox(ui, "##family", st.names, st.family, 200, 176)
+    ui.end_column()
+    ui.begin_column()
+    _ddl_caption(ui, "Style")
+    snames: list[str] = []
+    scodes: list[int] = []
+    _ddl_font_styles(st, snames, scodes)
+    cur = 0
+    j = 0
+    while j < len(scodes):
+        if scodes[j] == st.style:
+            cur = j
+        j += 1
+    ns = _ddl_listbox(ui, "##style", snames, cur, 130, 176)
+    ui.end_column()
+    ui.begin_column()
+    _ddl_caption(ui, "Size")
+    prev = ui.mem_get(k, _DDL_K_B, 0)
+    shown = str(st.size)
+    if prev == 1:
+        shown = st.size_text
+    ui.set_next_width(90)
+    nt = dk_text_field(ui, "##size", shown, "")
+    focused = ui.last.focused
+    ok = True
+    if focused:
+        ui.mem_set(k, _DDL_K_B, 1)
+        st.size_text = nt
+        if ddl_number_valid(nt, 0) and ddl_number_value(nt, 0) >= 1 and ddl_number_value(nt, 0) <= 400:
+            st.size = ddl_number_value(nt, 0)
+        else:
+            ok = False
+    else:
+        ui.mem_set(k, _DDL_K_B, 0)
+    sizes_txt: list[str] = []
+    cs = -1
+    j = 0
+    while j < len(_DDL_SIZES):
+        sizes_txt.append(str(_DDL_SIZES[j]))
+        if _DDL_SIZES[j] == st.size:
+            cs = j
+        j += 1
+    nz = _ddl_listbox(ui, "##sizes", sizes_txt, cs, 90, 136)
+    ui.end_column()
+    ui.end_row()
+    if nf != st.family:
+        st.family = nf
+        ui.request_repaint(0)
+        if st.style == 1 and st.bold[nf] < 0:
+            st.style = 0
+        if st.style == 2 and st.ital[nf] < 0:
+            st.style = 0
+    if ns != cur and ns >= 0 and ns < len(scodes):
+        st.style = scodes[ns]
+        ui.request_repaint(0)
+    if nz != cs and nz >= 0:
+        st.size = _DDL_SIZES[nz]
+        ui.mem_set(k, _DDL_K_B, 0)
+        ui.request_repaint(0)
+        ui.clear_focus()
+    # preview
+    ph = ui.px(72)
+    ui.allocate(ui.available_width(), ph)
+    px0 = ui.ax
+    py0 = ui.ay
+    pw = ui.aw
+    rr = ui.px(ui.style.radius_pt) * 256
+    if not _ddl_deco(ui, "dialog::preview", "preview", ui.make_id("##preview"), 0, px0, py0, pw, ph):
+        ui.paint_rrect(px0 * 256, py0 * 256, pw * 256, ph * 256, rr, ui.style.col_field)
+        ui.paint_stroke(px0 * 256, py0 * 256, pw * 256, ph * 256, rr, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+    fh = ddl_font_handle(st, ui.scale_permille)
+    tw = dui_text_width(sample, fh)
+    th = dui_text_height(fh)
+    ui.push_clip(px0 + ui.px(2), py0 + ui.px(2), pw - ui.px(4), ph - ui.px(4))
+    ui.paint_text(px0 + ui.px(12), py0 + (ph - th) // 2, sample, fh, ui.style.col_text)
+    ui.pop_clip()
+    dis = 0
+    if not ok:
+        dis = DDL_BTN_OK
+    res = _ddl_footer(ui, id, DDL_BTN_OK | DDL_BTN_CANCEL, DDL_BTN_OK, dis, False, cls)
+    _ddl_end(ui)
+    if res != 0:
+        if res == DDL_BTN_CANCEL:
+            _ddl_font_restore(ui, k, st)
+        return _ddl_finish(ui, id, res)
+    return 0

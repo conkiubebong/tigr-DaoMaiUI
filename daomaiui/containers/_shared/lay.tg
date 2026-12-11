@@ -1,0 +1,7 @@
+from daomaiui.core.context import Ui
+
+def _dct_lay(ui: Ui, k: int) -> int:
+    """Field k of the current layout: 0 dir, 1 x0, 2 y0, 3 cursor x,
+    4 cursor y, 5 extent x, 6 extent y, 7 right bound."""
+    b = len(ui.layouts) - 8
+    return ui.layouts[b + k]

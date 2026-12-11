@@ -1,0 +1,8 @@
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views.model import DvwView
+
+def dvw_edit_done_row(v: DvwView) -> int:
+    """View row (table, list) or key (tree) of the edit committed this frame."""
+    if _dvw_is_tree(v) and v.edit_done_row >= 0 and v.edit_done_row < len(v.t_key):
+        return v.t_key[v.edit_done_row]
+    return v.edit_done_row

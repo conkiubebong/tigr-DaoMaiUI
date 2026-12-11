@@ -1,0 +1,266 @@
+from daomaiui.inputs._shared.btn_hit import _din_btn_hit
+from daomaiui.inputs._shared.lower import _din_lower
+from daomaiui.inputs._shared.part_box import _din_part_box
+from daomaiui.inputs._shared.pointer_moved import _din_pointer_moved
+from daomaiui.inputs._shared.restore_last import _din_restore_last
+from daomaiui.inputs._shared.row_h import _din_row_h
+from daomaiui.inputs._shared.str_get import _din_str_get
+from daomaiui.inputs._shared.str_set import _din_str_set
+from daomaiui.inputs.constants import DIN_FILTER_CONTAINS, DIN_ICON_CHEVRON_DOWN
+from daomaiui.inputs.line_edit import DinLineOpts, _DIN_MEM_ALL, _DIN_MEM_FOCUS_END, _DIN_MEM_HILITE, _din_line_edit_t
+from daomaiui.theme.style_sheet import DSS_COLOR, DSS_HOVER, DSS_PRESSED, dss_box_end, dss_color, dss_content_x, dss_is_set
+from daomaiui.text.labels import dui_hash_int, dui_hash_str, dui_text_advance, dui_text_height
+from daomaiui.text.layout import dui_text_ellipsis
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_UP
+from daomaiui.core.context import Ui
+
+# ------------------------------------------- completer and editable combo ---
+
+def din_filter(items: list[str], text: str, mode: int) -> list[int]:
+    """Indices of the items that match `text` (ASCII letters compared
+    without case): DIN_FILTER_PREFIX, items that start with it;
+    DIN_FILTER_CONTAINS, items that contain it. An empty text matches
+    every item."""
+    r: list[int] = []
+    t = _din_lower(text)
+    i = 0
+    for it in items:
+        li = _din_lower(it)
+        if mode == DIN_FILTER_CONTAINS:
+            if li.find(t) >= 0:
+                r.append(i)
+        elif li.startswith(t):
+            r.append(i)
+        i += 1
+    return r
+
+class DinCompleterOpts:
+    """Options of `din_completer` / `din_combo_edit` and their results."""
+
+    items: list[str]         # the candidates
+    mode: int                # DIN_FILTER_PREFIX (completer) / DIN_FILTER_CONTAINS
+    inline: bool             # complete in the field, the added part selected
+    popup: bool              # a list of matches under the field
+    max_rows: int            # rows shown in the popup (default 8)
+    min_chars: int           # typed characters before the popup opens (default 1)
+
+    accepted: bool           # out: an item was chosen (Enter on a row, click)
+    accepted_index: int      # out: its index in `items` (-1: none)
+    open: bool               # out: the popup is open
+    matches: list[int]       # out: indices of the matching items this frame
+
+    def __init__(self):
+        self.items = []
+        self.mode = 0
+        self.inline = True
+        self.popup = True
+        self.max_rows = 8
+        self.min_chars = 1
+        self.accepted = False
+        self.accepted_index = -1
+        self.open = False
+        self.matches = []
+
+def _din_complete(ui: Ui, label: str, text: str, le: DinLineOpts, co: DinCompleterOpts, button: bool, cls: str = "") -> str:
+    """A line edit with completion (see din_completer / din_combo_edit)."""
+    wid = ui.make_id(label)
+    pop = label + "##complete"
+    pid = ui.make_id(pop)
+    is_open = ui.popup_id == pid
+    typed = False
+    i = 0
+    n = len(ui.key_ev)
+    while i < n:
+        if ui.key_ev[i] == 2:
+            typed = True
+        i += 3
+    moved = _din_pointer_moved(ui, wid)
+    le.skip_vert = is_open or button
+    le.skip_esc = is_open
+    if button:
+        le.trail_icon = DIN_ICON_CHEVRON_DOWN
+    tname = "completer"
+    if button:
+        tname = "combo-edit"
+    value = _din_line_edit_t(ui, label, text, le, cls, tname)
+    fx = ui.last.x
+    fy = ui.last.y
+    fw = ui.last.w
+    fh = ui.last.h
+    hovered = ui.last.hovered
+    pressed = ui.last.pressed
+    focused = ui.last.focused
+    enabled = ui.last.enabled
+    owner = focused and ui.edit.owner == wid
+    co.accepted = False
+    co.accepted_index = -1
+    # inline completion: typing that left the caret at the end
+    if co.inline and owner and typed and value != text and len(value) > 0:
+        if ui.edit.cursor == len(value) and not ui.edit.has_selection():
+            lv = _din_lower(value)
+            found = ""
+            for it in co.items:
+                if found == "" and len(it) > len(value) and _din_lower(it).startswith(lv):
+                    found = it
+            if found != "":
+                full = value + found[len(value):len(found)]
+                ui.edit.set_text_undoable(full, len(full))
+                ui.edit.set_selection(len(value), len(full))
+                value = full
+    base = value
+    if owner and ui.edit.has_selection() and ui.edit.sel_end() == len(value):
+        base = value[0:ui.edit.sel_start()]
+    if owner:
+        _din_str_set(wid, base)
+    elif is_open:
+        # a press on the list took the focus: keep the list as it was
+        base = _din_str_get(wid)
+    show_all = button and ui.mem_get(wid, _DIN_MEM_ALL, 0) == 1
+    if typed:
+        show_all = False
+        ui.mem_set(wid, _DIN_MEM_ALL, 0)
+    ftext = base
+    if show_all:
+        ftext = ""
+    matches = din_filter(co.items, ftext, co.mode)
+    nm = len(matches)
+    hl = ui.mem_get(wid, _DIN_MEM_HILITE, -1)
+    # open and close
+    if typed and value != text and co.popup and owner:
+        exact = nm == 1 and _din_lower(co.items[matches[0]]) == _din_lower(base)
+        if len(base) >= co.min_chars and nm > 0 and not exact:
+            if not is_open:
+                ui.open_popup(pop)
+                is_open = True
+            hl = -1
+        elif is_open:
+            ui.close_popup()
+            is_open = False
+    want_toggle = le.trail_clicked
+    if button and focused and not is_open and ui.key_count(DUI_KEY_DOWN) > 0:
+        want_toggle = True
+    if want_toggle:
+        if is_open:
+            ui.close_popup()
+            is_open = False
+        elif ui.popup_closed_id != pid:
+            ui.open_popup(pop)
+            is_open = True
+            ui.mem_set(wid, _DIN_MEM_ALL, 1)
+            matches = din_filter(co.items, "", co.mode)
+            nm = len(matches)
+            hl = -1
+            k = 0
+            while k < nm:
+                if co.items[matches[k]] == value:
+                    hl = k
+                k += 1
+            ui.request_focus(wid)
+    shown_n = nm
+    if shown_n > co.max_rows:
+        shown_n = co.max_rows
+    accept = -1
+    if is_open and focused:
+        dn = ui.key_count(DUI_KEY_DOWN)
+        up = ui.key_count(DUI_KEY_UP)
+        if dn > 0 or up > 0:
+            hl = hl + dn - up
+            if hl >= shown_n:
+                hl = shown_n - 1
+            if hl < 0:
+                hl = 0
+        if le.submitted and hl >= 0 and hl < shown_n:
+            accept = matches[hl]
+    # the popup
+
+    if is_open:
+        ui.popup_ax = fx
+        ui.popup_ay = fy
+        ui.popup_min_w = fw
+        if ui.begin_popup(pop):
+            pad = ui.px(4)
+            if ui.style.kit_look:
+                pad = ui.px(ui.style.menu_margin_pt)
+            rw = fw - 2 * pad
+            rh = _din_row_h(ui)
+            font = ui.font
+            th = dui_text_height(font)
+            rbase = dui_hash_str(wid, "##row")
+            k = 0
+            while k < shown_n:
+                ui.allocate(rw, rh)
+                rx = ui.ax
+                ry = ui.ay
+                fl = _din_btn_hit(ui, dui_hash_int(rbase, k), rx, ry, rw, rh)
+                if (fl & 2) != 0 and moved:
+                    hl = k
+
+                if (fl & 1) != 0:
+                    accept = matches[k]
+                # --- ONO-0452: a row is the part `completer::item` (:hover = highlighted) ---
+                ist = 0
+                if k == hl:
+                    ist = DSS_HOVER
+                if (fl & 4) != 0:
+                    ist = DSS_HOVER | DSS_PRESSED
+                rsty = False
+                icol = ui.style.col_text
+                if _din_part_box(ui, "completer::item", cls, label, dui_hash_int(rbase, k), 0, ist, rx, ry, rw, rh):
+                    rsty = True
+                    if dss_is_set(DSS_COLOR):
+                        icol = dss_color(ui)
+                elif k == hl:
+                    rr = ui.px(ui.style.radius_pt) * 256
+                    ui.paint_rrect(rx * 256, ry * 256, rw * 256, rh * 256, rr, ui.style.col_menu_hover)
+                item = co.items[matches[k]]
+                shown = dui_text_ellipsis(item, font, rw - 2 * ui.px(ui.style.pad_x_pt))
+                tx = rx + ui.px(ui.style.pad_x_pt)
+                if rsty:
+                    tx = dss_content_x()
+                ty = ry + (rh - th) // 2
+                ui.paint_text(tx, ty, shown, font, icol)
+                # the matched part underlined
+                at = _din_lower(item).find(_din_lower(ftext))
+                if len(ftext) > 0 and at >= 0 and at + len(ftext) <= len(shown):
+                    ux = tx + dui_text_advance(item[0:at], font)
+                    uw = dui_text_advance(item[at:at + len(ftext)], font)
+                    ui.paint_rrect(ux * 256, (ty + th) * 256, uw * 256, 256, 0, ui.style.col_accent)
+                if rsty:
+                    dss_box_end(ui)
+                k += 1
+            if nm > shown_n:
+                more = "+" + str(nm - shown_n) + " more"
+                sf = ui.font_of(ui.style.font_small_pt, False)
+                ui.allocate(rw, dui_text_height(sf) + ui.px(4))
+                ui.paint_text(ui.ax + ui.px(ui.style.pad_x_pt), ui.ay + ui.px(2), more, sf, ui.style.col_text_dim)
+            ui.end_popup()
+    if accept >= 0:
+        value = co.items[accept]
+        co.accepted = True
+        co.accepted_index = accept
+        le.submitted = False
+        if ui.edit.owner == wid:
+            ui.edit.set_text_undoable(value, len(value))
+        ui.close_popup()
+        is_open = False
+        ui.mem_set(wid, _DIN_MEM_FOCUS_END, 1)
+        ui.request_focus(wid)
+        ui.request_repaint(0)
+    ui.mem_set(wid, _DIN_MEM_HILITE, hl)
+    co.open = ui.popup_id == pid
+    co.matches = matches
+    le.changed = value != text
+    _din_restore_last(ui, wid, fx, fy, fw, fh, hovered, pressed, False, focused, enabled)
+    ui.last.set_changed(le.changed)
+    ui.last.set_submitted(le.submitted)
+    return value
+
+def din_completer(ui: Ui, label: str, text: str, le: DinLineOpts, co: DinCompleterOpts, cls: str = "") -> str:
+    """A `din_line_edit` (options `le`) with completion from `co.items`
+    (QCompleter): typing completes inline (the added part selected, so the
+    next key replaces it and Backspace removes it) and opens a popup of the
+    matches (`co.mode`: prefix or substring, ASCII case ignored, the
+    matched part underlined). Up/Down move through the rows, Enter or a
+    click takes one (`co.accepted`, `co.accepted_index`), Escape closes
+    the popup and leaves the field focused."""
+    return _din_complete(ui, label, text, le, co, False, cls)

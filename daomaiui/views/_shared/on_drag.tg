@@ -1,0 +1,85 @@
+from daomaiui.views._shared.clamp_scroll import _dvw_clamp_scroll
+from daomaiui.views._shared.decode_flat import _dvw_decode_flat
+from daomaiui.views._shared.hit import _dvw_hit
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.is_under import _dvw_is_under
+from daomaiui.views._shared.set_current import _dvw_set_current
+from daomaiui.views.constants import DVW_DROP_AFTER, DVW_DROP_BEFORE, DVW_DROP_ONTO
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import _dvw_select
+from daomaiui.core.types import DUI_CURSOR_MOVE, DUI_CURSOR_NOT_ALLOWED
+from daomaiui.core.context import Ui
+
+def _dvw_on_drag(ui: Ui, v: DvwView):
+    # Auto-scroll while the pointer is held near the top or bottom edge.
+    edge = v.row_h // 2
+    py = ui.pointer_y
+    old = v.scroll_y
+    if py < v.by + edge:
+        v.scroll_y = v.scroll_y - v.row_h
+    elif py >= v.by + v.bh - edge:
+        v.scroll_y = v.scroll_y + v.row_h
+    _dvw_clamp_scroll(v)
+    if v.scroll_y != old:
+        ui.request_repaint(30)
+    if py < v.by:
+        py = v.by
+    if py >= v.by + v.bh:
+        py = v.by + v.bh - 1
+    px = ui.pointer_x
+    if px < v.bx:
+        px = v.bx
+    if px >= v.bx + v.bw:
+        px = v.bx + v.bw - 1
+    _dvw_hit(v, px, py)
+    if v.drag_mode == 1:
+        if v.hit_row >= 0:
+            c = v.hit_col
+            if c < 0:
+                c = v.cur_col
+            how = 2
+            if ui.mod_ctrl():
+                how = 3
+            _dvw_select(v, v.hit_row, c, how)
+            _dvw_set_current(v, v.hit_row, c)
+            v.scroll_to_cur = False
+        return
+    if v.drag_mode != 2:
+        return
+    v.drop_ok = False
+    if _dvw_is_tree(v):
+        r = v.hit_row
+        if r < 0 or r >= len(v.t_vis):
+            ui.set_cursor(DUI_CURSOR_NOT_ALLOWED)
+            return
+        dst = v.t_vis[r]
+        q = v.row_h // 4
+        pos = DVW_DROP_ONTO
+        if v.hit_dy < q:
+            pos = DVW_DROP_BEFORE
+        elif v.hit_dy >= v.row_h - q:
+            pos = DVW_DROP_AFTER
+        v.drop_row = r
+        v.drop_pos = pos
+        v.drop_ok = not _dvw_is_under(v, dst, v.drag_src)
+        if v.drop_ok:
+            ui.set_cursor(DUI_CURSOR_MOVE)
+        else:
+            ui.set_cursor(DUI_CURSOR_NOT_ALLOWED)
+        return
+    # List: an insertion position between items.
+    f = v.hit_flat
+    if f < 0:
+        f = v.n_flat - 1
+    _dvw_decode_flat(v, f)
+    item = v.hit_row
+    if item < 0:
+        # a section header: before the section's first item
+        item = v.sec_starts[v.hit_section]
+        v.drop_row = item
+    else:
+        v.drop_row = item
+        if v.hit_dy >= v.row_h // 2:
+            v.drop_row = item + 1
+    v.drop_ok = v.drop_row != v.drag_src and v.drop_row != v.drag_src + 1
+    ui.set_cursor(DUI_CURSOR_MOVE)

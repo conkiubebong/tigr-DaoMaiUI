@@ -1,0 +1,7 @@
+from daomaiui.dialogs._shared.button_label import _ddl_button_label
+from daomaiui.dialogs.constants import DDL_BTN_OK
+
+def _ddl_label_of(code: int, ok_label: str) -> str:
+    if code == DDL_BTN_OK and ok_label != "":
+        return ok_label
+    return _ddl_button_label(code)

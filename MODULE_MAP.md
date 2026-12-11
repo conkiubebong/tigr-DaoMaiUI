@@ -1,0 +1,3570 @@
+# Module map
+
+Generated from the current .tg source tree for **tigr-DaoMaiUI**.
+
+- Distribution/import identifiers: `daomaiui`
+
+## Source ownership
+
+- `daomaiui/__init__.tg`
+- `daomaiui/containers/align.tg`
+- `daomaiui/containers/carousel.tg`
+- `daomaiui/containers/column.tg`
+- `daomaiui/containers/constants.tg`
+- `daomaiui/containers/dock.tg`
+- `daomaiui/containers/drawer.tg`
+- `daomaiui/containers/flow.tg`
+- `daomaiui/containers/form.tg`
+- `daomaiui/containers/frame.tg`
+- `daomaiui/containers/grid.tg`
+- `daomaiui/containers/group_box.tg`
+- `daomaiui/containers/lines.tg`
+- `daomaiui/containers/menu_bar.tg`
+- `daomaiui/containers/menu.tg`
+- `daomaiui/containers/nav_rail.tg`
+- `daomaiui/containers/reserve_bottom.tg`
+- `daomaiui/containers/row.tg`
+- `daomaiui/containers/shared_state.tg`
+- `daomaiui/containers/sheet.tg`
+- `daomaiui/containers/space_below.tg`
+- `daomaiui/containers/splitter.tg`
+- `daomaiui/containers/spring.tg`
+- `daomaiui/containers/stack.tg`
+- `daomaiui/containers/status_bar.tg`
+- `daomaiui/containers/stretch.tg`
+- `daomaiui/containers/tabs.tg`
+- `daomaiui/containers/tool_bar.tg`
+- `daomaiui/containers/tool_box.tg`
+- `daomaiui/containers/track_stretch.tg`
+- `daomaiui/containers/_shared/align_x.tg`
+- `daomaiui/containers/_shared/align_y.tg`
+- `daomaiui/containers/_shared/arrow.tg`
+- `daomaiui/containers/_shared/base.tg`
+- `daomaiui/containers/_shared/bottom.tg`
+- `daomaiui/containers/_shared/cbox_begin.tg`
+- `daomaiui/containers/_shared/cbox_end.tg`
+- `daomaiui/containers/_shared/cls.tg`
+- `daomaiui/containers/_shared/drop.tg`
+- `daomaiui/containers/_shared/find.tg`
+- `daomaiui/containers/_shared/fit_w.tg`
+- `daomaiui/containers/_shared/g.tg`
+- `daomaiui/containers/_shared/height.tg`
+- `daomaiui/containers/_shared/hover.tg`
+- `daomaiui/containers/_shared/key.tg`
+- `daomaiui/containers/_shared/lay.tg`
+- `daomaiui/containers/_shared/line_begin.tg`
+- `daomaiui/containers/_shared/line_end.tg`
+- `daomaiui/containers/_shared/line_share.tg`
+- `daomaiui/containers/_shared/line.tg`
+- `daomaiui/containers/_shared/mem_store.tg`
+- `daomaiui/containers/_shared/menu_close.tg`
+- `daomaiui/containers/_shared/menu_open.tg`
+- `daomaiui/containers/_shared/mpanel_id.tg`
+- `daomaiui/containers/_shared/msub_close.tg`
+- `daomaiui/containers/_shared/msub_open.tg`
+- `daomaiui/containers/_shared/mtitle_id.tg`
+- `daomaiui/containers/_shared/outline.tg`
+- `daomaiui/containers/_shared/push.tg`
+- `daomaiui/containers/_shared/rect.tg`
+- `daomaiui/containers/_shared/region_close.tg`
+- `daomaiui/containers/_shared/region_open.tg`
+- `daomaiui/containers/_shared/row_h.tg`
+- `daomaiui/containers/_shared/rrect.tg`
+- `daomaiui/containers/_shared/s.tg`
+- `daomaiui/containers/_shared/scope_begin.tg`
+- `daomaiui/containers/_shared/scope_end.tg`
+- `daomaiui/containers/_shared/set_bottom.tg`
+- `daomaiui/containers/_shared/side_name.tg`
+- `daomaiui/containers/_shared/st.tg`
+- `daomaiui/containers/_shared/strip_amp.tg`
+- `daomaiui/containers/_shared/style.tg`
+- `daomaiui/containers/_shared/text.tg`
+- `daomaiui/containers/_shared/upper.tg`
+- `daomaiui/containers/_shared/width.tg`
+- `daomaiui/core/context.tg`
+- `daomaiui/core/types.tg`
+- `daomaiui/dialogs/about.tg`
+- `daomaiui/dialogs/color.tg`
+- `daomaiui/dialogs/constants.tg`
+- `daomaiui/dialogs/error_log.tg`
+- `daomaiui/dialogs/files.tg`
+- `daomaiui/dialogs/font.tg`
+- `daomaiui/dialogs/input.tg`
+- `daomaiui/dialogs/message.tg`
+- `daomaiui/dialogs/modal.tg`
+- `daomaiui/dialogs/notifications.tg`
+- `daomaiui/dialogs/palette.tg`
+- `daomaiui/dialogs/progress.tg`
+- `daomaiui/dialogs/shared_state.tg`
+- `daomaiui/dialogs/sheet.tg`
+- `daomaiui/dialogs/wizard.tg`
+- `daomaiui/dialogs/_shared/begin_chrome.tg`
+- `daomaiui/dialogs/_shared/begin.tg`
+- `daomaiui/dialogs/_shared/btn_id.tg`
+- `daomaiui/dialogs/_shared/button_label.tg`
+- `daomaiui/dialogs/_shared/caption.tg`
+- `daomaiui/dialogs/_shared/cls.tg`
+- `daomaiui/dialogs/_shared/codes.tg`
+- `daomaiui/dialogs/_shared/deco.tg`
+- `daomaiui/dialogs/_shared/end.tg`
+- `daomaiui/dialogs/_shared/escape_code.tg`
+- `daomaiui/dialogs/_shared/finish.tg`
+- `daomaiui/dialogs/_shared/focus_done.tg`
+- `daomaiui/dialogs/_shared/focus_widget.tg`
+- `daomaiui/dialogs/_shared/footer_ex.tg`
+- `daomaiui/dialogs/_shared/footer.tg`
+- `daomaiui/dialogs/_shared/header.tg`
+- `daomaiui/dialogs/_shared/is_top.tg`
+- `daomaiui/dialogs/_shared/key.tg`
+- `daomaiui/dialogs/_shared/label_of.tg`
+- `daomaiui/dialogs/_shared/listbox_activated.tg`
+- `daomaiui/dialogs/_shared/listbox.tg`
+- `daomaiui/dialogs/_shared/modal_styled.tg`
+- `daomaiui/dialogs/_shared/msg_kind.tg`
+- `daomaiui/dialogs/_shared/note.tg`
+- `daomaiui/dialogs/_shared/part.tg`
+- `daomaiui/dialogs/_shared/password_field.tg`
+- `daomaiui/dialogs/_shared/pt.tg`
+- `daomaiui/dialogs/_shared/ring.tg`
+- `daomaiui/dialogs/_shared/styled_on.tg`
+- `daomaiui/dialogs/_shared/take_fresh.tg`
+- `daomaiui/inputs/calendar.tg`
+- `daomaiui/inputs/combo_edit.tg`
+- `daomaiui/inputs/completer.tg`
+- `daomaiui/inputs/constants.tg`
+- `daomaiui/inputs/date_edit.tg`
+- `daomaiui/inputs/date_time.tg`
+- `daomaiui/inputs/font_combo.tg`
+- `daomaiui/inputs/key_sequence.tg`
+- `daomaiui/inputs/line_edit.tg`
+- `daomaiui/inputs/numbers.tg`
+- `daomaiui/inputs/pin_input.tg`
+- `daomaiui/inputs/sheet.tg`
+- `daomaiui/inputs/spin.tg`
+- `daomaiui/inputs/tag_input.tg`
+- `daomaiui/inputs/text_area.tg`
+- `daomaiui/inputs/_shared/btn_hit.tg`
+- `daomaiui/inputs/_shared/cal_nav_paint.tg`
+- `daomaiui/inputs/_shared/caret_on.tg`
+- `daomaiui/inputs/_shared/chevron.tg`
+- `daomaiui/inputs/_shared/cp.tg`
+- `daomaiui/inputs/_shared/dot_w.tg`
+- `daomaiui/inputs/_shared/field_frame.tg`
+- `daomaiui/inputs/_shared/has.tg`
+- `daomaiui/inputs/_shared/is_digit.tg`
+- `daomaiui/inputs/_shared/is_hex.tg`
+- `daomaiui/inputs/_shared/is_letter.tg`
+- `daomaiui/inputs/_shared/lower_cp.tg`
+- `daomaiui/inputs/_shared/lower.tg`
+- `daomaiui/inputs/_shared/mask_is_code.tg`
+- `daomaiui/inputs/_shared/min.tg`
+- `daomaiui/inputs/_shared/pad.tg`
+- `daomaiui/inputs/_shared/pad2.tg`
+- `daomaiui/inputs/_shared/part_box.tg`
+- `daomaiui/inputs/_shared/part_color.tg`
+- `daomaiui/inputs/_shared/pn.tg`
+- `daomaiui/inputs/_shared/pointer_moved.tg`
+- `daomaiui/inputs/_shared/pow10.tg`
+- `daomaiui/inputs/_shared/restore_last.tg`
+- `daomaiui/inputs/_shared/row_h.tg`
+- `daomaiui/inputs/_shared/sbegin.tg`
+- `daomaiui/inputs/_shared/sbox.tg`
+- `daomaiui/inputs/_shared/send.tg`
+- `daomaiui/inputs/_shared/sext.tg`
+- `daomaiui/inputs/_shared/sfont.tg`
+- `daomaiui/inputs/_shared/sh.tg`
+- `daomaiui/inputs/_shared/spad.tg`
+- `daomaiui/inputs/_shared/sstate.tg`
+- `daomaiui/inputs/_shared/str_get.tg`
+- `daomaiui/inputs/_shared/str_set.tg`
+- `daomaiui/inputs/_shared/sw.tg`
+- `daomaiui/inputs/_shared/upper_cp.tg`
+- `daomaiui/inputs/_shared/vbits.tg`
+- `daomaiui/kit/badge.tg`
+- `daomaiui/kit/button.tg`
+- `daomaiui/kit/card.tg`
+- `daomaiui/kit/check.tg`
+- `daomaiui/kit/chip.tg`
+- `daomaiui/kit/constants.tg`
+- `daomaiui/kit/footer.tg`
+- `daomaiui/kit/icon.tg`
+- `daomaiui/kit/labels.tg`
+- `daomaiui/kit/menu.tg`
+- `daomaiui/kit/modal.tg`
+- `daomaiui/kit/progress.tg`
+- `daomaiui/kit/push_right.tg`
+- `daomaiui/kit/scroll_bars.tg`
+- `daomaiui/kit/search_field.tg`
+- `daomaiui/kit/segmented.tg`
+- `daomaiui/kit/shared_state.tg`
+- `daomaiui/kit/sheet.tg`
+- `daomaiui/kit/slider.tg`
+- `daomaiui/kit/spinner.tg`
+- `daomaiui/kit/stepper.tg`
+- `daomaiui/kit/switch.tg`
+- `daomaiui/kit/tabs.tg`
+- `daomaiui/kit/text_field.tg`
+- `daomaiui/kit/tile.tg`
+- `daomaiui/kit/toast.tg`
+- `daomaiui/kit/_shared/button_colors.tg`
+- `daomaiui/kit/_shared/button_fg.tg`
+- `daomaiui/kit/_shared/cell_w.tg`
+- `daomaiui/kit/_shared/clear.tg`
+- `daomaiui/kit/_shared/kind_cls.tg`
+- `daomaiui/kit/_shared/sheet_content.tg`
+- `daomaiui/kit/_shared/sheet_text.tg`
+- `daomaiui/kit/_shared/t256.tg`
+- `daomaiui/kit/_shared/text_in.tg`
+- `daomaiui/layout/scroll.tg`
+- `daomaiui/platform/win32.tg`
+- `daomaiui/render/animation.tg`
+- `daomaiui/render/damage.tg`
+- `daomaiui/render/effects.tg`
+- `daomaiui/render/images.tg`
+- `daomaiui/render/paint.tg`
+- `daomaiui/render/raster.tg`
+- `daomaiui/text/edit_buffer.tg`
+- `daomaiui/text/font_bitmap.tg`
+- `daomaiui/text/font_registry.tg`
+- `daomaiui/text/glyph_cache.tg`
+- `daomaiui/text/labels.tg`
+- `daomaiui/text/layout.tg`
+- `daomaiui/text/true_type.tg`
+- `daomaiui/theme/style_sheet.tg`
+- `daomaiui/theme/style.tg`
+- `daomaiui/theme/viewphone.tg`
+- `daomaiui/theme/widgets.tg`
+- `daomaiui/views/cells.tg`
+- `daomaiui/views/columns.tg`
+- `daomaiui/views/constants.tg`
+- `daomaiui/views/edit_done_row.tg`
+- `daomaiui/views/header.tg`
+- `daomaiui/views/list.tg`
+- `daomaiui/views/model.tg`
+- `daomaiui/views/order.tg`
+- `daomaiui/views/property_grid.tg`
+- `daomaiui/views/seek.tg`
+- `daomaiui/views/selection.tg`
+- `daomaiui/views/shared_state.tg`
+- `daomaiui/views/sheet.tg`
+- `daomaiui/views/table.tg`
+- `daomaiui/views/tree.tg`
+- `daomaiui/views/_shared/abs.tg`
+- `daomaiui/views/_shared/anchor_row.tg`
+- `daomaiui/views/_shared/bg_col.tg`
+- `daomaiui/views/_shared/body.tg`
+- `daomaiui/views/_shared/cell_ref.tg`
+- `daomaiui/views/_shared/cell_setup.tg`
+- `daomaiui/views/_shared/check_box.tg`
+- `daomaiui/views/_shared/check_size.tg`
+- `daomaiui/views/_shared/clamp_scroll.tg`
+- `daomaiui/views/_shared/clip_to.tg`
+- `daomaiui/views/_shared/col_editable.tg`
+- `daomaiui/views/_shared/decode_flat.tg`
+- `daomaiui/views/_shared/default_row_h.tg`
+- `daomaiui/views/_shared/done_here.tg`
+- `daomaiui/views/_shared/edit_commit.tg`
+- `daomaiui/views/_shared/edit_request.tg`
+- `daomaiui/views/_shared/end.tg`
+- `daomaiui/views/_shared/fit.tg`
+- `daomaiui/views/_shared/flat_of.tg`
+- `daomaiui/views/_shared/has_fill.tg`
+- `daomaiui/views/_shared/head_bg.tg`
+- `daomaiui/views/_shared/hit.tg`
+- `daomaiui/views/_shared/is_tree.tg`
+- `daomaiui/views/_shared/is_under.tg`
+- `daomaiui/views/_shared/key.tg`
+- `daomaiui/views/_shared/keys.tg`
+- `daomaiui/views/_shared/layout_rows.tg`
+- `daomaiui/views/_shared/line_col.tg`
+- `daomaiui/views/_shared/line_px.tg`
+- `daomaiui/views/_shared/list_sticky.tg`
+- `daomaiui/views/_shared/lower.tg`
+- `daomaiui/views/_shared/move_to.tg`
+- `daomaiui/views/_shared/msort_int.tg`
+- `daomaiui/views/_shared/names.tg`
+- `daomaiui/views/_shared/next.tg`
+- `daomaiui/views/_shared/on_drag.tg`
+- `daomaiui/views/_shared/on_press.tg`
+- `daomaiui/views/_shared/on_release.tg`
+- `daomaiui/views/_shared/op_add.tg`
+- `daomaiui/views/_shared/paint_text.tg`
+- `daomaiui/views/_shared/part_cs.tg`
+- `daomaiui/views/_shared/pc_reset.tg`
+- `daomaiui/views/_shared/pt.tg`
+- `daomaiui/views/_shared/ring.tg`
+- `daomaiui/views/_shared/row_start.tg`
+- `daomaiui/views/_shared/run_editor.tg`
+- `daomaiui/views/_shared/scroll_into_view.tg`
+- `daomaiui/views/_shared/secs_upto.tg`
+- `daomaiui/views/_shared/section_of.tg`
+- `daomaiui/views/_shared/sel_clear.tg`
+- `daomaiui/views/_shared/sel_col.tg`
+- `daomaiui/views/_shared/sel_truncate.tg`
+- `daomaiui/views/_shared/set_anchor.tg`
+- `daomaiui/views/_shared/set_current.tg`
+- `daomaiui/views/_shared/setup.tg`
+- `daomaiui/views/_shared/sheet_state.tg`
+- `daomaiui/views/_shared/slot_of.tg`
+- `daomaiui/views/_shared/slot_x.tg`
+- `daomaiui/views/_shared/sticky.tg`
+- `daomaiui/views/_shared/take_edit.tg`
+- `daomaiui/views/_shared/text.tg`
+- `daomaiui/views/_shared/tint.tg`
+- `daomaiui/views/_shared/tree_check_set.tg`
+- `daomaiui/views/_shared/tree_col0_x.tg`
+- `daomaiui/views/_shared/tree_key_lr.tg`
+- `daomaiui/views/_shared/tree_open_all.tg`
+- `daomaiui/views/_shared/tree_paint_col0.tg`
+- `daomaiui/views/_shared/tree_rebuild.tg`
+- `daomaiui/views/_shared/tree_set_open.tg`
+- `daomaiui/views/_shared/tree_toggle_check.tg`
+- `daomaiui/views/_shared/tree_zone.tg`
+- `daomaiui/views/_shared/tsel_set.tg`
+- `daomaiui/views/_shared/type_of.tg`
+- `daomaiui/widgets/avatar.tg`
+- `daomaiui/widgets/breadcrumb.tg`
+- `daomaiui/widgets/button_box.tg`
+- `daomaiui/widgets/button_group.tg`
+- `daomaiui/widgets/color_swatch.tg`
+- `daomaiui/widgets/command_link.tg`
+- `daomaiui/widgets/constants.tg`
+- `daomaiui/widgets/dial.tg`
+- `daomaiui/widgets/divider_label.tg`
+- `daomaiui/widgets/elide.tg`
+- `daomaiui/widgets/fab.tg`
+- `daomaiui/widgets/gauge.tg`
+- `daomaiui/widgets/icon_toggle.tg`
+- `daomaiui/widgets/icon.tg`
+- `daomaiui/widgets/immediate_button.tg`
+- `daomaiui/widgets/key_cap.tg`
+- `daomaiui/widgets/lcd_number.tg`
+- `daomaiui/widgets/link.tg`
+- `daomaiui/widgets/pagination.tg`
+- `daomaiui/widgets/progress_ex.tg`
+- `daomaiui/widgets/progress_ring.tg`
+- `daomaiui/widgets/push_button.tg`
+- `daomaiui/widgets/range.tg`
+- `daomaiui/widgets/rating.tg`
+- `daomaiui/widgets/rich_label.tg`
+- `daomaiui/widgets/scroll_bar.tg`
+- `daomaiui/widgets/shared_state.tg`
+- `daomaiui/widgets/sheet.tg`
+- `daomaiui/widgets/skeleton.tg`
+- `daomaiui/widgets/slider.tg`
+- `daomaiui/widgets/sparkline.tg`
+- `daomaiui/widgets/split_button.tg`
+- `daomaiui/widgets/status_light.tg`
+- `daomaiui/widgets/tool_button.tg`
+- `daomaiui/widgets/_shared/abs.tg`
+- `daomaiui/widgets/_shared/arrow_glyph.tg`
+- `daomaiui/widgets/_shared/bb_affirmative.tg`
+- `daomaiui/widgets/_shared/bubble.tg`
+- `daomaiui/widgets/_shared/clamp.tg`
+- `daomaiui/widgets/_shared/clear.tg`
+- `daomaiui/widgets/_shared/content.tg`
+- `daomaiui/widgets/_shared/cos.tg`
+- `daomaiui/widgets/_shared/face.tg`
+- `daomaiui/widgets/_shared/face4.tg`
+- `daomaiui/widgets/_shared/heart.tg`
+- `daomaiui/widgets/_shared/hover_t.tg`
+- `daomaiui/widgets/_shared/knob.tg`
+- `daomaiui/widgets/_shared/menu_part.tg`
+- `daomaiui/widgets/_shared/menu_sheet.tg`
+- `daomaiui/widgets/_shared/pos.tg`
+- `daomaiui/widgets/_shared/press_t.tg`
+- `daomaiui/widgets/_shared/sin.tg`
+- `daomaiui/widgets/_shared/slider_ticks.tg`
+- `daomaiui/widgets/_shared/star_points.tg`
+- `daomaiui/widgets/_shared/star.tg`
+- `daomaiui/widgets/_shared/t256.tg`
+- `daomaiui/widgets/_shared/text_in.tg`
+- `daomaiui/widgets/_shared/val.tg`
+
+## Public API
+
+- `daomaiui/containers/align.tg` — `dct_align_begin(ui: Ui, label: str, align: int, w_pt: int, h_pt: int, cls: str)`
+- `daomaiui/containers/align.tg` — `dct_align_end(ui: Ui)`
+- `daomaiui/containers/carousel.tg` — `dct_carousel_begin(ui: Ui, label: str, count: int, current: int, w_pt: int, h_pt: int, cls: str)`
+- `daomaiui/containers/carousel.tg` — `dct_carousel_end(ui: Ui)`
+- `daomaiui/containers/carousel.tg` — `dct_carousel_page_end(ui: Ui)`
+- `daomaiui/containers/carousel.tg` — `dct_carousel_page(ui: Ui, index: int)`
+- `daomaiui/containers/column.tg` — `dct_column_begin(ui: Ui, label: str, h_pt: int, cls: str)`
+- `daomaiui/containers/column.tg` — `dct_column_end(ui: Ui)`
+- `daomaiui/containers/dock.tg` — `dct_dock_area_begin(ui: Ui, label: str, cls: str, w_pt: int = 0, h_pt: int = 0)`
+- `daomaiui/containers/dock.tg` — `dct_dock_area_end(ui: Ui)`
+- `daomaiui/containers/dock.tg` — `dct_dock_begin(ui: Ui, label: str, title: str, side: int, size_pt: int, cls: str)`
+- `daomaiui/containers/dock.tg` — `dct_dock_center_begin(ui: Ui)`
+- `daomaiui/containers/dock.tg` — `dct_dock_center_end(ui: Ui)`
+- `daomaiui/containers/dock.tg` — `dct_dock_collapsed(ui: Ui, label: str)`
+- `daomaiui/containers/dock.tg` — `dct_dock_end(ui: Ui)`
+- `daomaiui/containers/dock.tg` — `dct_dock_set_collapsed(ui: Ui, label: str, collapsed: bool)`
+- `daomaiui/containers/dock.tg` — `dct_dock_size(ui: Ui, label: str, default_pt: int)`
+- `daomaiui/containers/drawer.tg` — `dct_drawer_begin(ui: Ui, label: str, side: int, size_pt: int, cls: str)`
+- `daomaiui/containers/drawer.tg` — `dct_drawer_close(ui: Ui, label: str)`
+- `daomaiui/containers/drawer.tg` — `dct_drawer_end(ui: Ui)`
+- `daomaiui/containers/drawer.tg` — `dct_drawer_is_open(ui: Ui, label: str)`
+- `daomaiui/containers/drawer.tg` — `dct_drawer_open(ui: Ui, label: str)`
+- `daomaiui/containers/flow.tg` — `dct_flow_begin(ui: Ui, label: str, cls: str)`
+- `daomaiui/containers/flow.tg` — `dct_flow_end(ui: Ui)`
+- `daomaiui/containers/flow.tg` — `dct_flow_item_begin(ui: Ui, key: str)`
+- `daomaiui/containers/flow.tg` — `dct_flow_item_end(ui: Ui)`
+- `daomaiui/containers/form.tg` — `dct_form_begin(ui: Ui, label: str, wrap_below_pt: int, cls: str)`
+- `daomaiui/containers/form.tg` — `dct_form_end(ui: Ui)`
+- `daomaiui/containers/form.tg` — `dct_form_label_width(ui: Ui, label: str)`
+- `daomaiui/containers/form.tg` — `dct_form_row_end(ui: Ui, help: str, error: str)`
+- `daomaiui/containers/form.tg` — `dct_form_row(ui: Ui, text: str, required: bool)`
+- `daomaiui/containers/frame.tg` — `dct_frame_begin(ui: Ui, label: str, shape: int, look: int, cls: str, w_pt: int = 0)`
+- `daomaiui/containers/frame.tg` — `dct_frame_end(ui: Ui)`
+- `daomaiui/containers/grid.tg` — `dct_grid_begin(ui: Ui, label: str, cols: list[int], rows: list[int], gap_pt: int, w_pt: int, h_pt: int, cls: str)`
+- `daomaiui/containers/grid.tg` — `dct_grid_cell_end(ui: Ui)`
+- `daomaiui/containers/grid.tg` — `dct_grid_cell(ui: Ui, row: int, col: int, row_span: int, col_span: int, align: int)`
+- `daomaiui/containers/grid.tg` — `dct_grid_end(ui: Ui)`
+- `daomaiui/containers/grid.tg` — `dct_grid_track(ui: Ui, label: str, is_row: bool, i: int)`
+- `daomaiui/containers/group_box.tg` — `dct_group_box_begin(ui: Ui, label: str, title: str, checkable: bool, checked: bool, flat: bool, cls: str, w_pt: int = 0)`
+- `daomaiui/containers/group_box.tg` — `dct_group_box_end(ui: Ui)`
+- `daomaiui/containers/lines.tg` — `dct_hline(ui: Ui, cls: str)`
+- `daomaiui/containers/lines.tg` — `dct_vline(ui: Ui, h_pt: int, cls: str)`
+- `daomaiui/containers/menu_bar.tg` — `dct_menu_bar_begin(ui: Ui, label: str, cls: str)`
+- `daomaiui/containers/menu_bar.tg` — `dct_menu_bar_end(ui: Ui)`
+- `daomaiui/containers/menu_bar.tg` — `dct_menu_bar_is_open(ui: Ui, label: str)`
+- `daomaiui/containers/menu.tg` — `dct_menu_begin(ui: Ui, title: str)`
+- `daomaiui/containers/menu.tg` — `dct_menu_check(ui: Ui, label: str, shortcut: str, checked: bool, enabled: bool)`
+- `daomaiui/containers/menu.tg` — `dct_menu_end(ui: Ui)`
+- `daomaiui/containers/menu.tg` — `dct_menu_item(ui: Ui, label: str, shortcut: str, icon: int, enabled: bool)`
+- `daomaiui/containers/menu.tg` — `dct_menu_radio(ui: Ui, label: str, selected: bool, enabled: bool)`
+- `daomaiui/containers/menu.tg` — `dct_menu_separator(ui: Ui)`
+- `daomaiui/containers/menu.tg` — `dct_submenu_begin(ui: Ui, label: str, icon: int, enabled: bool)`
+- `daomaiui/containers/menu.tg` — `dct_submenu_end(ui: Ui)`
+- `daomaiui/containers/nav_rail.tg` — `dct_nav_rail_expanded(ui: Ui, label: str)`
+- `daomaiui/containers/nav_rail.tg` — `dct_nav_rail(ui: Ui, label: str, icons: list[int], labels: list[str], current: int, cls: str, h_pt: int = 0)`
+- `daomaiui/containers/reserve_bottom.tg` — `dct_reserve_bottom(ui: Ui, h: int)`
+- `daomaiui/containers/row.tg` — `dct_row_begin(ui: Ui, label: str, cls: str)`
+- `daomaiui/containers/row.tg` — `dct_row_end(ui: Ui)`
+- `daomaiui/containers/sheet.tg` — `dct_sheet_dark()`
+- `daomaiui/containers/sheet.tg` — `dct_sheet(dark: bool = False)`
+- `daomaiui/containers/space_below.tg` — `dct_space_below(ui: Ui)`
+- `daomaiui/containers/splitter.tg` — `dct_splitter_begin(ui: Ui, label: str, horizontal: bool, shares: list[int], mins_pt: list[int], w_pt: int, h_pt: int, cls: str)`
+- `daomaiui/containers/splitter.tg` — `dct_splitter_collapsed(ui: Ui, label: str, i: int)`
+- `daomaiui/containers/splitter.tg` — `dct_splitter_end(ui: Ui)`
+- `daomaiui/containers/splitter.tg` — `dct_splitter_next(ui: Ui)`
+- `daomaiui/containers/splitter.tg` — `dct_splitter_size(ui: Ui, label: str, i: int, avail: int)`
+- `daomaiui/containers/spring.tg` — `dct_spring(ui: Ui, weight: int)`
+- `daomaiui/containers/stack.tg` — `dct_stack_begin(ui: Ui, label: str, current: int, cls: str)`
+- `daomaiui/containers/stack.tg` — `dct_stack_end(ui: Ui)`
+- `daomaiui/containers/stack.tg` — `dct_stack_page_end(ui: Ui)`
+- `daomaiui/containers/stack.tg` — `dct_stack_page(ui: Ui, index: int)`
+- `daomaiui/containers/stack.tg` — `dct_stack_previous(ui: Ui, label: str)`
+- `daomaiui/containers/stack.tg` — `dct_stack_transition(ui: Ui, label: str, duration_ms: int)`
+- `daomaiui/containers/status_bar.tg` — `dct_status_bar_begin(ui: Ui, label: str, text: str, cls: str)`
+- `daomaiui/containers/status_bar.tg` — `dct_status_bar_end(ui: Ui, grip: bool)`
+- `daomaiui/containers/status_bar.tg` — `dct_status_clear(ui: Ui, label: str)`
+- `daomaiui/containers/status_bar.tg` — `dct_status_message(ui: Ui, label: str)`
+- `daomaiui/containers/status_bar.tg` — `dct_status_section(ui: Ui, text: str, min_w_pt: int)`
+- `daomaiui/containers/status_bar.tg` — `dct_status_show(ui: Ui, label: str, message: str, ms: int)`
+- `daomaiui/containers/stretch.tg` — `dct_stretch(ui: Ui, weight: int)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_added(ui: Ui)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_bar(ui: Ui, label: str, titles: list[str], icons: list[int], marks: list[int], current: int, flags: int, cls: str)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_closed(ui: Ui)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_moved_from(ui: Ui)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_moved_to(ui: Ui)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_page_begin(ui: Ui, label: str, h_pt: int, cls: str)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_page_end(ui: Ui)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_widget_begin(ui: Ui, label: str, titles: list[str], icons: list[int], marks: list[int], current: int, flags: int, position: int, w_pt: int, h_pt: int, cls: str)`
+- `daomaiui/containers/tabs.tg` — `dct_tab_widget_end(ui: Ui)`
+- `daomaiui/containers/tool_bar.tg` — `dct_tool_bar_begin(ui: Ui, label: str, cls: str)`
+- `daomaiui/containers/tool_bar.tg` — `dct_tool_bar_end(ui: Ui)`
+- `daomaiui/containers/tool_bar.tg` — `dct_tool_bar_overflows(ui: Ui, label: str)`
+- `daomaiui/containers/tool_bar.tg` — `dct_tool_button(ui: Ui, text: str, icon: int, show_text: bool, enabled: bool)`
+- `daomaiui/containers/tool_bar.tg` — `dct_tool_separator(ui: Ui)`
+- `daomaiui/containers/tool_bar.tg` — `dct_tool_stretch(ui: Ui)`
+- `daomaiui/containers/tool_box.tg` — `dct_tool_box_begin(ui: Ui, label: str, multi: bool, cls: str)`
+- `daomaiui/containers/tool_box.tg` — `dct_tool_box_end(ui: Ui)`
+- `daomaiui/containers/tool_box.tg` — `dct_tool_box_open(ui: Ui, label: str, page: int, multi: bool)`
+- `daomaiui/containers/tool_box.tg` — `dct_tool_box_page_end(ui: Ui)`
+- `daomaiui/containers/tool_box.tg` — `dct_tool_box_page(ui: Ui, title: str, icon: int)`
+- `daomaiui/containers/track_stretch.tg` — `dct_track_stretch(weight: int)`
+- `daomaiui/core/context.tg` — `add_space_px(self, d: int)`
+- `daomaiui/core/context.tg` — `add_space(self, pt: int)`
+- `daomaiui/core/context.tg` — `allocate(self, w: int, h: int)`
+- `daomaiui/core/context.tg` — `anim_count(self)`
+- `daomaiui/core/context.tg` — `anim_id(self, wid: int, slot: int)`
+- `daomaiui/core/context.tg` — `anim_moving(self, aid: int)`
+- `daomaiui/core/context.tg` — `animate_bool_eased(self, aid: int, target: bool, duration_ms: int, easing: int)`
+- `daomaiui/core/context.tg` — `animate_bool(self, aid: int, target: bool, duration_ms: int)`
+- `daomaiui/core/context.tg` — `animate_value_eased(self, aid: int, target: int, duration_ms: int, easing: int)`
+- `daomaiui/core/context.tg` — `animate_value(self, aid: int, target: int, duration_ms: int)`
+- `daomaiui/core/context.tg` — `area(self, label: str, w: int, h: int, sense: int)`
+- `daomaiui/core/context.tg` — `available_width(self)`
+- `daomaiui/core/context.tg` — `begin_at(self, x: int, y: int, w: int)`
+- `daomaiui/core/context.tg` — `begin_column(self)`
+- `daomaiui/core/context.tg` — `begin_context_menu(self, name: str)`
+- `daomaiui/core/context.tg` — `begin_disabled(self, disabled: bool)`
+- `daomaiui/core/context.tg` — `begin_frame(self, inp: UiInput)`
+- `daomaiui/core/context.tg` — `begin_group(self, label: str, w: int, pad: int)`
+- `daomaiui/core/context.tg` — `begin_layer(self, key: int, owner: int)`
+- `daomaiui/core/context.tg` — `begin_menu(self, label: str)`
+- `daomaiui/core/context.tg` — `begin_modal(self, name: str, w_pt: int)`
+- `daomaiui/core/context.tg` — `begin_overlay(self)`
+- `daomaiui/core/context.tg` — `begin_popup(self, name: str)`
+- `daomaiui/core/context.tg` — `begin_row_wrapped(self)`
+- `daomaiui/core/context.tg` — `begin_row(self)`
+- `daomaiui/core/context.tg` — `begin_scroll(self, label: str, w_pt: int, h_pt: int)`
+- `daomaiui/core/context.tg` — `begin_window_closable(self, title: str, is_open: bool, x_pt: int, y_pt: int, w_pt: int, h_pt: int)`
+- `daomaiui/core/context.tg` — `begin_window(self, title: str, x_pt: int, y_pt: int, w_pt: int, h_pt: int)`
+- `daomaiui/core/context.tg` — `button(self, label: str)`
+- `daomaiui/core/context.tg` — `checkbox(self, label: str, checked: bool)`
+- `daomaiui/core/context.tg` — `clear_focus(self)`
+- `daomaiui/core/context.tg` — `close_modal(self)`
+- `daomaiui/core/context.tg` — `close_popup(self)`
+- `daomaiui/core/context.tg` — `collapsing(self, label: str)`
+- `daomaiui/core/context.tg` — `combo(self, label: str, current: int, items: list[str])`
+- `daomaiui/core/context.tg` — `drag_select(self, label: str, x: int, y: int, w: int, h: int)`
+- `daomaiui/core/context.tg` — `dui_rects_overlap(ax: int, ay: int, aw: int, ah: int, bx: int, by: int, bw: int, bh: int)`
+- `daomaiui/core/context.tg` — `end_at(self)`
+- `daomaiui/core/context.tg` — `end_column(self)`
+- `daomaiui/core/context.tg` — `end_context_menu(self)`
+- `daomaiui/core/context.tg` — `end_disabled(self)`
+- `daomaiui/core/context.tg` — `end_frame(self)`
+- `daomaiui/core/context.tg` — `end_group(self)`
+- `daomaiui/core/context.tg` — `end_layer(self)`
+- `daomaiui/core/context.tg` — `end_menu(self)`
+- `daomaiui/core/context.tg` — `end_modal(self)`
+- `daomaiui/core/context.tg` — `end_overlay(self)`
+- `daomaiui/core/context.tg` — `end_popup(self)`
+- `daomaiui/core/context.tg` — `end_row(self)`
+- `daomaiui/core/context.tg` — `end_scroll(self)`
+- `daomaiui/core/context.tg` — `end_window(self)`
+- `daomaiui/core/context.tg` — `fade_exempt(self, start: int, end: int)`
+- `daomaiui/core/context.tg` — `focus_ring(self)`
+- `daomaiui/core/context.tg` — `font_of(self, size_pt: int, bold: bool)`
+- `daomaiui/core/context.tg` — `grid_begin(self, label: str, item_w: int, item_h: int, gap: int, count: int)`
+- `daomaiui/core/context.tg` — `grid_end(self)`
+- `daomaiui/core/context.tg` — `grid_item_box(self, i: int)`
+- `daomaiui/core/context.tg` — `grid_item(self, i: int)`
+- `daomaiui/core/context.tg` — `grid_select_range(self, x: int, y: int, w: int, h: int)`
+- `daomaiui/core/context.tg` — `image(self, image: int, w_pt: int, h_pt: int)`
+- `daomaiui/core/context.tg` — `indent_by(self, pt: int)`
+- `daomaiui/core/context.tg` — `indent(self)`
+- `daomaiui/core/context.tg` — `interact(self, wid: int, x: int, y: int, w: int, h: int, sense: int)`
+- `daomaiui/core/context.tg` — `is_enabled(self)`
+- `daomaiui/core/context.tg` — `keep_tab(self, wid: int)`
+- `daomaiui/core/context.tg` — `key_count(self, key: int)`
+- `daomaiui/core/context.tg` — `label_fit(self, text: str, align: int)`
+- `daomaiui/core/context.tg` — `label_wrap(self, text: str, align: int)`
+- `daomaiui/core/context.tg` — `label(self, text: str)`
+- `daomaiui/core/context.tg` — `list_begin(self, label: str, item_h: int, gap: int, count: int)`
+- `daomaiui/core/context.tg` — `make_id(self, label: str)`
+- `daomaiui/core/context.tg` — `mem_get(self, wid: int, key: int, default: int)`
+- `daomaiui/core/context.tg` — `mem_set(self, wid: int, key: int, value: int)`
+- `daomaiui/core/context.tg` — `mem_str_get(self, wid: int, key: int, default: str)`
+- `daomaiui/core/context.tg` — `mem_str_set(self, wid: int, key: int, value: str)`
+- `daomaiui/core/context.tg` — `menu_item_enabled(self, label: str, enabled: bool)`
+- `daomaiui/core/context.tg` — `menu_item(self, label: str)`
+- `daomaiui/core/context.tg` — `menu_separator(self)`
+- `daomaiui/core/context.tg` — `mod_alt(self)`
+- `daomaiui/core/context.tg` — `mod_ctrl(self)`
+- `daomaiui/core/context.tg` — `mod_shift(self)`
+- `daomaiui/core/context.tg` — `modal_is_open(self, name: str)`
+- `daomaiui/core/context.tg` — `open_modal(self, name: str)`
+- `daomaiui/core/context.tg` — `open_popup_at(self, name: str, x: int, y: int)`
+- `daomaiui/core/context.tg` — `open_popup(self, name: str)`
+- `daomaiui/core/context.tg` — `paint_arc(self, cx: int, cy: int, r: int, width: int, a0: int, a1: int, cap: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_check(self, x: int, y: int, size: int, state: int, hover: bool)`
+- `daomaiui/core/context.tg` — `paint_circle_stroke(self, cx: int, cy: int, r: int, width: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_circle(self, cx: int, cy: int, r: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_ellipse(self, cx: int, cy: int, rx: int, ry: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_gradient_in(self, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, gx: int, gy: int, gw: int, gh: int, deg: int, c0: int, c1: int, opacity: int)`
+- `daomaiui/core/context.tg` — `paint_gradient(self, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, deg: int, c0: int, c1: int)`
+- `daomaiui/core/context.tg` — `paint_image_ex(self, image: int, x: int, y: int, w: int, h: int, sx: int, sy: int, sw: int, sh: int, tl: int, tr: int, br: int, bl: int, tint: int, sampling: int)`
+- `daomaiui/core/context.tg` — `paint_image(self, image: int, x: int, y: int, w: int, h: int, r: int, tint: int, sampling: int)`
+- `daomaiui/core/context.tg` — `paint_line(self, x0: int, y0: int, x1: int, y1: int, width: int, cap: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_polygon(self, xs: list[int], ys: list[int], color: int)`
+- `daomaiui/core/context.tg` — `paint_polyline(self, xs: list[int], ys: list[int], width: int, closed: bool, color: int)`
+- `daomaiui/core/context.tg` — `paint_radio(self, x: int, y: int, size: int, selected: bool, hover: bool)`
+- `daomaiui/core/context.tg` — `paint_rrect(self, x: int, y: int, w: int, h: int, r: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_rrect4(self, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_shadow_preset(self, x: int, y: int, w: int, h: int, r: int, which: int, occluded: bool)`
+- `daomaiui/core/context.tg` — `paint_shadow(self, x: int, y: int, w: int, h: int, r: int, layers: list[int], occluded: bool)`
+- `daomaiui/core/context.tg` — `paint_shadow1(self, x: int, y: int, w: int, h: int, r: int, dx: int, dy: int, blur: int, spread: int, color: int, occluded: bool)`
+- `daomaiui/core/context.tg` — `paint_stroke(self, x: int, y: int, w: int, h: int, r: int, width: int, align: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_stroke4(self, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, width: int, align: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_sweep(self, x: int, y: int, w: int, h: int, r: int, width: int, t0: int, t1: int, cap: int, color: int)`
+- `daomaiui/core/context.tg` — `paint_text(self, x: int, y: int, s: str, font: int, color: int)`
+- `daomaiui/core/context.tg` — `pop_clip(self)`
+- `daomaiui/core/context.tg` — `pop_id(self)`
+- `daomaiui/core/context.tg` — `pop_layout_measure(self)`
+- `daomaiui/core/context.tg` — `popup_is_open(self, name: str)`
+- `daomaiui/core/context.tg` — `progress(self, value: int, total: int)`
+- `daomaiui/core/context.tg` — `push_clip(self, x: int, y: int, w: int, h: int)`
+- `daomaiui/core/context.tg` — `push_id_int(self, n: int)`
+- `daomaiui/core/context.tg` — `push_id_str(self, s: str)`
+- `daomaiui/core/context.tg` — `push_layout_at(self, direction: int, x: int, y: int, bound_r: int)`
+- `daomaiui/core/context.tg` — `px(self, pt: int)`
+- `daomaiui/core/context.tg` — `radio(self, label: str, current: int, value: int)`
+- `daomaiui/core/context.tg` — `raw_key_downs(self, key: int)`
+- `daomaiui/core/context.tg` — `raw_key_ups(self, key: int)`
+- `daomaiui/core/context.tg` — `request_focus(self, wid: int)`
+- `daomaiui/core/context.tg` — `request_repaint(self, after_ms: int)`
+- `daomaiui/core/context.tg` — `scroll_offset_y(self, label: str)`
+- `daomaiui/core/context.tg` — `scrollbar_paint(self, horizontal: bool, tx: int, ty: int, tw: int, th: int, pos: int, thumb: int, state: int)`
+- `daomaiui/core/context.tg` — `scrollbar(self, bid: int, horizontal: bool, tx: int, ty: int, tw: int, th: int, content: int, view: int, offset: int)`
+- `daomaiui/core/context.tg` — `selectable(self, label: str, selected: bool)`
+- `daomaiui/core/context.tg` — `separator(self)`
+- `daomaiui/core/context.tg` — `set_cursor(self, cursor: int)`
+- `daomaiui/core/context.tg` — `set_next_width_fill(self)`
+- `daomaiui/core/context.tg` — `set_next_width(self, pt: int)`
+- `daomaiui/core/context.tg` — `set_scroll_y(self, label: str, offset_px: int)`
+- `daomaiui/core/context.tg` — `shadow_layers(self, which: int)`
+- `daomaiui/core/context.tg` — `slider(self, label: str, value: int, lo: int, hi: int)`
+- `daomaiui/core/context.tg` — `small_button(self, label: str)`
+- `daomaiui/core/context.tg` — `spacing(self)`
+- `daomaiui/core/context.tg` — `take_cancel(self)`
+- `daomaiui/core/context.tg` — `take_wheel_x(self)`
+- `daomaiui/core/context.tg` — `take_wheel_y(self)`
+- `daomaiui/core/context.tg` — `take_width(self, default_px: int)`
+- `daomaiui/core/context.tg` — `text_button(self, label: str)`
+- `daomaiui/core/context.tg` — `text_edit_ex(self, label: str, text: str, hint: str, lead_pt: int)`
+- `daomaiui/core/context.tg` — `text_edit(self, label: str, text: str)`
+- `daomaiui/core/context.tg` — `tooltip_after(self, text: str, delay_ms: int)`
+- `daomaiui/core/context.tg` — `tooltip(self, text: str)`
+- `daomaiui/core/context.tg` — `unindent(self)`
+- `daomaiui/core/context.tg` — `wrap_fit(self, w: int)`
+- `daomaiui/core/context.tg` — `xform_pop(self)`
+- `daomaiui/core/context.tg` — `xform_push(self, a: int, b: int, c: int, d: int, e: int, f: int, ia: int, ib: int, ic: int, jd: int, ie: int, jf: int)`
+- `daomaiui/core/types.tg` — `arc(self, cx: int, cy: int, r: int, width: int, a0: int, a1: int, cap: int, color: int)`
+- `daomaiui/core/types.tg` — `clear(self)`
+- `daomaiui/core/types.tg` — `clip(self, x: int, y: int, w: int, h: int)`
+- `daomaiui/core/types.tg` — `color(self, i: int)`
+- `daomaiui/core/types.tg` — `count(self)`
+- `daomaiui/core/types.tg` — `ellipse(self, x: int, y: int, w: int, h: int, width: int, color: int, grad: int)`
+- `daomaiui/core/types.tg` — `ext_at(self)`
+- `daomaiui/core/types.tg` — `ext_push(self, v: int)`
+- `daomaiui/core/types.tg` — `fade_range(self, start: int, end: int, alpha_permille: int)`
+- `daomaiui/core/types.tg` — `frame_done(self)`
+- `daomaiui/core/types.tg` — `gradient_stops(self, bx: int, by: int, bw: int, bh: int, deg: int, pos: list[int], cols: list[int])`
+- `daomaiui/core/types.tg` — `gradient(self, bx: int, by: int, bw: int, bh: int, deg: int, c0: int, c1: int)`
+- `daomaiui/core/types.tg` — `h(self, i: int)`
+- `daomaiui/core/types.tg` — `image_ex(self, x: int, y: int, w: int, h: int, image: int, sx: int, sy: int, sw: int, sh: int, tl: int, tr: int, br: int, bl: int, tint: int, sampling: int)`
+- `daomaiui/core/types.tg` — `image(self, x: int, y: int, w: int, h: int, tint: int, image: int)`
+- `daomaiui/core/types.tg` — `ime_commit(self, s: str)`
+- `daomaiui/core/types.tg` — `ime_preedit(self, s: str, sel_start: int, sel_end: int)`
+- `daomaiui/core/types.tg` — `key(self, key: int, down: bool)`
+- `daomaiui/core/types.tg` — `kind(self, i: int)`
+- `daomaiui/core/types.tg` — `line(self, x0: int, y0: int, x1: int, y1: int, color: int, thickness: int)`
+- `daomaiui/core/types.tg` — `p1(self, i: int)`
+- `daomaiui/core/types.tg` — `p2(self, i: int)`
+- `daomaiui/core/types.tg` — `path(self, xs: list[int], ys: list[int], width: int, flags: int, color: int)`
+- `daomaiui/core/types.tg` — `pointer_button(self, button: int, down: bool)`
+- `daomaiui/core/types.tg` — `pointer_leave(self)`
+- `daomaiui/core/types.tg` — `pointer_move(self, x: int, y: int)`
+- `daomaiui/core/types.tg` — `push_event(self, kind: int, a: int, b: int, c: int)`
+- `daomaiui/core/types.tg` — `push(self, kind: int, x: int, y: int, w: int, h: int, color: int, p1: int, p2: int)`
+- `daomaiui/core/types.tg` — `rect_stroke(self, x: int, y: int, w: int, h: int, color: int, radius: int, width: int)`
+- `daomaiui/core/types.tg` — `rect(self, x: int, y: int, w: int, h: int, color: int, radius: int)`
+- `daomaiui/core/types.tg` — `request_copy(self, text: str)`
+- `daomaiui/core/types.tg` — `request_paste(self)`
+- `daomaiui/core/types.tg` — `request_repaint(self, after_ms: int)`
+- `daomaiui/core/types.tg` — `reset(self, wid: int, x: int, y: int, w: int, h: int)`
+- `daomaiui/core/types.tg` — `reset(self)`
+- `daomaiui/core/types.tg` — `rrect_stroke(self, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, width: int, align: int, color: int, grad: int)`
+- `daomaiui/core/types.tg` — `rrect(self, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, color: int, grad: int)`
+- `daomaiui/core/types.tg` — `same_as(self, cmds: list[int], strs: list[str], ext: list[int])`
+- `daomaiui/core/types.tg` — `set_buttons(self, secondary_clicked: bool, middle_clicked: bool, press_began: bool, released: bool)`
+- `daomaiui/core/types.tg` — `set_changed(self, changed: bool)`
+- `daomaiui/core/types.tg` — `set_cursor(self, cursor: int)`
+- `daomaiui/core/types.tg` — `set_drag(self, started: bool, released: bool, dx: int, dy: int, total_x: int, total_y: int)`
+- `daomaiui/core/types.tg` — `set_enabled(self, enabled: bool)`
+- `daomaiui/core/types.tg` — `set_focus_change(self, gained: bool, lost: bool)`
+- `daomaiui/core/types.tg` — `set_gesture(self, double_clicked: bool, dragged: bool)`
+- `daomaiui/core/types.tg` — `set_ime(self, x: int, y: int, w: int, h: int)`
+- `daomaiui/core/types.tg` — `set_pointer(self, contains_pointer: bool, rel_x: int, rel_y: int)`
+- `daomaiui/core/types.tg` — `set_state(self, hovered: bool, pressed: bool, clicked: bool, focused: bool)`
+- `daomaiui/core/types.tg` — `set_submitted(self, submitted: bool)`
+- `daomaiui/core/types.tg` — `set_wants(self, pointer: bool, keyboard: bool)`
+- `daomaiui/core/types.tg` — `shadow(self, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, dx: int, dy: int, blur: int, spread: int, color: int, flags: int)`
+- `daomaiui/core/types.tg` — `size(self)`
+- `daomaiui/core/types.tg` — `sort_segments(self, segs: list[int])`
+- `daomaiui/core/types.tg` — `sweep(self, x: int, y: int, w: int, h: int, r: int, width: int, t0: int, t1: int, cap: int, color: int)`
+- `daomaiui/core/types.tg` — `text_of(self, i: int)`
+- `daomaiui/core/types.tg` — `text(self, s: str)`
+- `daomaiui/core/types.tg` — `text(self, x: int, y: int, w: int, h: int, color: int, s: str, font: int)`
+- `daomaiui/core/types.tg` — `touch_down(self, touch_id: int, x: int, y: int)`
+- `daomaiui/core/types.tg` — `touch_move(self, touch_id: int, x: int, y: int)`
+- `daomaiui/core/types.tg` — `touch_up(self, touch_id: int, x: int, y: int)`
+- `daomaiui/core/types.tg` — `w(self, i: int)`
+- `daomaiui/core/types.tg` — `wheel(self, dx: int, dy: int)`
+- `daomaiui/core/types.tg` — `x(self, i: int)`
+- `daomaiui/core/types.tg` — `y(self, i: int)`
+- `daomaiui/dialogs/about.tg` — `ddl_about_open(ui: Ui, id: str)`
+- `daomaiui/dialogs/about.tg` — `ddl_about(ui: Ui, id: str, name: str, version: str, text: str, links: list[str], icon_image: int, cls: str = "")`
+- `daomaiui/dialogs/color.tg` — `ddl_color_basic(i: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_hex(argb: int, with_alpha: bool)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_open(ui: Ui, id: str, st: DdlColor, initial: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_parse_hex(s: str)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_picker_width(ui: Ui)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_picker(ui: Ui, label: str, st: DdlColor, show_alpha: bool, cls: str = "", w_pt: int = 0)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_remember(st: DdlColor, argb: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_set_alpha(st: DdlColor, a: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_set_hsv(st: DdlColor, h: int, s: int, v: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_color_set(st: DdlColor, argb: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_color(ui: Ui, id: str, st: DdlColor, title: str, show_alpha: bool, cls: str = "")`
+- `daomaiui/dialogs/color.tg` — `ddl_hsv_h(p: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_hsv_pack(h: int, s: int, v: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_hsv_s(p: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_hsv_to_rgb(h: int, s: int, v: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_hsv_v(p: int)`
+- `daomaiui/dialogs/color.tg` — `ddl_rgb_to_hsv(argb: int)`
+- `daomaiui/dialogs/error_log.tg` — `ddl_error_log_hidden(st: DdlErrorLog, message: str)`
+- `daomaiui/dialogs/error_log.tg` — `ddl_error_log_post(ui: Ui, id: str, st: DdlErrorLog, message: str)`
+- `daomaiui/dialogs/error_log.tg` — `ddl_error_log(ui: Ui, id: str, st: DdlErrorLog, title: str, cls: str = "")`
+- `daomaiui/dialogs/files.tg` — `ddl_fakefs_add(fs: DdlFakeFs, parent: str, name: str, is_dir: bool, size: int, modified: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_fakefs_demo()`
+- `daomaiui/dialogs/files.tg` — `ddl_fakefs_has_folder(fs: DdlFakeFs, path: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_fakefs_populate(fs: DdlFakeFs, st: DdlFiles, path: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_fakefs_serve(fs: DdlFakeFs, st: DdlFiles)`
+- `daomaiui/dialogs/files.tg` — `ddl_file_open(ui: Ui, id: str, st: DdlFiles, title: str, cls: str = "")`
+- `daomaiui/dialogs/files.tg` — `ddl_file_save(ui: Ui, id: str, st: DdlFiles, title: str, cls: str = "")`
+- `daomaiui/dialogs/files.tg` — `ddl_files_add_filter(st: DdlFiles, label: str, exts: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_add_place(st: DdlFiles, label: str, path: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_add(st: DdlFiles, name: str, is_dir: bool, size: int, modified: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_begin_entries(st: DdlFiles, path: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_count(st: DdlFiles)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_demo_setup(st: DdlFiles)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_end_entries(st: DdlFiles)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_ext_match(name: str, exts: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_first_ext(exts: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_is_root(path: str, sep: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_join(path: str, sep: str, name: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_open(ui: Ui, id: str, st: DdlFiles, mode: int, folder: str, name: str, multi: bool)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_parent(path: str, sep: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_parts(path: str, sep: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_segment_path(path: str, sep: str, i: int)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_segments(path: str, sep: str)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_selected_names(st: DdlFiles)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_size_text(n: int)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_take_request(st: DdlFiles)`
+- `daomaiui/dialogs/files.tg` — `ddl_files_update_order(st: DdlFiles)`
+- `daomaiui/dialogs/files.tg` — `ddl_folder(ui: Ui, id: str, st: DdlFiles, title: str, cls: str = "")`
+- `daomaiui/dialogs/font.tg` — `ddl_font_add_family(st: DdlFont, name: str, regular_id: int, bold_id: int, italic_id: int)`
+- `daomaiui/dialogs/font.tg` — `ddl_font_clear(st: DdlFont)`
+- `daomaiui/dialogs/font.tg` — `ddl_font_face(st: DdlFont)`
+- `daomaiui/dialogs/font.tg` — `ddl_font_from_registry(st: DdlFont, names: list[str])`
+- `daomaiui/dialogs/font.tg` — `ddl_font_handle(st: DdlFont, scale_permille: int)`
+- `daomaiui/dialogs/font.tg` — `ddl_font_open(ui: Ui, id: str, st: DdlFont, family: int, style: int, size: int)`
+- `daomaiui/dialogs/font.tg` — `ddl_font(ui: Ui, id: str, st: DdlFont, title: str, sample: str, cls: str = "")`
+- `daomaiui/dialogs/input.tg` — `ddl_input_float_open(ui: Ui, id: str, st: DdlInput, initial: int, decimals: int)`
+- `daomaiui/dialogs/input.tg` — `ddl_input_float(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, lo: int, hi: int, step: int, decimals: int, cls: str = "")`
+- `daomaiui/dialogs/input.tg` — `ddl_input_int_open(ui: Ui, id: str, st: DdlInput, initial: int)`
+- `daomaiui/dialogs/input.tg` — `ddl_input_int(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, lo: int, hi: int, step: int, cls: str = "")`
+- `daomaiui/dialogs/input.tg` — `ddl_input_item_open(ui: Ui, id: str, st: DdlInput, index: int)`
+- `daomaiui/dialogs/input.tg` — `ddl_input_item(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, items: list[str], cls: str = "")`
+- `daomaiui/dialogs/input.tg` — `ddl_input_number_open(ui: Ui, id: str, st: DdlInput, initial: int, decimals: int)`
+- `daomaiui/dialogs/input.tg` — `ddl_input_text_open(ui: Ui, id: str, st: DdlInput, initial: str)`
+- `daomaiui/dialogs/input.tg` — `ddl_input_text(ui: Ui, id: str, st: DdlInput, title: str, prompt: str, hint: str, password: bool, required: bool, max_len: int, cls: str = "")`
+- `daomaiui/dialogs/input.tg` — `ddl_number_text(v: int, decimals: int)`
+- `daomaiui/dialogs/input.tg` — `ddl_number_valid(s: str, decimals: int)`
+- `daomaiui/dialogs/input.tg` — `ddl_number_value(s: str, decimals: int)`
+- `daomaiui/dialogs/input.tg` — `ddl_text_valid(text: str, required: bool, max_len: int)`
+- `daomaiui/dialogs/message.tg` — `ddl_error(ui: Ui, id: str, title: str, text: str)`
+- `daomaiui/dialogs/message.tg` — `ddl_info(ui: Ui, id: str, title: str, text: str)`
+- `daomaiui/dialogs/message.tg` — `ddl_message_checked(ui: Ui, id: str)`
+- `daomaiui/dialogs/message.tg` — `ddl_message_open(ui: Ui, id: str)`
+- `daomaiui/dialogs/message.tg` — `ddl_message_set_checked(ui: Ui, id: str, ticked: bool)`
+- `daomaiui/dialogs/message.tg` — `ddl_message_set_details(ui: Ui, id: str, shown: bool)`
+- `daomaiui/dialogs/message.tg` — `ddl_message(ui: Ui, id: str, kind: int, title: str, text: str, details: str, buttons: int, default_btn: int, check_label: str, cls: str = "")`
+- `daomaiui/dialogs/message.tg` — `ddl_question(ui: Ui, id: str, title: str, text: str)`
+- `daomaiui/dialogs/message.tg` — `ddl_warning(ui: Ui, id: str, title: str, text: str)`
+- `daomaiui/dialogs/modal.tg` — `ddl_close(ui: Ui, id: str)`
+- `daomaiui/dialogs/modal.tg` — `ddl_icon(ui: Ui, kind: int, x: int, y: int, size: int)`
+- `daomaiui/dialogs/modal.tg` — `ddl_is_open(ui: Ui, id: str)`
+- `daomaiui/dialogs/modal.tg` — `ddl_open(ui: Ui, id: str)`
+- `daomaiui/dialogs/notifications.tg` — `ddl_notifications(ui: Ui, st: DdlNotes, cls: str = "")`
+- `daomaiui/dialogs/notifications.tg` — `ddl_notify_clear(st: DdlNotes)`
+- `daomaiui/dialogs/notifications.tg` — `ddl_notify_count(st: DdlNotes)`
+- `daomaiui/dialogs/notifications.tg` — `ddl_notify_dismiss(st: DdlNotes, id: int)`
+- `daomaiui/dialogs/notifications.tg` — `ddl_notify(st: DdlNotes, kind: int, text: str, action: str, duration_ms: int)`
+- `daomaiui/dialogs/palette.tg` — `ddl_command_palette(ui: Ui, id: str, st: DdlPalette, placeholder: str, cls: str = "")`
+- `daomaiui/dialogs/palette.tg` — `ddl_fuzzy_score(query: str, text: str)`
+- `daomaiui/dialogs/palette.tg` — `ddl_palette_add(st: DdlPalette, code: int, name: str, shortcut: str)`
+- `daomaiui/dialogs/palette.tg` — `ddl_palette_clear(st: DdlPalette)`
+- `daomaiui/dialogs/palette.tg` — `ddl_palette_open(ui: Ui, id: str, st: DdlPalette)`
+- `daomaiui/dialogs/palette.tg` — `ddl_palette_update(st: DdlPalette)`
+- `daomaiui/dialogs/progress.tg` — `ddl_progress_active(ui: Ui, id: str)`
+- `daomaiui/dialogs/progress.tg` — `ddl_progress_finish(ui: Ui, id: str)`
+- `daomaiui/dialogs/progress.tg` — `ddl_progress_open(ui: Ui, id: str, min_ms: int)`
+- `daomaiui/dialogs/progress.tg` — `ddl_progress_shown(ui: Ui, id: str)`
+- `daomaiui/dialogs/progress.tg` — `ddl_progress(ui: Ui, id: str, title: str, label: str, permille: int, cancelable: bool, indeterminate: bool, cls: str = "")`
+- `daomaiui/dialogs/sheet.tg` — `ddl_sheet_dark()`
+- `daomaiui/dialogs/sheet.tg` — `ddl_sheet(dark: bool = False)`
+- `daomaiui/dialogs/wizard.tg` — `ddl_wizard_add_page(st: DdlWizard, step: str, title: str, subtitle: str)`
+- `daomaiui/dialogs/wizard.tg` — `ddl_wizard_begin(ui: Ui, id: str, st: DdlWizard, title: str, body_h_pt: int, cls: str = "")`
+- `daomaiui/dialogs/wizard.tg` — `ddl_wizard_clear(st: DdlWizard)`
+- `daomaiui/dialogs/wizard.tg` — `ddl_wizard_end(ui: Ui, id: str, st: DdlWizard, valid: bool, cls: str = "")`
+- `daomaiui/dialogs/wizard.tg` — `ddl_wizard_go(st: DdlWizard, page: int)`
+- `daomaiui/dialogs/wizard.tg` — `ddl_wizard_open(ui: Ui, id: str, st: DdlWizard)`
+- `daomaiui/inputs/calendar.tg` — `din_cal_day_enabled(o: DinCalOpts, dt: int)`
+- `daomaiui/inputs/calendar.tg` — `din_cal_grid_start(year: int, month: int, week_start: int)`
+- `daomaiui/inputs/calendar.tg` — `din_calendar(ui: Ui, label: str, date: int, o: DinCalOpts, cls: str = "")`
+- `daomaiui/inputs/combo_edit.tg` — `din_combo_edit(ui: Ui, label: str, text: str, le: DinLineOpts, co: DinCompleterOpts, cls: str = "")`
+- `daomaiui/inputs/completer.tg` — `din_completer(ui: Ui, label: str, text: str, le: DinLineOpts, co: DinCompleterOpts, cls: str = "")`
+- `daomaiui/inputs/completer.tg` — `din_filter(items: list[str], text: str, mode: int)`
+- `daomaiui/inputs/date_edit.tg` — `din_date_edit(ui: Ui, label: str, date: int, o: DinDateOpts, cls: str = "")`
+- `daomaiui/inputs/date_edit.tg` — `din_datetime_clamp(v: int, o: DinDateOpts, has_date: bool, has_time: bool)`
+- `daomaiui/inputs/date_edit.tg` — `din_datetime_edit(ui: Ui, label: str, value: int, o: DinDateOpts, cls: str = "")`
+- `daomaiui/inputs/date_edit.tg` — `din_time_edit(ui: Ui, label: str, secs: int, o: DinDateOpts, cls: str = "")`
+- `daomaiui/inputs/date_time.tg` — `count(self)`
+- `daomaiui/inputs/date_time.tg` — `din_add_days(dt: int, k: int)`
+- `daomaiui/inputs/date_time.tg` — `din_add_months(dt: int, k: int)`
+- `daomaiui/inputs/date_time.tg` — `din_add_years(dt: int, k: int)`
+- `daomaiui/inputs/date_time.tg` — `din_date_clamp(dt: int, lo: int, hi: int)`
+- `daomaiui/inputs/date_time.tg` — `din_date_d(dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_date_m(dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_date_to_days(dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_date_valid(dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_date_y(dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_date(y: int, m: int, d: int)`
+- `daomaiui/inputs/date_time.tg` — `din_datetime_date(v: int)`
+- `daomaiui/inputs/date_time.tg` — `din_datetime_secs(v: int)`
+- `daomaiui/inputs/date_time.tg` — `din_datetime(dt: int, secs: int)`
+- `daomaiui/inputs/date_time.tg` — `din_days_between(a: int, b: int)`
+- `daomaiui/inputs/date_time.tg` — `din_days_from_civil(y: int, m: int, d: int)`
+- `daomaiui/inputs/date_time.tg` — `din_days_in_month(y: int, m: int)`
+- `daomaiui/inputs/date_time.tg` — `din_days_to_date(n: int)`
+- `daomaiui/inputs/date_time.tg` — `din_format_date(fmt: str, dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_format_datetime(fmt: str, dt: int, secs: int)`
+- `daomaiui/inputs/date_time.tg` — `din_format_time(fmt: str, secs: int)`
+- `daomaiui/inputs/date_time.tg` — `din_is_leap(y: int)`
+- `daomaiui/inputs/date_time.tg` — `din_iso_week(dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_month_name(m: int)`
+- `daomaiui/inputs/date_time.tg` — `din_month_short(m: int)`
+- `daomaiui/inputs/date_time.tg` — `din_parse_date(fmt: str, text: str)`
+- `daomaiui/inputs/date_time.tg` — `din_parse_datetime(fmt: str, text: str)`
+- `daomaiui/inputs/date_time.tg` — `din_section_range(kind: int, dt: int)`
+- `daomaiui/inputs/date_time.tg` — `din_section_set(kind: int, v: int, dt: int, secs: int)`
+- `daomaiui/inputs/date_time.tg` — `din_section_text(kind: int, pad: int, lit: str, dt: int, secs: int)`
+- `daomaiui/inputs/date_time.tg` — `din_section_value(kind: int, dt: int, secs: int)`
+- `daomaiui/inputs/date_time.tg` — `din_time(h: int, m: int, s: int)`
+- `daomaiui/inputs/date_time.tg` — `din_weekday_short(wd: int)`
+- `daomaiui/inputs/date_time.tg` — `din_weekday(dt: int)`
+- `daomaiui/inputs/date_time.tg` — `parse(self, fmt: str)`
+- `daomaiui/inputs/date_time.tg` — `sections(self)`
+- `daomaiui/inputs/font_combo.tg` — `din_font_combo(ui: Ui, label: str, current: int, names: list[str], font_ids: list[int], cls: str = "")`
+- `daomaiui/inputs/key_sequence.tg` — `din_key_name(key: int)`
+- `daomaiui/inputs/key_sequence.tg` — `din_key_parse(s: str)`
+- `daomaiui/inputs/key_sequence.tg` — `din_key_sequence(ui: Ui, label: str, seq: str, cls: str = "")`
+- `daomaiui/inputs/key_sequence.tg` — `din_key_text(key: int, mods: int)`
+- `daomaiui/inputs/line_edit.tg` — `back(self, text: str, pos: int)`
+- `daomaiui/inputs/line_edit.tg` — `blank_text(self)`
+- `daomaiui/inputs/line_edit.tg` — `compile(self, p: str)`
+- `daomaiui/inputs/line_edit.tg` — `complete(self, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `din_icon(ui: Ui, kind: int, cx: int, cy: int, size: int, color: int, bg: int)`
+- `daomaiui/inputs/line_edit.tg` — `din_line_edit(ui: Ui, label: str, text: str, o: DinLineOpts, cls: str = "")`
+- `daomaiui/inputs/line_edit.tg` — `din_line_validate(o: DinLineOpts, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `din_mask_complete(mask: str, value: str)`
+- `daomaiui/inputs/line_edit.tg` — `din_mask_normalize(mask: str, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `din_mask_text(mask: str, value: str)`
+- `daomaiui/inputs/line_edit.tg` — `din_pattern_state(pattern: str, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `erase(self, text: str, a: int, b: int)`
+- `daomaiui/inputs/line_edit.tg` — `fits(self, i: int, cp: int)`
+- `daomaiui/inputs/line_edit.tg` — `forward(self, text: str, pos: int)`
+- `daomaiui/inputs/line_edit.tg` — `is_shaped(self, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `matches(self, t: int, cp: int)`
+- `daomaiui/inputs/line_edit.tg` — `normalize(self, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `parse(self, mask: str, blank: str)`
+- `daomaiui/inputs/line_edit.tg` — `required(self, i: int)`
+- `daomaiui/inputs/line_edit.tg` — `size(self)`
+- `daomaiui/inputs/line_edit.tg` — `state_of(self, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `stripped(self, text: str)`
+- `daomaiui/inputs/line_edit.tg` — `type_char(self, text: str, pos: int, cp: int)`
+- `daomaiui/inputs/line_edit.tg` — `type_text(self, text: str, pos: int, s: str)`
+- `daomaiui/inputs/numbers.tg` — `din_fixed_to_float(scaled: int, decimals: int)`
+- `daomaiui/inputs/numbers.tg` — `din_float_to_fixed(x: float, decimals: int)`
+- `daomaiui/inputs/numbers.tg` — `din_format_fixed(scaled: int, decimals: int, thousands: bool)`
+- `daomaiui/inputs/numbers.tg` — `din_format_int(v: int, thousands: bool)`
+- `daomaiui/inputs/numbers.tg` — `din_parse_fixed(s: str, decimals: int)`
+- `daomaiui/inputs/numbers.tg` — `din_parse_int(s: str)`
+- `daomaiui/inputs/numbers.tg` — `din_strip_sep(s: str, sep: str)`
+- `daomaiui/inputs/numbers.tg` — `din_validate_int(text: str, lo: int, hi: int)`
+- `daomaiui/inputs/numbers.tg` — `din_validate_real(text: str, lo: float, hi: float, decimals: int)`
+- `daomaiui/inputs/pin_input.tg` — `din_pin_input(ui: Ui, label: str, code: str, n: int, secret: bool, cls: str = "")`
+- `daomaiui/inputs/sheet.tg` — `din_sheet_dark()`
+- `daomaiui/inputs/sheet.tg` — `din_sheet(dark: bool = False)`
+- `daomaiui/inputs/spin.tg` — `din_hold_steps(ui: Ui, bid: int, flags: int, accel: bool)`
+- `daomaiui/inputs/spin.tg` — `din_spin_float(ui: Ui, label: str, value: float, o: DinSpinOpts, cls: str = "")`
+- `daomaiui/inputs/spin.tg` — `din_spin_int(ui: Ui, label: str, value: int, o: DinSpinOpts, cls: str = "")`
+- `daomaiui/inputs/tag_input.tg` — `din_tag_input(ui: Ui, label: str, tags: list[str], o: DinTagOpts, cls: str = "")`
+- `daomaiui/inputs/text_area.tg` — `append_line(self, s: str)`
+- `daomaiui/inputs/text_area.tg` — `backspace(self, word: bool)`
+- `daomaiui/inputs/text_area.tg` — `begin_batch(self)`
+- `daomaiui/inputs/text_area.tg` — `can_redo(self)`
+- `daomaiui/inputs/text_area.tg` — `can_undo(self)`
+- `daomaiui/inputs/text_area.tg` — `delete_forward(self, word: bool)`
+- `daomaiui/inputs/text_area.tg` — `delete_selection(self)`
+- `daomaiui/inputs/text_area.tg` — `din_text_area(ui: Ui, label: str, doc: DinTextDoc, o: DinAreaOpts, cls: str = "")`
+- `daomaiui/inputs/text_area.tg` — `din_wrap_starts(s: str, font: int, w: int)`
+- `daomaiui/inputs/text_area.tg` — `has_selection(self)`
+- `daomaiui/inputs/text_area.tg` — `indent(self, back: bool)`
+- `daomaiui/inputs/text_area.tg` — `insert_text(self, s: str, typing: bool)`
+- `daomaiui/inputs/text_area.tg` — `line_count(self)`
+- `daomaiui/inputs/text_area.tg` — `line(self, i: int)`
+- `daomaiui/inputs/text_area.tg` — `move_to(self, l: int, c: int, extend: bool)`
+- `daomaiui/inputs/text_area.tg` — `range_text(self, l0: int, c0: int, l1: int, c1: int)`
+- `daomaiui/inputs/text_area.tg` — `redo(self)`
+- `daomaiui/inputs/text_area.tg` — `sel_c0(self)`
+- `daomaiui/inputs/text_area.tg` — `sel_c1(self)`
+- `daomaiui/inputs/text_area.tg` — `sel_l0(self)`
+- `daomaiui/inputs/text_area.tg` — `sel_l1(self)`
+- `daomaiui/inputs/text_area.tg` — `select_all(self)`
+- `daomaiui/inputs/text_area.tg` — `select_line(self, l: int)`
+- `daomaiui/inputs/text_area.tg` — `select_word(self, l: int, c: int)`
+- `daomaiui/inputs/text_area.tg` — `selected_text(self)`
+- `daomaiui/inputs/text_area.tg` — `set_text(self, s: str)`
+- `daomaiui/inputs/text_area.tg` — `text(self)`
+- `daomaiui/inputs/text_area.tg` — `undo(self)`
+- `daomaiui/kit/badge.tg` — `dk_badge(ui: Ui, text: str, color: int, cls: str = "")`
+- `daomaiui/kit/button.tg` — `dk_button_at(ui: Ui, wid: int, x: int, y: int, w: int, h: int, text: str, kind: int, icon: int, cls: str = "")`
+- `daomaiui/kit/button.tg` — `dk_button_icon(ui: Ui, label: str, kind: int, icon: int, cls: str = "")`
+- `daomaiui/kit/button.tg` — `dk_button(ui: Ui, label: str, kind: int, cls: str = "")`
+- `daomaiui/kit/button.tg` — `dk_icon_button(ui: Ui, label: str, icon: int, cls: str = "")`
+- `daomaiui/kit/card.tg` — `dk_card_begin(ui: Ui, label: str, w_pt: int, cls: str = "")`
+- `daomaiui/kit/card.tg` — `dk_card_end(ui: Ui)`
+- `daomaiui/kit/check.tg` — `dk_check_sheet(ui: Ui, wid: int, label: str, type_name: str, cls: str, value: int, next_value: int, radio: bool)`
+- `daomaiui/kit/check.tg` — `dk_check3(ui: Ui, label: str, value: int, cls: str = "")`
+- `daomaiui/kit/check.tg` — `dk_mark(ui: Ui, x: int, y: int, s: int, state: int, color: int)`
+- `daomaiui/kit/chip.tg` — `dk_chip(ui: Ui, label: str, selected: bool, dot: int, cls: str = "")`
+- `daomaiui/kit/footer.tg` — `dk_footer_begin(ui: Ui, n_buttons: int, button_w_pt: int)`
+- `daomaiui/kit/footer.tg` — `dk_footer_end(ui: Ui)`
+- `daomaiui/kit/icon.tg` — `dk_icon(ui: Ui, kind: int, cx: int, cy: int, size: int, color: int)`
+- `daomaiui/kit/labels.tg` — `dk_caption(ui: Ui, text: str, cls: str = "")`
+- `daomaiui/kit/labels.tg` — `dk_label(ui: Ui, text: str, size_pt: int, bold: bool, color: int, cls: str = "")`
+- `daomaiui/kit/labels.tg` — `dk_row_title(ui: Ui, title: str, desc: str, cls: str = "")`
+- `daomaiui/kit/menu.tg` — `dk_menu_row(ui: Ui, label: str, icon: int, hint: str, danger: bool, cls: str = "")`
+- `daomaiui/kit/menu.tg` — `dk_menu_separator(ui: Ui, cls: str = "")`
+- `daomaiui/kit/menu.tg` — `dk_menu_title(ui: Ui, text: str, cls: str = "")`
+- `daomaiui/kit/modal.tg` — `dk_begin_modal(ui: Ui, name: str, title: str, w_pt: int, cls: str = "")`
+- `daomaiui/kit/modal.tg` — `dk_end_modal(ui: Ui)`
+- `daomaiui/kit/progress.tg` — `dk_bar_sheet(ui: Ui, cls: str, label: str, wid: int, chunk: str, x: int, y: int, w: int, h: int, permille: int, state: int)`
+- `daomaiui/kit/progress.tg` — `dk_progress(ui: Ui, label: str, permille: int, cls: str = "")`
+- `daomaiui/kit/push_right.tg` — `dk_push_right(ui: Ui, w: int)`
+- `daomaiui/kit/scroll_bars.tg` — `dk_scroll_bars(ui: Ui, n0: int, track: str, handle: str, cls: str, state: int)`
+- `daomaiui/kit/search_field.tg` — `dk_search_field(ui: Ui, label: str, text: str, hint: str)`
+- `daomaiui/kit/segmented.tg` — `dk_cells_sheet(ui: Ui, wid: int, type_name: str, label: str, part: str, cls: str, current: int, items: list[str], font0: int, pad: int, gap: int, min_h: int)`
+- `daomaiui/kit/segmented.tg` — `dk_segmented_width(ui: Ui, items: list[str])`
+- `daomaiui/kit/segmented.tg` — `dk_segmented(ui: Ui, label: str, current: int, items: list[str], cls: str = "")`
+- `daomaiui/kit/sheet.tg` — `dk_sheet_vars(dark: bool)`
+- `daomaiui/kit/sheet.tg` — `dk_sheet(dark: bool = False)`
+- `daomaiui/kit/slider.tg` — `dk_slider_parts(ui: Ui, cls: str, label: str, wid: int, groove: str, fill: str, handle: str, x: int, y: int, w: int, h: int, kc: int, kd: int, state: int)`
+- `daomaiui/kit/slider.tg` — `dk_step_slider(ui: Ui, label: str, idx: int, steps: int, cls: str = "")`
+- `daomaiui/kit/spinner.tg` — `dk_spinner(ui: Ui, label: str, size_pt: int, cls: str = "")`
+- `daomaiui/kit/stepper.tg` — `dk_stepper(ui: Ui, label: str, value: int, lo: int, hi: int, step: int, cls: str = "")`
+- `daomaiui/kit/switch.tg` — `dk_switch_small(ui: Ui, label: str, on: bool, cls: str = "")`
+- `daomaiui/kit/switch.tg` — `dk_switch(ui: Ui, label: str, on: bool, cls: str = "")`
+- `daomaiui/kit/tabs.tg` — `dk_tabs(ui: Ui, label: str, current: int, items: list[str], cls: str = "")`
+- `daomaiui/kit/text_field.tg` — `dk_text_field(ui: Ui, label: str, text: str, hint: str)`
+- `daomaiui/kit/tile.tg` — `dk_tile_image(ui: Ui, label: str, w: int, h: int, state: int, number: str, name: str, selected: bool, image: int, cls: str = "")`
+- `daomaiui/kit/tile.tg` — `dk_tile(ui: Ui, label: str, w: int, h: int, state: int, number: str, name: str, selected: bool, cls: str = "")`
+- `daomaiui/kit/toast.tg` — `dk_toast_overlay(ui: Ui, label: str, text: str, color: int, icon: int, shown_at_ms: int, duration_ms: int, cls: str = "")`
+- `daomaiui/kit/toast.tg` — `dk_toast(ui: Ui, label: str, text: str, color: int, icon: int, cls: str = "")`
+- `daomaiui/layout/scroll.tg` — `dui_scroll_clamp(offset: int, content: int, view: int)`
+- `daomaiui/layout/scroll.tg` — `dui_scroll_max(content: int, view: int)`
+- `daomaiui/layout/scroll.tg` — `dui_scroll_offset_from_thumb(track: int, thumb: int, max_offset: int, pos: int)`
+- `daomaiui/layout/scroll.tg` — `dui_scroll_thumb_len(track: int, content: int, view: int, min_len: int)`
+- `daomaiui/layout/scroll.tg` — `dui_scroll_thumb_pos(track: int, thumb: int, max_offset: int, offset: int)`
+- `daomaiui/platform/win32.tg` — `AdjustWindowRectExForDpi(rc: list[i32], style: u32, menu: i32, ex: u32, dpi: u32)`
+- `daomaiui/platform/win32.tg` — `apply(self, out: UiOutput)`
+- `daomaiui/platform/win32.tg` — `BeginPaint(hwnd: int, ps: list[int])`
+- `daomaiui/platform/win32.tg` — `BitBlt(dst: int, x: i32, y: i32, w: i32, h: i32, src: int, sx: i32, sy: i32, rop: u32)`
+- `daomaiui/platform/win32.tg` — `capture(self)`
+- `daomaiui/platform/win32.tg` — `client_h(self)`
+- `daomaiui/platform/win32.tg` — `client_w(self)`
+- `daomaiui/platform/win32.tg` — `ClientToScreen(hwnd: int, pt: list[i32])`
+- `daomaiui/platform/win32.tg` — `clipboard_get(self)`
+- `daomaiui/platform/win32.tg` — `clipboard_set(self, s: str)`
+- `daomaiui/platform/win32.tg` — `close(self)`
+- `daomaiui/platform/win32.tg` — `CloseClipboard()`
+- `daomaiui/platform/win32.tg` — `CloseHandle(h: int)`
+- `daomaiui/platform/win32.tg` — `CreateCompatibleBitmap(dc: int, w: i32, h: i32)`
+- `daomaiui/platform/win32.tg` — `CreateCompatibleDC(dc: int)`
+- `daomaiui/platform/win32.tg` — `CreateFileW(name: list[u16], access: u32, share: u32, sec: int, disp: u32, flags: u32, templ: int)`
+- `daomaiui/platform/win32.tg` — `CreateSolidBrush(color: u32)`
+- `daomaiui/platform/win32.tg` — `CreateWindowExW(ex: u32, cls: list[u16], title: list[u16], style: u32, x: i32, y: i32, w: i32, h: i32, parent: int, menu: int, inst: int, param: int)`
+- `daomaiui/platform/win32.tg` — `cursor_handle(self)`
+- `daomaiui/platform/win32.tg` — `DefWindowProcW(hwnd: int, msg: u32, wparam: int, lparam: int)`
+- `daomaiui/platform/win32.tg` — `DeleteDC(dc: int)`
+- `daomaiui/platform/win32.tg` — `DeleteObject(obj: int)`
+- `daomaiui/platform/win32.tg` — `DestroyWindow(hwnd: int)`
+- `daomaiui/platform/win32.tg` — `direct_ok(self, w: int)`
+- `daomaiui/platform/win32.tg` — `dirty_bad_frames(self)`
+- `daomaiui/platform/win32.tg` — `dirty_checked(self)`
+- `daomaiui/platform/win32.tg` — `dirty_mismatch_px(self)`
+- `daomaiui/platform/win32.tg` — `DispatchMessageW(msg: list[int])`
+- `daomaiui/platform/win32.tg` — `dui_win32_command_line()`
+- `daomaiui/platform/win32.tg` — `dui_win32_cpu_ms()`
+- `daomaiui/platform/win32.tg` — `dui_win32_cursor_res(kind: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_file_exists(path: str)`
+- `daomaiui/platform/win32.tg` — `dui_win32_getenv(name: str)`
+- `daomaiui/platform/win32.tg` — `dui_win32_hi16(v: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_key(vk: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_lo16(v: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_load_font(path: str)`
+- `daomaiui/platform/win32.tg` — `dui_win32_mouse_mods(wp: int, mods: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_pack_xy(x: int, y: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_save_ppm(path: str, pix: list[int], w: int, h: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_scale(dpi: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_ticks_per_second()`
+- `daomaiui/platform/win32.tg` — `dui_win32_ticks()`
+- `daomaiui/platform/win32.tg` — `dui_win32_timerproc(hwnd: int, msg: u32, timer_id: int, time: u32)`
+- `daomaiui/platform/win32.tg` — `dui_win32_translate(inp: UiInput, st: DuiWin32State, msg: int, wp: int, lp: int, mods: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_wheel_px(delta: int, scale_permille: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_wide_buffer(n: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_wndproc(hwnd: int, msg: u32, wparam: int, lparam: int)`
+- `daomaiui/platform/win32.tg` — `dui_win32_write_file(path: str, data: list[u8])`
+- `daomaiui/platform/win32.tg` — `EmptyClipboard()`
+- `daomaiui/platform/win32.tg` — `EndPaint(hwnd: int, ps: list[int])`
+- `daomaiui/platform/win32.tg` — `focused(self)`
+- `daomaiui/platform/win32.tg` — `GdiFlush()`
+- `daomaiui/platform/win32.tg` — `GetClientRect(hwnd: int, rc: list[i32])`
+- `daomaiui/platform/win32.tg` — `GetClipboardData(fmt: u32)`
+- `daomaiui/platform/win32.tg` — `GetCommandLineW()`
+- `daomaiui/platform/win32.tg` — `GetCurrentProcess()`
+- `daomaiui/platform/win32.tg` — `GetDC(hwnd: int)`
+- `daomaiui/platform/win32.tg` — `GetDIBits(dc: int, bmp: int, start: u32, lines: u32, bits: list[u32], bmi: list[i32], use: u32)`
+- `daomaiui/platform/win32.tg` — `GetDpiForSystem()`
+- `daomaiui/platform/win32.tg` — `GetDpiForWindow(hwnd: int)`
+- `daomaiui/platform/win32.tg` — `GetEnvironmentVariableW(name: list[u16], buf: list[u16], size: u32)`
+- `daomaiui/platform/win32.tg` — `GetFileAttributesW(name: list[u16])`
+- `daomaiui/platform/win32.tg` — `GetKeyState(vk: i32)`
+- `daomaiui/platform/win32.tg` — `GetModuleHandleW(name: int)`
+- `daomaiui/platform/win32.tg` — `GetProcessTimes(h: int, created: list[int], exited: list[int], kernel: list[int], user: list[int])`
+- `daomaiui/platform/win32.tg` — `GlobalAlloc(flags: u32, n: int)`
+- `daomaiui/platform/win32.tg` — `GlobalFree(h: int)`
+- `daomaiui/platform/win32.tg` — `GlobalLock(h: int)`
+- `daomaiui/platform/win32.tg` — `GlobalUnlock(h: int)`
+- `daomaiui/platform/win32.tg` — `hwnd(self)`
+- `daomaiui/platform/win32.tg` — `ime_set(self, enabled: bool, x: int, y: int, w: int, h: int)`
+- `daomaiui/platform/win32.tg` — `ImmGetContext(hwnd: int)`
+- `daomaiui/platform/win32.tg` — `ImmReleaseContext(hwnd: int, himc: int)`
+- `daomaiui/platform/win32.tg` — `ImmSetCandidateWindow(himc: int, form: list[i32])`
+- `daomaiui/platform/win32.tg` — `ImmSetCompositionWindow(himc: int, form: list[i32])`
+- `daomaiui/platform/win32.tg` — `invalidate(self)`
+- `daomaiui/platform/win32.tg` — `IsClipboardFormatAvailable(fmt: u32)`
+- `daomaiui/platform/win32.tg` — `KillTimer(hwnd: int, id: int)`
+- `daomaiui/platform/win32.tg` — `LoadCursorW(inst: int, name: int)`
+- `daomaiui/platform/win32.tg` — `lstrcpynW(dst: list[u16], src: int, n: i32)`
+- `daomaiui/platform/win32.tg` — `lstrcpyW(dst: list[u16], src: list[u16])`
+- `daomaiui/platform/win32.tg` — `lstrlenW(s: int)`
+- `daomaiui/platform/win32.tg` — `memcpy(dst: list[i32], src: int, n: int)`
+- `daomaiui/platform/win32.tg` — `MsgWaitForMultipleObjectsEx(count: u32, handles: int, ms: u32, wake: u32, flags: u32)`
+- `daomaiui/platform/win32.tg` — `open(self, title: str, width_pt: int, height_pt: int)`
+- `daomaiui/platform/win32.tg` — `OpenClipboard(hwnd: int)`
+- `daomaiui/platform/win32.tg` — `paint_count(self)`
+- `daomaiui/platform/win32.tg` — `PeekMessageW(msg: list[int], hwnd: int, lo: u32, hi: u32, remove: u32)`
+- `daomaiui/platform/win32.tg` — `poll(self, inp: UiInput, wait_ms: int)`
+- `daomaiui/platform/win32.tg` — `post_after(self, ms: int, msg: int, wp: int, lp: int)`
+- `daomaiui/platform/win32.tg` — `post_mouse(self, msg: int, x: int, y: int, mk: int)`
+- `daomaiui/platform/win32.tg` — `post_wheel(self, x: int, y: int, delta: int)`
+- `daomaiui/platform/win32.tg` — `post(self, msg: int, wp: int, lp: int)`
+- `daomaiui/platform/win32.tg` — `PostMessageW(hwnd: int, msg: u32, wparam: int, lparam: int)`
+- `daomaiui/platform/win32.tg` — `present_rects(self, fb: UiFramebuffer, rects: list[int])`
+- `daomaiui/platform/win32.tg` — `present(self, fb: UiFramebuffer)`
+- `daomaiui/platform/win32.tg` — `QueryPerformanceCounter(out: list[int])`
+- `daomaiui/platform/win32.tg` — `QueryPerformanceFrequency(out: list[int])`
+- `daomaiui/platform/win32.tg` — `rects_ok(self, direct: bool)`
+- `daomaiui/platform/win32.tg` — `RegisterClassExW(wndclass: list[int])`
+- `daomaiui/platform/win32.tg` — `ReleaseCapture()`
+- `daomaiui/platform/win32.tg` — `ReleaseDC(hwnd: int, dc: int)`
+- `daomaiui/platform/win32.tg` — `render_and_present(self, fb: UiFramebuffer, draw: UiDrawList)`
+- `daomaiui/platform/win32.tg` — `render_images_and_present(self, fb: UiFramebuffer, draw: UiDrawList, images: UiImages)`
+- `daomaiui/platform/win32.tg` — `RtlMoveMemory(dst: int, src: list[u16], n: int)`
+- `daomaiui/platform/win32.tg` — `scale_permille(self)`
+- `daomaiui/platform/win32.tg` — `ScreenToClient(hwnd: int, pt: list[i32])`
+- `daomaiui/platform/win32.tg` — `SelectObject(dc: int, obj: int)`
+- `daomaiui/platform/win32.tg` — `set_client_size(self, w_px: int, h_px: int)`
+- `daomaiui/platform/win32.tg` — `set_cursor(self, kind: int)`
+- `daomaiui/platform/win32.tg` — `set_dirty_check(self, on: bool)`
+- `daomaiui/platform/win32.tg` — `set_dirty_rects(self, on: bool)`
+- `daomaiui/platform/win32.tg` — `set_no_activate(self, on: bool)`
+- `daomaiui/platform/win32.tg` — `set_present_mode(self, mode: int)`
+- `daomaiui/platform/win32.tg` — `set_skip_same(self, on: bool)`
+- `daomaiui/platform/win32.tg` — `set_synthetic_only(self, on: bool)`
+- `daomaiui/platform/win32.tg` — `set_title(self, title: str)`
+- `daomaiui/platform/win32.tg` — `set_track_leave(self, on: bool)`
+- `daomaiui/platform/win32.tg` — `SetCapture(hwnd: int)`
+- `daomaiui/platform/win32.tg` — `SetClipboardData(fmt: u32, h: int)`
+- `daomaiui/platform/win32.tg` — `SetCursor(cursor: int)`
+- `daomaiui/platform/win32.tg` — `SetDIBitsToDevice(dc: int, xd: i32, yd: i32, w: u32, h: u32, xs: i32, ys: i32, start: u32, lines: u32, bits: list[u32], bmi: list[i32], use: u32)`
+- `daomaiui/platform/win32.tg` — `SetProcessDpiAwarenessContext(ctx: int)`
+- `daomaiui/platform/win32.tg` — `SetStretchBltMode(dc: int, mode: i32)`
+- `daomaiui/platform/win32.tg` — `SetTimer(hwnd: int, id: int, ms: u32, proc: int)`
+- `daomaiui/platform/win32.tg` — `SetWindowPos(hwnd: int, after: int, x: i32, y: i32, w: i32, h: i32, flags: u32)`
+- `daomaiui/platform/win32.tg` — `SetWindowTextW(hwnd: int, text: list[u16])`
+- `daomaiui/platform/win32.tg` — `ShowWindow(hwnd: int, cmd: i32)`
+- `daomaiui/platform/win32.tg` — `stock_cursor(self, kind: int)`
+- `daomaiui/platform/win32.tg` — `StretchDIBits(dc: int, xd: i32, yd: i32, wd: i32, hd: i32, xs: i32, ys: i32, ws: i32, hs: i32, bits: list[int], bmi: list[i32], use: u32, rop: u32)`
+- `daomaiui/platform/win32.tg` — `time_ms(self)`
+- `daomaiui/platform/win32.tg` — `time_us(self)`
+- `daomaiui/platform/win32.tg` — `TrackMouseEvent(tme: list[int])`
+- `daomaiui/platform/win32.tg` — `TranslateMessage(msg: list[int])`
+- `daomaiui/platform/win32.tg` — `WriteFile(h: int, buf: list[u8], n: u32, written: list[u32], ov: int)`
+- `daomaiui/render/animation.tg` — `dui_clamp(v: int, lo: int, hi: int)`
+- `daomaiui/render/animation.tg` — `dui_color_alpha(c: int, alpha_permille: int)`
+- `daomaiui/render/animation.tg` — `dui_ease(kind: int, t: int)`
+- `daomaiui/render/animation.tg` — `dui_lerp_color(c0: int, c1: int, t: int)`
+- `daomaiui/render/animation.tg` — `dui_lerp(a: int, b: int, t: int)`
+- `daomaiui/render/animation.tg` — `dui_progress(elapsed_ms: int, duration_ms: int)`
+- `daomaiui/render/damage.tg` — `add(self, x0: int, y0: int, x1: int, y1: int)`
+- `daomaiui/render/damage.tg` — `area(self)`
+- `daomaiui/render/damage.tg` — `as_list(self)`
+- `daomaiui/render/damage.tg` — `clear(self)`
+- `daomaiui/render/damage.tg` — `commit(self, w: int, h: int)`
+- `daomaiui/render/damage.tg` — `count(self)`
+- `daomaiui/render/damage.tg` — `dui_damage(prev: DuiDrawSeq, cur: DuiDrawSeq, out: DuiRects)`
+- `daomaiui/render/damage.tg` — `dui_seq_build(s: DuiDrawSeq, draw: UiDrawList, sw: int, sh: int)`
+- `daomaiui/render/damage.tg` — `dui_seq_equal(a: DuiDrawSeq, i: int, b: DuiDrawSeq, j: int)`
+- `daomaiui/render/damage.tg` — `invalidate(self)`
+- `daomaiui/render/damage.tg` — `prepare(self, draw: UiDrawList, images: UiImages, w: int, h: int)`
+- `daomaiui/render/damage.tg` — `rect_count(self)`
+- `daomaiui/render/damage.tg` — `reduce(self, limit: int)`
+- `daomaiui/render/damage.tg` — `render(self, fb: UiFramebuffer, draw: UiDrawList, images: UiImages, w: int, h: int)`
+- `daomaiui/render/damage.tg` — `set_check(self, on: bool)`
+- `daomaiui/render/damage.tg` — `set_enabled(self, on: bool)`
+- `daomaiui/render/damage.tg` — `set_limit(self, n: int)`
+- `daomaiui/render/effects.tg` — `add(self, rid: int, a: int, b: int, c: int, t0: int, dur: int, ease: int)`
+- `daomaiui/render/effects.tg` — `build(self, ox: int, oy: int, tx: int, ty: int, sx: int, sy: int, rot: int, skx: int, sky: int)`
+- `daomaiui/render/effects.tg` — `clock(self, now: int, rid: int, restart: bool, armed: bool)`
+- `daomaiui/render/effects.tg` — `dfx_anim_progress(elapsed_ms: int, dur_ms: int, delay_ms: int, iterations: int, direction: int, fill: int)`
+- `daomaiui/render/effects.tg` — `dfx_anim_running(elapsed_ms: int, dur_ms: int, delay_ms: int, iterations: int)`
+- `daomaiui/render/effects.tg` — `dfx_animate(ui: Ui, cid: int, dur_ms: int, delay_ms: int, iterations: int, direction: int, fill: int)`
+- `daomaiui/render/effects.tg` — `dfx_bezier(x1: int, y1: int, x2: int, y2: int)`
+- `daomaiui/render/effects.tg` — `dfx_bounce_begin(ui: Ui, bid: int, trigger: bool, amp: int, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_bounce_offset(ui: Ui, bid: int, trigger: bool, amp: int, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_clipped_circle(ui: Ui, cx: int, cy: int, rad: int, x: int, y: int, w: int, h: int, r: int, color: int)`
+- `daomaiui/render/effects.tg` — `dfx_clock(ui: Ui, cid: int, restart: bool)`
+- `daomaiui/render/effects.tg` — `dfx_colorize_begin(ui: Ui)`
+- `daomaiui/render/effects.tg` — `dfx_colorize_end(ui: Ui, tint: int, amount: int)`
+- `daomaiui/render/effects.tg` — `dfx_cos(turn: int)`
+- `daomaiui/render/effects.tg` — `dfx_deg_to_turn(deg: int)`
+- `daomaiui/render/effects.tg` — `dfx_drop_shadow(ui: Ui, x: int, y: int, w: int, h: int, r: int, dx: int, dy: int, blur: int, color: int)`
+- `daomaiui/render/effects.tg` — `dfx_ease_css(which: int)`
+- `daomaiui/render/effects.tg` — `dfx_ease_kind(family: int, mode: int)`
+- `daomaiui/render/effects.tg` — `dfx_ease(kind: int, t: int)`
+- `daomaiui/render/effects.tg` — `dfx_enter_begin(ui: Ui, pid: int, shown: bool, how: int, x: int, y: int, w: int, h: int, dist: int, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_enter_end(ui: Ui)`
+- `daomaiui/render/effects.tg` — `dfx_glow(ui: Ui, x: int, y: int, w: int, h: int, r: int, size: int, color: int)`
+- `daomaiui/render/effects.tg` — `dfx_keyframes_color(offs: list[int], vals: list[int], easing: int, p: int)`
+- `daomaiui/render/effects.tg` — `dfx_keyframes(offs: list[int], vals: list[int], easing: int, p: int)`
+- `daomaiui/render/effects.tg` — `dfx_lerp_color(c0: int, c1: int, e: int)`
+- `daomaiui/render/effects.tg` — `dfx_lerp(a: int, b: int, e: int)`
+- `daomaiui/render/effects.tg` — `dfx_lift_begin(ui: Ui, lid: int, raised: bool, lift: int)`
+- `daomaiui/render/effects.tg` — `dfx_lift_end(ui: Ui)`
+- `daomaiui/render/effects.tg` — `dfx_map_x(x: int, y: int)`
+- `daomaiui/render/effects.tg` — `dfx_map_y(x: int, y: int)`
+- `daomaiui/render/effects.tg` — `dfx_matrix_begin(ui: Ui, a: int, b: int, c: int, d: int, e: int, f: int)`
+- `daomaiui/render/effects.tg` — `dfx_matrix(ox: int, oy: int, tx: int, ty: int, sx: int, sy: int, rot: int, skx: int, sky: int)`
+- `daomaiui/render/effects.tg` — `dfx_moving()`
+- `daomaiui/render/effects.tg` — `dfx_opacity_begin(ui: Ui)`
+- `daomaiui/render/effects.tg` — `dfx_opacity_end(ui: Ui, alpha: int)`
+- `daomaiui/render/effects.tg` — `dfx_pointer_over(ui: Ui, x: int, y: int, w: int, h: int)`
+- `daomaiui/render/effects.tg` — `dfx_presence(ui: Ui, pid: int, shown: bool, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_press_begin(ui: Ui, wid: int, x: int, y: int, w: int, h: int, scale: int)`
+- `daomaiui/render/effects.tg` — `dfx_press_end(ui: Ui)`
+- `daomaiui/render/effects.tg` — `dfx_progress(elapsed_ms: int, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_pulse_begin(ui: Ui, cx: int, cy: int, period_ms: int, amount: int)`
+- `daomaiui/render/effects.tg` — `dfx_pulse_end(ui: Ui)`
+- `daomaiui/render/effects.tg` — `dfx_reset()`
+- `daomaiui/render/effects.tg` — `dfx_ripple(ui: Ui, wid: int, x: int, y: int, w: int, h: int, r: int, color: int, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_rotate_begin(ui: Ui, ox: int, oy: int, deg: int)`
+- `daomaiui/render/effects.tg` — `dfx_scale_begin(ui: Ui, ox: int, oy: int, s: int)`
+- `daomaiui/render/effects.tg` — `dfx_shake_begin(ui: Ui, sid: int, trigger: bool, amp: int, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_shake_offset(ui: Ui, sid: int, trigger: bool, amp: int, dur_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_shimmer(ui: Ui, x: int, y: int, w: int, h: int, r: int, base: int, shine: int, period_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_sin(turn: int)`
+- `daomaiui/render/effects.tg` — `dfx_since(ui: Ui, cid: int, trigger: bool)`
+- `daomaiui/render/effects.tg` — `dfx_spring(ui: Ui, sid: int, target: int, stiffness: int, damping: int)`
+- `daomaiui/render/effects.tg` — `dfx_steps(n: int, jump_start: bool)`
+- `daomaiui/render/effects.tg` — `dfx_tint_range(draw: UiDrawList, start: int, end: int, tint: int, amount: int)`
+- `daomaiui/render/effects.tg` — `dfx_tl_begin()`
+- `daomaiui/render/effects.tg` — `dfx_tl_color(tl: int, track: int, t_ms: int, default: int)`
+- `daomaiui/render/effects.tg` — `dfx_tl_duration(tl: int)`
+- `daomaiui/render/effects.tg` — `dfx_tl_end()`
+- `daomaiui/render/effects.tg` — `dfx_tl_group_end()`
+- `daomaiui/render/effects.tg` — `dfx_tl_parallel()`
+- `daomaiui/render/effects.tg` — `dfx_tl_play(ui: Ui, tl: int, cid: int, loop: bool)`
+- `daomaiui/render/effects.tg` — `dfx_tl_restart(ui: Ui, cid: int)`
+- `daomaiui/render/effects.tg` — `dfx_tl_sequence()`
+- `daomaiui/render/effects.tg` — `dfx_tl_tween(track: int, frm: int, to: int, dur_ms: int, easing: int)`
+- `daomaiui/render/effects.tg` — `dfx_tl_value(tl: int, track: int, t_ms: int, default: int)`
+- `daomaiui/render/effects.tg` — `dfx_tl_wait(ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_to_device_x(ui: Ui, x: int, y: int)`
+- `daomaiui/render/effects.tg` — `dfx_to_device_y(ui: Ui, x: int, y: int)`
+- `daomaiui/render/effects.tg` — `dfx_transform_begin(ui: Ui, ox: int, oy: int, tx: int, ty: int, sx: int, sy: int, rot: int, skx: int, sky: int)`
+- `daomaiui/render/effects.tg` — `dfx_transform_end(ui: Ui)`
+- `daomaiui/render/effects.tg` — `dfx_transition_color(ui: Ui, tid: int, target: int, dur_ms: int, easing: int, delay_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_transition_from(ui: Ui, tid: int, first: int, target: int, dur_ms: int, easing: int, delay_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_transition(ui: Ui, tid: int, target: int, dur_ms: int, easing: int, delay_ms: int)`
+- `daomaiui/render/effects.tg` — `dfx_translate_begin(ui: Ui, tx: int, ty: int)`
+- `daomaiui/render/effects.tg` — `dfx_unmap_x(x: int, y: int)`
+- `daomaiui/render/effects.tg` — `dfx_unmap_y(x: int, y: int)`
+- `daomaiui/render/effects.tg` — `find(self, rid: int)`
+- `daomaiui/render/effects.tg` — `fx_pop(self)`
+- `daomaiui/render/effects.tg` — `fx_push(self, v: int)`
+- `daomaiui/render/effects.tg` — `reset(self)`
+- `daomaiui/render/effects.tg` — `row_b(self, rid: int)`
+- `daomaiui/render/effects.tg` — `row_c(self, rid: int)`
+- `daomaiui/render/effects.tg` — `set_ab(self, i: int, a: int, b: int)`
+- `daomaiui/render/effects.tg` — `set_matrix(self, a: int, b: int, c: int, d: int, e: int, f: int)`
+- `daomaiui/render/effects.tg` — `spring(self, now: int, rid: int, target: int, stiffness: int, damping: int)`
+- `daomaiui/render/effects.tg` — `sweep(self)`
+- `daomaiui/render/effects.tg` — `tick(self, frame: int)`
+- `daomaiui/render/effects.tg` — `tl_add(self, track: int, frm: int, to: int, dur: int, ease: int)`
+- `daomaiui/render/effects.tg` — `tl_begin(self)`
+- `daomaiui/render/effects.tg` — `tl_end(self)`
+- `daomaiui/render/effects.tg` — `tl_group_end(self)`
+- `daomaiui/render/effects.tg` — `tl_group(self, mode: int)`
+- `daomaiui/render/effects.tg` — `tl_total(self, tl: int)`
+- `daomaiui/render/effects.tg` — `tl_value(self, tl: int, track: int, t: int, default: int, color: bool)`
+- `daomaiui/render/effects.tg` — `tl_wait(self, ms: int)`
+- `daomaiui/render/effects.tg` — `trans(self, now: int, rid: int, target: int, dur: int, ease: int, delay: int, color: bool, first: int, use_first: bool)`
+- `daomaiui/render/images.tg` — `compact(self)`
+- `daomaiui/render/images.tg` — `count(self)`
+- `daomaiui/render/images.tg` — `dui_image_pixels(w: int, h: int, color: int)`
+- `daomaiui/render/images.tg` — `dui_img_draw(pt: DuiPainter, pix: list[int], src: list[int], m: DuiImgMap, x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int)`
+- `daomaiui/render/images.tg` — `dui_img_map_setup(m: DuiImgMap, images: UiImages, slot: int, dx: int, dy: int, dw: int, dh: int, sx: int, sy: int, sw: int, sh: int, tint: int, mode: int)`
+- `daomaiui/render/images.tg` — `dui_img_span(pix: list[int], w: int, src: list[int], m: DuiImgMap, y: int, x0: int, x1: int, cov: int)`
+- `daomaiui/render/images.tg` — `free(self, image: int)`
+- `daomaiui/render/images.tg` — `height(self, image: int)`
+- `daomaiui/render/images.tg` — `is_opaque(self, image: int)`
+- `daomaiui/render/images.tg` — `offset(self, image: int)`
+- `daomaiui/render/images.tg` — `pixel(self, image: int, x: int, y: int)`
+- `daomaiui/render/images.tg` — `register(self, w: int, h: int, pixels: list[int])`
+- `daomaiui/render/images.tg` — `slot_of(self, image: int)`
+- `daomaiui/render/images.tg` — `stamp(self, draw: UiDrawList)`
+- `daomaiui/render/images.tg` — `touch(self, image: int, opaque: bool)`
+- `daomaiui/render/images.tg` — `update_bgra(self, image: int, w: int, h: int, data: list[u8], stride: int)`
+- `daomaiui/render/images.tg` — `update_opaque(self, image: int, w: int, h: int, pixels: list[int])`
+- `daomaiui/render/images.tg` — `update(self, image: int, w: int, h: int, pixels: list[int])`
+- `daomaiui/render/images.tg` — `version(self, image: int)`
+- `daomaiui/render/images.tg` — `width(self, image: int)`
+- `daomaiui/render/paint.tg` — `dui_color_fade(color: int, permille: int)`
+- `daomaiui/render/paint.tg` — `dui_color_mix(c0: int, c1: int, t: int)`
+- `daomaiui/render/paint.tg` — `dui_color_over(dst: int, src: int)`
+- `daomaiui/render/paint.tg` — `dui_color_tint(color: int, permille: int)`
+- `daomaiui/render/paint.tg` — `dui_color_with_alpha(color: int, a: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_arc(pt: DuiPainter, pix: list[int], cx: int, cy: int, r: int, width: int, a0: int, a1: int, cap: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_circle_stroke(pt: DuiPainter, pix: list[int], cx: int, cy: int, r: int, width: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_circle(pt: DuiPainter, pix: list[int], cx: int, cy: int, r: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_clear(pt: DuiPainter, pix: list[int], color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_clip_reset(pt: DuiPainter)`
+- `daomaiui/render/paint.tg` — `dui_paint_clip(pt: DuiPainter, x: int, y: int, w: int, h: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_cos(pt: DuiPainter, a: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_ellipse_stroke(pt: DuiPainter, pix: list[int], cx: int, cy: int, rx: int, ry: int, width: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_ellipse(pt: DuiPainter, pix: list[int], cx: int, cy: int, rx: int, ry: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_gradient_radial(pt: DuiPainter, bx: int, by: int, bw: int, bh: int, pos: list[int], cols: list[int])`
+- `daomaiui/render/paint.tg` — `dui_paint_gradient(pt: DuiPainter, bx: int, by: int, bw: int, bh: int, deg: int, pos: list[int], cols: list[int])`
+- `daomaiui/render/paint.tg` — `dui_paint_gradient2(pt: DuiPainter, bx: int, by: int, bw: int, bh: int, deg: int, c0: int, c1: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_isqrt(n: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_line(pt: DuiPainter, pix: list[int], x0: int, y0: int, x1: int, y1: int, width: int, cap: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_pixels(w: int, h: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_polygon(pt: DuiPainter, pix: list[int], xs: list[int], ys: list[int], color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_polyline(pt: DuiPainter, pix: list[int], xs: list[int], ys: list[int], width: int, closed: bool, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_rect(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_rrect_stroke(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, r: int, width: int, align: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_rrect_sweep(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, r: int, width: int, t0: int, t1: int, cap: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_rrect(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, r: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_rrect4_stroke(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, width: int, align: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_rrect4(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_shadow_layers(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, r: int, layers: list[int], occluded: bool)`
+- `daomaiui/render/paint.tg` — `dui_paint_shadow(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, r: int, dx: int, dy: int, blur: int, spread: int, color: int, occluded: bool)`
+- `daomaiui/render/paint.tg` — `dui_paint_shadow4(pt: DuiPainter, pix: list[int], x: int, y: int, w: int, h: int, tl: int, tr: int, br: int, bl: int, dx: int, dy: int, blur: int, spread: int, color: int, occluded: bool)`
+- `daomaiui/render/paint.tg` — `dui_paint_sin(pt: DuiPainter, a: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_solid(pt: DuiPainter)`
+- `daomaiui/render/paint.tg` — `dui_paint_target(pt: DuiPainter, w: int, h: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_triangle(pt: DuiPainter, pix: list[int], x0: int, y0: int, x1: int, y1: int, x2: int, y2: int, color: int)`
+- `daomaiui/render/paint.tg` — `dui_paint_xform_enable(pt: DuiPainter, on: bool)`
+- `daomaiui/render/paint.tg` — `dui_paint_xform_reset(pt: DuiPainter)`
+- `daomaiui/render/paint.tg` — `dui_paint_xform(pt: DuiPainter, a: int, b: int, c: int, d: int, e: int, f: int, ia: int, ib: int, ic: int, jd: int, ie: int, jf: int)`
+- `daomaiui/render/paint.tg` — `dui_rgb(r: int, g: int, b: int)`
+- `daomaiui/render/paint.tg` — `dui_rgba(r: int, g: int, b: int, a: int)`
+- `daomaiui/render/raster.tg` — `aa_line(self, x0: int, y0: int, x1: int, y1: int, color: int, thickness: int)`
+- `daomaiui/render/raster.tg` — `aa_round_rect(self, x: int, y: int, w: int, h: int, color: int, radius: int, stroke: int)`
+- `daomaiui/render/raster.tg` — `add_skipped(self)`
+- `daomaiui/render/raster.tg` — `dui_cmd_bounds(draw: UiDrawList, i: int, b: DuiBox)`
+- `daomaiui/render/raster.tg` — `dui_fb_to_ppm(fb: UiFramebuffer)`
+- `daomaiui/render/raster.tg` — `dui_render_images(fb: UiFramebuffer, draw: UiDrawList, images: UiImages)`
+- `daomaiui/render/raster.tg` — `dui_render_region(fb: UiFramebuffer, draw: UiDrawList, images: UiImages, x: int, y: int, w: int, h: int)`
+- `daomaiui/render/raster.tg` — `dui_render(fb: UiFramebuffer, draw: UiDrawList)`
+- `daomaiui/render/raster.tg` — `dui_xform_bounds(draw: UiDrawList, at: int, b: DuiBox)`
+- `daomaiui/render/raster.tg` — `fill_rect(self, x: int, y: int, w: int, h: int, color: int)`
+- `daomaiui/render/raster.tg` — `image_cmd(self, draw: UiDrawList, images: UiImages, x: int, y: int, w: int, h: int, tint: int, p1: int)`
+- `daomaiui/render/raster.tg` — `line(self, x0: int, y0: int, x1: int, y1: int, color: int, thickness: int)`
+- `daomaiui/render/raster.tg` — `paint_cmd(self, draw: UiDrawList, kind: int, x: int, y: int, w: int, h: int, color: int, p1: int, p2: int)`
+- `daomaiui/render/raster.tg` — `pixel(self, x: int, y: int)`
+- `daomaiui/render/raster.tg` — `resize(self, w: int, h: int)`
+- `daomaiui/render/raster.tg` — `round_rect(self, x: int, y: int, w: int, h: int, color: int, radius: int, stroke: int)`
+- `daomaiui/render/raster.tg` — `set_clip(self, x: int, y: int, w: int, h: int)`
+- `daomaiui/render/raster.tg` — `set_xform(self, draw: UiDrawList, at: int, x: int, y: int, w: int, h: int)`
+- `daomaiui/render/raster.tg` — `set(self, x0: int, y0: int, x1: int, y1: int)`
+- `daomaiui/render/raster.tg` — `span(self, y: int, x0: int, x1: int, color: int)`
+- `daomaiui/render/raster.tg` — `text(self, x: int, y: int, s: str, color: int, font: int)`
+- `daomaiui/render/raster.tg` — `xf_clip(self, x: int, y: int, w: int, h: int)`
+- `daomaiui/render/raster.tg` — `xf_cmd(self, draw: UiDrawList, images: UiImages, with_images: bool, kind: int, x: int, y: int, w: int, h: int, color: int, p1: int, p2: int)`
+- `daomaiui/render/raster.tg` — `xf_image(self, draw: UiDrawList, images: UiImages, x: int, y: int, w: int, h: int, tint: int, p1: int)`
+- `daomaiui/render/raster.tg` — `xf_shadow(self, draw: UiDrawList, x: int, y: int, w: int, h: int, color: int, p1: int, p2: int)`
+- `daomaiui/render/raster.tg` — `xf_text(self, x: int, y: int, s: str, color: int, font: int)`
+- `daomaiui/text/edit_buffer.tg` — `backspace(self, word: bool)`
+- `daomaiui/text/edit_buffer.tg` — `begin_batch(self)`
+- `daomaiui/text/edit_buffer.tg` — `blur(self)`
+- `daomaiui/text/edit_buffer.tg` — `checkpoint(self)`
+- `daomaiui/text/edit_buffer.tg` — `copy(self)`
+- `daomaiui/text/edit_buffer.tg` — `cut(self)`
+- `daomaiui/text/edit_buffer.tg` — `delete_forward(self, word: bool)`
+- `daomaiui/text/edit_buffer.tg` — `delete_selection(self)`
+- `daomaiui/text/edit_buffer.tg` — `dui_te_clean(s: str)`
+- `daomaiui/text/edit_buffer.tg` — `dui_te_is_word_cp(cp: int)`
+- `daomaiui/text/edit_buffer.tg` — `dui_te_next_word(text: str, i: int)`
+- `daomaiui/text/edit_buffer.tg` — `dui_te_prev_word(text: str, i: int)`
+- `daomaiui/text/edit_buffer.tg` — `focus(self, owner: int, text: str, select_all: bool)`
+- `daomaiui/text/edit_buffer.tg` — `has_selection(self)`
+- `daomaiui/text/edit_buffer.tg` — `insert(self, s: str)`
+- `daomaiui/text/edit_buffer.tg` — `keep_visible(self, caret_px: int, total_px: int, view_px: int)`
+- `daomaiui/text/edit_buffer.tg` — `key(self, key: int, mods: int)`
+- `daomaiui/text/edit_buffer.tg` — `paste(self)`
+- `daomaiui/text/edit_buffer.tg` — `redo(self)`
+- `daomaiui/text/edit_buffer.tg` — `rollback(self)`
+- `daomaiui/text/edit_buffer.tg` — `sel_end(self)`
+- `daomaiui/text/edit_buffer.tg` — `sel_start(self)`
+- `daomaiui/text/edit_buffer.tg` — `select_all(self)`
+- `daomaiui/text/edit_buffer.tg` — `select_word(self, pos: int)`
+- `daomaiui/text/edit_buffer.tg` — `selected_text(self)`
+- `daomaiui/text/edit_buffer.tg` — `set_cursor(self, pos: int, extend: bool)`
+- `daomaiui/text/edit_buffer.tg` — `set_selection(self, anchor: int, cursor: int)`
+- `daomaiui/text/edit_buffer.tg` — `set_text_undoable(self, text: str, cursor: int)`
+- `daomaiui/text/edit_buffer.tg` — `sync(self, text: str)`
+- `daomaiui/text/edit_buffer.tg` — `text_input(self, s: str)`
+- `daomaiui/text/edit_buffer.tg` — `undo(self)`
+- `daomaiui/text/font_bitmap.tg` — `dui_font5x7_columns()`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_ascent(font: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_count()`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_descent(font: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_draw_text(pix: list[int], pw: int, ph: int, cx0: int, cy0: int, cx1: int, cy1: int, x: int, y: int, s: str, font: int, color: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_handle(font_id: int, font_pt: int, scale_permille: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_has(font_id: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_line_height(font: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_load_bytes(data: list[int])`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_load_file(path: str)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_size_px(font_pt: int, scale_permille: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_text_advance(s: str, font: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_text_fit(s: str, font: int, max_w: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_text_height(font: int)`
+- `daomaiui/text/font_registry.tg` — `dui_fonts_text_index_at(s: str, font: int, x: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_face_ascent(fc: DuiFace, px: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_face_descent(fc: DuiFace, px: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_face_line_height(fc: DuiFace, px: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_face_load_file(path: str)`
+- `daomaiui/text/glyph_cache.tg` — `dui_face_load(data: list[int])`
+- `daomaiui/text/glyph_cache.tg` — `dui_face_ok(fc: DuiFace)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_advance_fx(fc: DuiFace, e: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_coverage_sum(fc: DuiFace, e: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_coverage(fc: DuiFace, e: int, x: int, y: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_draw_text(fc: DuiFace, pix: list[int], pw: int, ph: int, cx0: int, cy0: int, cx1: int, cy1: int, x: int, baseline: int, s: str, px: int, color: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_get(fc: DuiFace, gid: int, px: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_height(fc: DuiFace, e: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_left(fc: DuiFace, e: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_measure_text_fx(fc: DuiFace, s: str, px: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_measure_text(fc: DuiFace, s: str, px: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_top(fc: DuiFace, e: int)`
+- `daomaiui/text/glyph_cache.tg` — `dui_glyph_width(fc: DuiFace, e: int)`
+- `daomaiui/text/labels.tg` — `dui_builtin_font(font_pt: int, scale_permille: int)`
+- `daomaiui/text/labels.tg` — `dui_builtin_scale(font: int)`
+- `daomaiui/text/labels.tg` — `dui_font_handle(font_id: int, size_px: int)`
+- `daomaiui/text/labels.tg` — `dui_font_id(font: int)`
+- `daomaiui/text/labels.tg` — `dui_font_select(font_id: int, font_pt: int, scale_permille: int)`
+- `daomaiui/text/labels.tg` — `dui_font_size_px(font: int)`
+- `daomaiui/text/labels.tg` — `dui_hash_int(seed: int, n: int)`
+- `daomaiui/text/labels.tg` — `dui_hash_str(seed: int, s: str)`
+- `daomaiui/text/labels.tg` — `dui_label_id_part(label: str)`
+- `daomaiui/text/labels.tg` — `dui_label_text(label: str)`
+- `daomaiui/text/labels.tg` — `dui_text_advance(s: str, font: int)`
+- `daomaiui/text/labels.tg` — `dui_text_fit(s: str, font: int, max_w: int)`
+- `daomaiui/text/labels.tg` — `dui_text_height(font: int)`
+- `daomaiui/text/labels.tg` — `dui_text_index_at(s: str, font: int, x: int)`
+- `daomaiui/text/labels.tg` — `dui_text_line_height(font: int)`
+- `daomaiui/text/labels.tg` — `dui_text_width(s: str, font: int)`
+- `daomaiui/text/layout.tg` — `dui_text_align_x(x: int, box_w: int, line_w: int, align: int)`
+- `daomaiui/text/layout.tg` — `dui_text_block_width(lines: list[str], font: int)`
+- `daomaiui/text/layout.tg` — `dui_text_ellipsis(s: str, font: int, max_w: int)`
+- `daomaiui/text/layout.tg` — `dui_text_split_lines(s: str)`
+- `daomaiui/text/layout.tg` — `dui_text_wrap(s: str, font: int, max_w: int)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_advance(f: TtfFont, gid: int)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_contour_count(out: TtfOutline)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_error_text(err: int)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_glyph_index(f: TtfFont, cp: int)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_kern(f: TtfFont, left: int, right: int)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_left_bearing(f: TtfFont, gid: int)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_load_file(path: str)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_load(data: list[int])`
+- `daomaiui/text/true_type.tg` — `dui_ttf_outline(f: TtfFont, gid: int, out: TtfOutline)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_point_count(out: TtfOutline)`
+- `daomaiui/text/true_type.tg` — `dui_ttf_text_advance(f: TtfFont, s: str)`
+- `daomaiui/theme/style_sheet.tg` — `box_pop(self)`
+- `daomaiui/theme/style_sheet.tg` — `box_push(self, a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, i: int, j: int, k: int, l: int)`
+- `daomaiui/theme/style_sheet.tg` — `clear(self)`
+- `daomaiui/theme/style_sheet.tg` — `compute(self, th: int, cls: str, idh: int, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_begin(ui: Ui, type_name: str, cls: str, label: str, wid: int, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_bg_or(fallback: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_box_begin(ui: Ui, x: int, y: int, w: int, h: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_box_end(ui: Ui)`
+- `daomaiui/theme/style_sheet.tg` — `dss_box_fx(ui: Ui, x: int, y: int, w: int, h: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_button(ui: Ui, label: str, cls: str)`
+- `daomaiui/theme/style_sheet.tg` — `dss_card_begin(ui: Ui, label: str, cls: str, w_pt: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_card_end(ui: Ui)`
+- `daomaiui/theme/style_sheet.tg` — `dss_clear()`
+- `daomaiui/theme/style_sheet.tg` — `dss_color_or(fallback: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_color(ui: Ui)`
+- `daomaiui/theme/style_sheet.tg` — `dss_computed_count()`
+- `daomaiui/theme/style_sheet.tg` — `dss_computed(type_name: str, cls: str, id_name: str, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_content_h()`
+- `daomaiui/theme/style_sheet.tg` — `dss_content_text(ui: Ui, s: str, font: int, color: int, align: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_content_w()`
+- `daomaiui/theme/style_sheet.tg` — `dss_content_x()`
+- `daomaiui/theme/style_sheet.tg` — `dss_content_y()`
+- `daomaiui/theme/style_sheet.tg` — `dss_error_count()`
+- `daomaiui/theme/style_sheet.tg` — `dss_error(i: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_fit_h(ui: Ui, content_h: int, default_h: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_fit_w(ui: Ui, content_w: int, default_w: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_font_or(ui: Ui, fallback: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_font(ui: Ui)`
+- `daomaiui/theme/style_sheet.tg` — `dss_get(field: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_is_set(field: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_label(ui: Ui, text: str, cls: str)`
+- `daomaiui/theme/style_sheet.tg` — `dss_len(ui: Ui, field: int, ref: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_load(text: str)`
+- `daomaiui/theme/style_sheet.tg` — `dss_moving()`
+- `daomaiui/theme/style_sheet.tg` — `dss_outer_h(ui: Ui, content_h: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_outer_w(ui: Ui, content_w: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_part_fx(ui: Ui, type_name: str, cls: str, label: str, pid: int, state: int, x: int, y: int, w: int, h: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_part(ui: Ui, type_name: str, cls: str, label: str, pid: int, state: int, x: int, y: int, w: int, h: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_pool_size()`
+- `daomaiui/theme/style_sheet.tg` — `dss_px(ui: Ui, field: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_radius_px(ui: Ui, w: int, h: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_record_clear()`
+- `daomaiui/theme/style_sheet.tg` — `dss_record_types(on: bool)`
+- `daomaiui/theme/style_sheet.tg` — `dss_recorded_types()`
+- `daomaiui/theme/style_sheet.tg` — `dss_recording()`
+- `daomaiui/theme/style_sheet.tg` — `dss_rule_count()`
+- `daomaiui/theme/style_sheet.tg` — `dss_scope_begin(type_name: str, cls: str, label: str, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_scope_end()`
+- `daomaiui/theme/style_sheet.tg` — `dss_size_or(ui: Ui, field: int, default_px: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_state(ui: Ui, wid: int, checked: bool)`
+- `daomaiui/theme/style_sheet.tg` — `dss_style_from_sheet(ui: Ui)`
+- `daomaiui/theme/style_sheet.tg` — `dss_styled()`
+- `daomaiui/theme/style_sheet.tg` — `dss_text_in(ui: Ui, x: int, y: int, w: int, h: int, s: str, font: int, color: int, align: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_toggle(ui: Ui, label: str, cls: str, on: bool)`
+- `daomaiui/theme/style_sheet.tg` — `dss_use(cs: int, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_value(cs: int, field: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_var_or(name: str, fallback: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_var(name: str)`
+- `daomaiui/theme/style_sheet.tg` — `dss_warning_count()`
+- `daomaiui/theme/style_sheet.tg` — `dss_warning(i: int)`
+- `daomaiui/theme/style_sheet.tg` — `dss_widget(ui: Ui, type_name: str, cls: str, label: str, wid: int, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `flush(self)`
+- `daomaiui/theme/style_sheet.tg` — `load(self, text: str)`
+- `daomaiui/theme/style_sheet.tg` — `lookup(self, th: int, cls: str, clsh: int, idh: int, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `memo(self, s: str)`
+- `daomaiui/theme/style_sheet.tg` — `scope_pop(self)`
+- `daomaiui/theme/style_sheet.tg` — `scope_push(self, th: int, cls: str, idh: int, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `select(self, now: int, wid: int, th: int, cls: str, clsh: int, label: str, state: int)`
+- `daomaiui/theme/style_sheet.tg` — `set_content(self, x: int, y: int, w: int, h: int)`
+- `daomaiui/theme/style_sheet.tg` — `sweep(self)`
+- `daomaiui/theme/style_sheet.tg` — `tick(self, frame: int)`
+- `daomaiui/theme/style_sheet.tg` — `var_color(self, vh: int)`
+- `daomaiui/theme/style.tg` — `set_dark(self)`
+- `daomaiui/theme/style.tg` — `set_font(self, font_id: int, font_pt: int)`
+- `daomaiui/theme/style.tg` — `set_fonts_px(self, font_id: int, bold_id: int, body_pt: int)`
+- `daomaiui/theme/style.tg` — `set_light(self)`
+- `daomaiui/theme/style.tg` — `shadow_copy(self, which: int)`
+- `daomaiui/theme/viewphone.tg` — `dui_viewphone_dark()`
+- `daomaiui/theme/viewphone.tg` — `dui_viewphone_light()`
+- `daomaiui/theme/viewphone.tg` — `dui_viewphone_palette_dark()`
+- `daomaiui/theme/viewphone.tg` — `dui_viewphone_palette_light()`
+- `daomaiui/theme/viewphone.tg` — `dui_viewphone_style(p: ViewphonePalette)`
+- `daomaiui/theme/widgets.tg` — `dsh_begin_popup(ui: Ui, name: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_begin_scroll(ui: Ui, label: str, w_pt: int, h_pt: int, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_button(ui: Ui, label: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_checkbox(ui: Ui, label: str, checked: bool, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_collapsing(ui: Ui, label: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_combo(ui: Ui, label: str, current: int, items: list[str], cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_end_popup(ui: Ui)`
+- `daomaiui/theme/widgets.tg` — `dsh_end_scroll(ui: Ui, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_label(ui: Ui, text: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_progress(ui: Ui, value: int, total: int, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_radio(ui: Ui, label: str, current: int, value: int, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_selectable(ui: Ui, label: str, selected: bool, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_separator(ui: Ui, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_slider(ui: Ui, label: str, value: int, lo: int, hi: int, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_small_button(ui: Ui, label: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_text_button(ui: Ui, label: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_text_edit_ex(ui: Ui, label: str, text: str, hint: str, lead_pt: int, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_text_edit(ui: Ui, label: str, text: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_tooltip_after(ui: Ui, text: str, delay_ms: int, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dsh_tooltip(ui: Ui, text: str, cls: str = "")`
+- `daomaiui/theme/widgets.tg` — `dui_all_sheets(dark: bool = False)`
+- `daomaiui/theme/widgets.tg` — `dui_sheet(dark: bool = False)`
+- `daomaiui/views/cells.tg` — `dvw_cell_check(ui: Ui, v: DvwView, on: bool)`
+- `daomaiui/views/cells.tg` — `dvw_cell_icon(ui: Ui, v: DvwView, text: str, color: int, image: int)`
+- `daomaiui/views/cells.tg` — `dvw_cell_number(ui: Ui, v: DvwView, s: str)`
+- `daomaiui/views/cells.tg` — `dvw_cell_progress(ui: Ui, v: DvwView, permille: int)`
+- `daomaiui/views/cells.tg` — `dvw_cell_text(ui: Ui, v: DvwView, s: str)`
+- `daomaiui/views/columns.tg` — `dvw_columns_begin(ui: Ui, cv: DvwColumns, label: str, w_pt: int, h_pt: int, col_w_pt: int, row_h_pt: int, cls: str)`
+- `daomaiui/views/columns.tg` — `dvw_columns_count(ui: Ui, cv: DvwColumns, n: int)`
+- `daomaiui/views/columns.tg` — `dvw_columns_end(ui: Ui, cv: DvwColumns)`
+- `daomaiui/views/columns.tg` — `dvw_columns_item(ui: Ui, cv: DvwColumns, text: str, has_children: bool)`
+- `daomaiui/views/columns.tg` — `dvw_columns_level(ui: Ui, cv: DvwColumns)`
+- `daomaiui/views/columns.tg` — `dvw_columns_next(ui: Ui, cv: DvwColumns)`
+- `daomaiui/views/columns.tg` — `dvw_columns_select(cv: DvwColumns, level: int, item: int)`
+- `daomaiui/views/columns.tg` — `dvw_columns_set_path(cv: DvwColumns, path: list[int])`
+- `daomaiui/views/edit_done_row.tg` — `dvw_edit_done_row(v: DvwView)`
+- `daomaiui/views/header.tg` — `dvw_header_add(h: DvwHeader, title: str, width_pt: int, kind: int)`
+- `daomaiui/views/header.tg` — `dvw_header_count(h: DvwHeader)`
+- `daomaiui/views/header.tg` — `dvw_header_layout(ui: Ui, h: DvwHeader, view_w: int)`
+- `daomaiui/views/header.tg` — `dvw_header_move(h: DvwHeader, src: int, dst: int)`
+- `daomaiui/views/header.tg` — `dvw_header_set_align(h: DvwHeader, col: int, align: int)`
+- `daomaiui/views/header.tg` — `dvw_header_set_editable(h: DvwHeader, col: int, editable: bool)`
+- `daomaiui/views/header.tg` — `dvw_header_set_hidden(h: DvwHeader, col: int, hidden: bool)`
+- `daomaiui/views/header.tg` — `dvw_header_set_min_width(h: DvwHeader, col: int, min_pt: int)`
+- `daomaiui/views/header.tg` — `dvw_header_set_sort(h: DvwHeader, col: int, direction: int)`
+- `daomaiui/views/header.tg` — `dvw_header_set_width(h: DvwHeader, col: int, width_pt: int)`
+- `daomaiui/views/header.tg` — `dvw_header_visual(h: DvwHeader, col: int)`
+- `daomaiui/views/header.tg` — `dvw_header(ui: Ui, h: DvwHeader, label: str, cls: str)`
+- `daomaiui/views/list.tg` — `dvw_list_begin(ui: Ui, v: DvwView, label: str, count: int, w_pt: int, h_pt: int, row_h_pt: int, cls: str)`
+- `daomaiui/views/list.tg` — `dvw_list_end(ui: Ui, v: DvwView)`
+- `daomaiui/views/list.tg` — `dvw_list_next(ui: Ui, v: DvwView)`
+- `daomaiui/views/list.tg` — `dvw_list_section(ui: Ui, v: DvwView, title: str)`
+- `daomaiui/views/list.tg` — `dvw_list_sections(v: DvwView, starts: list[int])`
+- `daomaiui/views/model.tg` — `dvw_text_contains(text: str, part: str)`
+- `daomaiui/views/model.tg` — `dvw_text_starts(text: str, prefix: str)`
+- `daomaiui/views/order.tg` — `dvw_order_count(o: DvwOrder)`
+- `daomaiui/views/order.tg` — `dvw_order_filter_begin(o: DvwOrder)`
+- `daomaiui/views/order.tg` — `dvw_order_filter_keep(o: DvwOrder, keep: bool)`
+- `daomaiui/views/order.tg` — `dvw_order_filter_next(o: DvwOrder)`
+- `daomaiui/views/order.tg` — `dvw_order_filter(o: DvwOrder, keep: list[int])`
+- `daomaiui/views/order.tg` — `dvw_order_model(o: DvwOrder, shown: int)`
+- `daomaiui/views/order.tg` — `dvw_order_reset(o: DvwOrder, count: int)`
+- `daomaiui/views/order.tg` — `dvw_order_set_count(o: DvwOrder, count: int)`
+- `daomaiui/views/order.tg` — `dvw_order_shown(o: DvwOrder, model: int)`
+- `daomaiui/views/order.tg` — `dvw_order_sort_answer(o: DvwOrder, cmp: int)`
+- `daomaiui/views/order.tg` — `dvw_order_sort_begin(o: DvwOrder, descending: bool)`
+- `daomaiui/views/order.tg` — `dvw_order_sort_int(o: DvwOrder, keys: list[int], descending: bool)`
+- `daomaiui/views/order.tg` — `dvw_order_sort_next(o: DvwOrder)`
+- `daomaiui/views/order.tg` — `dvw_order_sort_str(o: DvwOrder, keys: list[str], descending: bool, ignore_case: bool)`
+- `daomaiui/views/order.tg` — `dvw_order_unsort(o: DvwOrder)`
+- `daomaiui/views/property_grid.tg` — `dvw_color_text(c: int)`
+- `daomaiui/views/property_grid.tg` — `dvw_parse_color(s: str, fallback: int)`
+- `daomaiui/views/property_grid.tg` — `dvw_prop_bool(ui: Ui, v: DvwView, on: bool)`
+- `daomaiui/views/property_grid.tg` — `dvw_prop_choice(ui: Ui, v: DvwView, current: int, items: list[str])`
+- `daomaiui/views/property_grid.tg` — `dvw_prop_color(ui: Ui, v: DvwView, c: int)`
+- `daomaiui/views/property_grid.tg` — `dvw_prop_int(ui: Ui, v: DvwView, n: int)`
+- `daomaiui/views/property_grid.tg` — `dvw_prop_text(ui: Ui, v: DvwView, s: str)`
+- `daomaiui/views/property_grid.tg` — `dvw_property_grid_begin(ui: Ui, v: DvwView, hdr: DvwHeader, label: str, w_pt: int, h_pt: int, cls: str)`
+- `daomaiui/views/property_grid.tg` — `dvw_property_grid_end(ui: Ui, v: DvwView)`
+- `daomaiui/views/property_grid.tg` — `dvw_property_grid_next(ui: Ui, v: DvwView)`
+- `daomaiui/views/seek.tg` — `dvw_seek_text(v: DvwView, text: str)`
+- `daomaiui/views/seek.tg` — `dvw_seek(v: DvwView)`
+- `daomaiui/views/selection.tg` — `dvw_clear_selection(v: DvwView)`
+- `daomaiui/views/selection.tg` — `dvw_is_selected(v: DvwView, row: int, col: int)`
+- `daomaiui/views/selection.tg` — `dvw_row_is_selected(v: DvwView, row: int)`
+- `daomaiui/views/selection.tg` — `dvw_select_all(v: DvwView)`
+- `daomaiui/views/selection.tg` — `dvw_selected_rows(v: DvwView)`
+- `daomaiui/views/selection.tg` — `dvw_set_current(v: DvwView, row: int, col: int)`
+- `daomaiui/views/sheet.tg` — `dvw_sheet_dark()`
+- `daomaiui/views/sheet.tg` — `dvw_sheet(dark: bool = False)`
+- `daomaiui/views/table.tg` — `dvw_table_begin(ui: Ui, v: DvwView, hdr: DvwHeader, label: str, rows: int, w_pt: int, h_pt: int, row_h_pt: int, cls: str)`
+- `daomaiui/views/table.tg` — `dvw_table_end(ui: Ui, v: DvwView)`
+- `daomaiui/views/table.tg` — `dvw_table_next(ui: Ui, v: DvwView)`
+- `daomaiui/views/tree.tg` — `dvw_tree_ask(v: DvwView)`
+- `daomaiui/views/tree.tg` — `dvw_tree_begin(ui: Ui, v: DvwView, hdr: DvwHeader, label: str, w_pt: int, h_pt: int, row_h_pt: int, cls: str)`
+- `daomaiui/views/tree.tg` — `dvw_tree_check(v: DvwView, key: int)`
+- `daomaiui/views/tree.tg` — `dvw_tree_child(v: DvwView, key: int, has_children: bool)`
+- `daomaiui/views/tree.tg` — `dvw_tree_current_key(v: DvwView)`
+- `daomaiui/views/tree.tg` — `dvw_tree_end(ui: Ui, v: DvwView)`
+- `daomaiui/views/tree.tg` — `dvw_tree_expand_keys(v: DvwView, keys: list[int])`
+- `daomaiui/views/tree.tg` — `dvw_tree_expand(v: DvwView, key: int, is_open: bool)`
+- `daomaiui/views/tree.tg` — `dvw_tree_find(v: DvwView, key: int)`
+- `daomaiui/views/tree.tg` — `dvw_tree_is_open(v: DvwView, key: int)`
+- `daomaiui/views/tree.tg` — `dvw_tree_is_selected(v: DvwView, key: int)`
+- `daomaiui/views/tree.tg` — `dvw_tree_next(ui: Ui, v: DvwView)`
+- `daomaiui/views/tree.tg` — `dvw_tree_pending(v: DvwView, key: int)`
+- `daomaiui/views/tree.tg` — `dvw_tree_reset(v: DvwView)`
+- `daomaiui/views/tree.tg` — `dvw_tree_selected_keys(v: DvwView)`
+- `daomaiui/views/tree.tg` — `dvw_tree_set_check(v: DvwView, key: int, state: int)`
+- `daomaiui/views/tree.tg` — `dvw_tree_visible_count(v: DvwView)`
+- `daomaiui/widgets/avatar.tg` — `dcl_avatar(ui: Ui, name: str, size_pt: int, image: int, presence: int, cls: str = "")`
+- `daomaiui/widgets/avatar.tg` — `dcl_initials(name: str)`
+- `daomaiui/widgets/breadcrumb.tg` — `dcl_breadcrumb_hidden_first(ui: Ui, label: str)`
+- `daomaiui/widgets/breadcrumb.tg` — `dcl_breadcrumb_hidden_last(ui: Ui, label: str)`
+- `daomaiui/widgets/breadcrumb.tg` — `dcl_breadcrumb(ui: Ui, label: str, items: list[str], cls: str = "")`
+- `daomaiui/widgets/button_box.tg` — `dcl_button_box(ui: Ui, label: str, mask: int, default_btn: int, order: int, cls: str = "")`
+- `daomaiui/widgets/button_group.tg` — `dcl_button_group_column(ui: Ui, label: str, current: int, items: list[str], cls: str = "")`
+- `daomaiui/widgets/button_group.tg` — `dcl_button_group_row(ui: Ui, label: str, current: int, items: list[str], cls: str = "")`
+- `daomaiui/widgets/color_swatch.tg` — `dcl_color_swatch(ui: Ui, label: str, color: int, size_pt: int, selected: bool, cls: str = "")`
+- `daomaiui/widgets/command_link.tg` — `dcl_command_link(ui: Ui, title: str, desc: str, cls: str = "")`
+- `daomaiui/widgets/dial.tg` — `dcl_dial(ui: Ui, label: str, value: int, lo: int, hi: int, step: int, opts: int, notches: int, size_pt: int, cls: str = "")`
+- `daomaiui/widgets/divider_label.tg` — `dcl_divider_label(ui: Ui, text: str, align: int, cls: str = "")`
+- `daomaiui/widgets/elide.tg` — `dcl_elide_text(s: str, font: int, max_w: int, mode: int)`
+- `daomaiui/widgets/elide.tg` — `dcl_label_elide(ui: Ui, text: str, mode: int, color: int, cls: str = "")`
+- `daomaiui/widgets/fab.tg` — `dcl_fab(ui: Ui, label: str, icon: int, cls: str = "")`
+- `daomaiui/widgets/gauge.tg` — `dcl_gauge(ui: Ui, label: str, value: int, lo: int, hi: int, size_pt: int, zones: list[int], unit: str, cls: str = "")`
+- `daomaiui/widgets/icon_toggle.tg` — `dcl_icon_toggle(ui: Ui, label: str, icon_off: int, icon_on: int, on: bool, cls: str = "")`
+- `daomaiui/widgets/icon.tg` — `dcl_icon(ui: Ui, kind: int, cx: int, cy: int, size: int, color: int)`
+- `daomaiui/widgets/immediate_button.tg` — `interact(self, mouse_x, mouse_y, mouse_down)`
+- `daomaiui/widgets/key_cap.tg` — `dcl_key_cap(ui: Ui, combo: str, cls: str = "")`
+- `daomaiui/widgets/lcd_number.tg` — `dcl_lcd_number(ui: Ui, text: str, height_pt: int, color: int, cls: str = "")`
+- `daomaiui/widgets/link.tg` — `dcl_link(ui: Ui, text: str, visited: bool, cls: str = "")`
+- `daomaiui/widgets/pagination.tg` — `dcl_pagination(ui: Ui, label: str, page: int, pages: int, cls: str = "")`
+- `daomaiui/widgets/progress_ex.tg` — `dcl_progress_ex(ui: Ui, label: str, permille: int, opts: int, text: str, warn_at: int, danger_at: int, cls: str = "")`
+- `daomaiui/widgets/progress_ring.tg` — `dcl_progress_ring(ui: Ui, label: str, permille: int, size_pt: int, indeterminate: bool, cls: str = "")`
+- `daomaiui/widgets/push_button.tg` — `dcl_push_button(ui: Ui, label: str, opts: int, checked: bool, cls: str = "")`
+- `daomaiui/widgets/range.tg` — `dcl_range_hi(packed: int)`
+- `daomaiui/widgets/range.tg` — `dcl_range_lo(packed: int)`
+- `daomaiui/widgets/range.tg` — `dcl_range_pack(lo_val: int, hi_val: int)`
+- `daomaiui/widgets/range.tg` — `dcl_range_slider(ui: Ui, label: str, packed: int, lo: int, hi: int, min_gap: int, step: int, opts: int, tick_every: int, cls: str = "")`
+- `daomaiui/widgets/rating.tg` — `dcl_rating(ui: Ui, label: str, value: int, stars: int, half: bool, cls: str = "")`
+- `daomaiui/widgets/rich_label.tg` — `dcl_rich_label(ui: Ui, markup: str, cls: str = "")`
+- `daomaiui/widgets/scroll_bar.tg` — `dcl_scroll_bar(ui: Ui, label: str, offset: int, content: int, view: int, line: int, opts: int, cls: str = "")`
+- `daomaiui/widgets/sheet.tg` — `dcl_sheet(dark: bool = False)`
+- `daomaiui/widgets/skeleton.tg` — `dcl_skeleton_text(ui: Ui, lines: int, width_pt: int, cls: str = "")`
+- `daomaiui/widgets/skeleton.tg` — `dcl_skeleton(ui: Ui, width_pt: int, height_pt: int, radius_pt: int, cls: str = "")`
+- `daomaiui/widgets/slider.tg` — `dcl_slider_ex(ui: Ui, label: str, value: int, lo: int, hi: int, step: int, page: int, opts: int, tick_every: int, cls: str = "")`
+- `daomaiui/widgets/sparkline.tg` — `dcl_sparkline(ui: Ui, values: list[int], width_pt: int, height_pt: int, kind: int, color: int, cls: str = "")`
+- `daomaiui/widgets/split_button.tg` — `dcl_split_button(ui: Ui, label: str, icon: int, primary: bool, cls: str = "")`
+- `daomaiui/widgets/status_light.tg` — `dcl_status_light(ui: Ui, state: int, text: str, cls: str = "")`
+- `daomaiui/widgets/tool_button.tg` — `dcl_tool_button(ui: Ui, label: str, icon: int, opts: int, checked: bool, cls: str = "")`
+
+## Dependencies
+
+- `daomaiui/__init__.tg` → `daomaiui.core.context`
+- `daomaiui/__init__.tg` → `daomaiui.core.types`
+- `daomaiui/__init__.tg` → `daomaiui.widgets.push_button`
+- `daomaiui/containers/_shared/align_x.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/_shared/align_x.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/align_x.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/align_y.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/_shared/align_y.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/align_y.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/arrow.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/base.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/bottom.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/bottom.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/cbox_begin.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/cbox_begin.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/_shared/cbox_end.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/_shared/cbox_end.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/cbox_end.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/cbox_end.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/_shared/drop.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/_shared/drop.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/find.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/fit_w.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/fit_w.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/_shared/g.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/height.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/_shared/height.tg` → `daomaiui.containers.space_below`
+- `daomaiui/containers/_shared/height.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/hover.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/key.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/key.tg` → `daomaiui.core.types`
+- `daomaiui/containers/_shared/lay.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/line_begin.tg` → `daomaiui.containers._shared.bottom`
+- `daomaiui/containers/_shared/line_begin.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/_shared/line_begin.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/_shared/line_begin.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/_shared/line_begin.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/line_begin.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/line_end.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/line_share.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/_shared/line_share.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/_shared/line_share.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/_shared/line_share.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/line_share.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/line.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/mem_store.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/menu_close.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/menu_close.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/menu_open.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/menu_open.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/mpanel_id.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/_shared/msub_close.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/msub_close.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/msub_open.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/msub_open.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/mtitle_id.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/_shared/outline.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/outline.tg` → `daomaiui.render.paint`
+- `daomaiui/containers/_shared/push.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/rect.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/region_close.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/_shared/region_close.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/region_open.tg` → `daomaiui.containers._shared.bottom`
+- `daomaiui/containers/_shared/region_open.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/_shared/region_open.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/row_h.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/row_h.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/_shared/rrect.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/s.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/scope_begin.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/_shared/scope_end.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/_shared/set_bottom.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/_shared/set_bottom.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/side_name.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/_shared/st.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/st.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/_shared/style.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/style.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/_shared/text.tg` → `daomaiui.core.context`
+- `daomaiui/containers/_shared/text.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/_shared/width.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/_shared/width.tg` → `daomaiui.core.context`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.align_x`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.align_y`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/align.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/align.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/align.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/align.tg` → `daomaiui.containers.space_below`
+- `daomaiui/containers/align.tg` → `daomaiui.core.context`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.arrow`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.height`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.key`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.region_close`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.region_open`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/carousel.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/carousel.tg` → `daomaiui.core.context`
+- `daomaiui/containers/carousel.tg` → `daomaiui.core.types`
+- `daomaiui/containers/carousel.tg` → `daomaiui.render.animation`
+- `daomaiui/containers/carousel.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/carousel.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/column.tg` → `daomaiui.containers._shared.height`
+- `daomaiui/containers/column.tg` → `daomaiui.containers._shared.line_begin`
+- `daomaiui/containers/column.tg` → `daomaiui.containers._shared.line_end`
+- `daomaiui/containers/column.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/column.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/column.tg` → `daomaiui.core.context`
+- `daomaiui/containers/constants.tg` → `daomaiui.core.context`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.arrow`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.cls`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.find`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.height`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.hover`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.key`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.region_close`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.region_open`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.side_name`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.strip_amp`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/dock.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/dock.tg` → `daomaiui.core.context`
+- `daomaiui/containers/dock.tg` → `daomaiui.core.types`
+- `daomaiui/containers/dock.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/dock.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.cls`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.region_close`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.region_open`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.side_name`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/drawer.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/drawer.tg` → `daomaiui.core.context`
+- `daomaiui/containers/drawer.tg` → `daomaiui.render.animation`
+- `daomaiui/containers/drawer.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/drawer.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/flow.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/flow.tg` → `daomaiui.core.context`
+- `daomaiui/containers/flow.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/form.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/form.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/form.tg` → `daomaiui.core.context`
+- `daomaiui/containers/form.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/form.tg` → `daomaiui.text.layout`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.cbox_begin`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.cbox_end`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.fit_w`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.outline`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/frame.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/frame.tg` → `daomaiui.core.context`
+- `daomaiui/containers/frame.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.align_x`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.align_y`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.bottom`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/grid.tg` → `daomaiui.containers.space_below`
+- `daomaiui/containers/grid.tg` → `daomaiui.core.context`
+- `daomaiui/containers/grid.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.cbox_begin`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.cbox_end`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.cls`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.fit_w`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.outline`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/group_box.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/group_box.tg` → `daomaiui.core.context`
+- `daomaiui/containers/group_box.tg` → `daomaiui.kit.check`
+- `daomaiui/containers/group_box.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/group_box.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/lines.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/lines.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/lines.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/lines.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/lines.tg` → `daomaiui.core.context`
+- `daomaiui/containers/lines.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.key`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.menu_close`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.menu_open`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.mpanel_id`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.msub_close`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.msub_open`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.mtitle_id`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers._shared.upper`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.core.context`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.core.types`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/menu_bar.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.arrow`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.hover`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.menu_close`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.menu_open`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.mpanel_id`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.msub_close`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.msub_open`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.mtitle_id`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.outline`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.strip_amp`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers._shared.upper`
+- `daomaiui/containers/menu.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/menu.tg` → `daomaiui.core.context`
+- `daomaiui/containers/menu.tg` → `daomaiui.core.types`
+- `daomaiui/containers/menu.tg` → `daomaiui.kit.constants`
+- `daomaiui/containers/menu.tg` → `daomaiui.kit.icon`
+- `daomaiui/containers/menu.tg` → `daomaiui.render.paint`
+- `daomaiui/containers/menu.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/menu.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.height`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.hover`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.key`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.core.context`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.core.types`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.kit.icon`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.render.animation`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/nav_rail.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/reserve_bottom.tg` → `daomaiui.containers._shared.bottom`
+- `daomaiui/containers/reserve_bottom.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/reserve_bottom.tg` → `daomaiui.core.context`
+- `daomaiui/containers/row.tg` → `daomaiui.containers._shared.line_begin`
+- `daomaiui/containers/row.tg` → `daomaiui.containers._shared.line_end`
+- `daomaiui/containers/row.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/row.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/row.tg` → `daomaiui.core.context`
+- `daomaiui/containers/shared_state.tg` → `daomaiui.core.context`
+- `daomaiui/containers/space_below.tg` → `daomaiui.containers._shared.bottom`
+- `daomaiui/containers/space_below.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/space_below.tg` → `daomaiui.core.context`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.bottom`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.cls`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.height`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/splitter.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/splitter.tg` → `daomaiui.core.context`
+- `daomaiui/containers/splitter.tg` → `daomaiui.core.types`
+- `daomaiui/containers/splitter.tg` → `daomaiui.render.paint`
+- `daomaiui/containers/splitter.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/splitter.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/spring.tg` → `daomaiui.containers._shared.line_share`
+- `daomaiui/containers/spring.tg` → `daomaiui.core.context`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.cbox_begin`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.cbox_end`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.fit_w`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/stack.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/stack.tg` → `daomaiui.core.context`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.bottom`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.set_bottom`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.core.context`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.core.types`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.text.layout`
+- `daomaiui/containers/status_bar.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/stretch.tg` → `daomaiui.containers._shared.line_share`
+- `daomaiui/containers/stretch.tg` → `daomaiui.core.context`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.arrow`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.cls`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.height`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.hover`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.region_close`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.region_open`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers._shared.width`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers.constants`
+- `daomaiui/containers/tabs.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/tabs.tg` → `daomaiui.core.context`
+- `daomaiui/containers/tabs.tg` → `daomaiui.core.types`
+- `daomaiui/containers/tabs.tg` → `daomaiui.kit.constants`
+- `daomaiui/containers/tabs.tg` → `daomaiui.kit.icon`
+- `daomaiui/containers/tabs.tg` → `daomaiui.render.paint`
+- `daomaiui/containers/tabs.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/tabs.tg` → `daomaiui.text.layout`
+- `daomaiui/containers/tabs.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.arrow`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.find`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.hover`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.line`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.rect`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.core.context`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.kit.constants`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.kit.icon`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/tool_bar.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.arrow`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.base`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.drop`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.g`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.lay`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.mem_store`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.push`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.row_h`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.rrect`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.s`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.scope_begin`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.scope_end`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.st`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.style`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers._shared.text`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.containers.shared_state`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.core.context`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.kit.constants`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.kit.icon`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.render.animation`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.text.labels`
+- `daomaiui/containers/tool_box.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/core/context.tg` → `daomaiui.core.types`
+- `daomaiui/core/context.tg` → `daomaiui.layout.scroll`
+- `daomaiui/core/context.tg` → `daomaiui.render.animation`
+- `daomaiui/core/context.tg` → `daomaiui.render.paint`
+- `daomaiui/core/context.tg` → `daomaiui.text.edit_buffer`
+- `daomaiui/core/context.tg` → `daomaiui.text.labels`
+- `daomaiui/core/context.tg` → `daomaiui.text.layout`
+- `daomaiui/core/context.tg` → `daomaiui.theme.style`
+- `daomaiui/dialogs/_shared/begin_chrome.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/begin_chrome.tg` → `daomaiui.dialogs._shared.cls`
+- `daomaiui/dialogs/_shared/begin_chrome.tg` → `daomaiui.dialogs._shared.modal_styled`
+- `daomaiui/dialogs/_shared/begin_chrome.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/begin_chrome.tg` → `daomaiui.kit.modal`
+- `daomaiui/dialogs/_shared/begin_chrome.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/_shared/begin.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/begin.tg` → `daomaiui.dialogs._shared.begin_chrome`
+- `daomaiui/dialogs/_shared/begin.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/_shared/begin.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/btn_id.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/button_label.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/_shared/caption.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/caption.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/_shared/codes.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/_shared/deco.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/deco.tg` → `daomaiui.dialogs._shared.styled_on`
+- `daomaiui/dialogs/_shared/deco.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/_shared/end.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/end.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/end.tg` → `daomaiui.kit.modal`
+- `daomaiui/dialogs/_shared/end.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/_shared/escape_code.tg` → `daomaiui.dialogs._shared.codes`
+- `daomaiui/dialogs/_shared/escape_code.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/_shared/finish.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/finish.tg` → `daomaiui.dialogs._shared.is_top`
+- `daomaiui/dialogs/_shared/finish.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/_shared/finish.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/focus_done.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/focus_done.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/_shared/focus_done.tg` → `daomaiui.dialogs._shared.take_fresh`
+- `daomaiui/dialogs/_shared/focus_done.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/focus_widget.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/focus_widget.tg` → `daomaiui.dialogs._shared.take_fresh`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs._shared.btn_id`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs._shared.codes`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs._shared.focus_done`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs._shared.focus_widget`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs._shared.is_top`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs._shared.label_of`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs._shared.pt`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.kit.button`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.kit.constants`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.kit.footer`
+- `daomaiui/dialogs/_shared/footer_ex.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/_shared/footer.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/footer.tg` → `daomaiui.dialogs._shared.footer_ex`
+- `daomaiui/dialogs/_shared/header.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/header.tg` → `daomaiui.kit.constants`
+- `daomaiui/dialogs/_shared/header.tg` → `daomaiui.kit.icon`
+- `daomaiui/dialogs/_shared/header.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/_shared/header.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/_shared/is_top.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/key.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/key.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/key.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/_shared/label_of.tg` → `daomaiui.dialogs._shared.button_label`
+- `daomaiui/dialogs/_shared/label_of.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/_shared/listbox_activated.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/listbox.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/listbox.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/_shared/listbox.tg` → `daomaiui.dialogs._shared.deco`
+- `daomaiui/dialogs/_shared/listbox.tg` → `daomaiui.dialogs._shared.ring`
+- `daomaiui/dialogs/_shared/listbox.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/_shared/listbox.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/_shared/modal_styled.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/modal_styled.tg` → `daomaiui.dialogs._shared.header`
+- `daomaiui/dialogs/_shared/modal_styled.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/_shared/modal_styled.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/_shared/msg_kind.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/_shared/note.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/note.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/_shared/part.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/part.tg` → `daomaiui.dialogs._shared.styled_on`
+- `daomaiui/dialogs/_shared/part.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/_shared/password_field.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/password_field.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/_shared/password_field.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/_shared/password_field.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/password_field.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/_shared/password_field.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/_shared/pt.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/ring.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/ring.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/_shared/styled_on.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/_shared/take_fresh.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/_shared/take_fresh.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/_shared/take_fresh.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/about.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/about.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/about.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/about.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/about.tg` → `daomaiui.dialogs._shared.footer`
+- `daomaiui/dialogs/about.tg` → `daomaiui.dialogs._shared.note`
+- `daomaiui/dialogs/about.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/about.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/about.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/about.tg` → `daomaiui.text.layout`
+- `daomaiui/dialogs/color.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/color.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs._shared.footer`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs._shared.ring`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs.input`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/color.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/color.tg` → `daomaiui.kit.text_field`
+- `daomaiui/dialogs/color.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/color.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/error_log.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/error_log.tg` → `daomaiui.dialogs._shared.cls`
+- `daomaiui/dialogs/error_log.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/error_log.tg` → `daomaiui.dialogs.message`
+- `daomaiui/dialogs/error_log.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/files.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/files.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.caption`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.deco`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.focus_done`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.focus_widget`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.footer_ex`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.listbox`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.pt`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs._shared.ring`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs.input`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs.message`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/files.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/files.tg` → `daomaiui.kit.button`
+- `daomaiui/dialogs/files.tg` → `daomaiui.kit.constants`
+- `daomaiui/dialogs/files.tg` → `daomaiui.kit.segmented`
+- `daomaiui/dialogs/files.tg` → `daomaiui.kit.text_field`
+- `daomaiui/dialogs/files.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/files.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/files.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/font.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.caption`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.deco`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.footer`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs._shared.listbox`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs.input`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/font.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/font.tg` → `daomaiui.kit.text_field`
+- `daomaiui/dialogs/font.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/font.tg` → `daomaiui.text.font_registry`
+- `daomaiui/dialogs/font.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/input.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/input.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.deco`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.focus_done`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.focus_widget`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.footer`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.is_top`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.note`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.password_field`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs._shared.pt`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/input.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/input.tg` → `daomaiui.kit.button`
+- `daomaiui/dialogs/input.tg` → `daomaiui.kit.constants`
+- `daomaiui/dialogs/input.tg` → `daomaiui.kit.text_field`
+- `daomaiui/dialogs/input.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/input.tg` → `daomaiui.text.layout`
+- `daomaiui/dialogs/message.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/message.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.deco`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.escape_code`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.footer`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.msg_kind`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs._shared.take_fresh`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/message.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/message.tg` → `daomaiui.kit.button`
+- `daomaiui/dialogs/message.tg` → `daomaiui.kit.constants`
+- `daomaiui/dialogs/message.tg` → `daomaiui.text.layout`
+- `daomaiui/dialogs/modal.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/modal.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/modal.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/modal.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/modal.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/modal.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.dialogs._shared.pt`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.kit.constants`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.kit.icon`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.kit.toast`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/notifications.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.core.types`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.begin_chrome`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.focus_done`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.focus_widget`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.is_top`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.note`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs._shared.styled_on`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.kit.search_field`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/palette.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs._shared.footer`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs._shared.styled_on`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.kit.progress`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.text.layout`
+- `daomaiui/dialogs/progress.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.core.context`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs._shared.begin`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs._shared.end`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs._shared.finish`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs._shared.footer_ex`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs._shared.key`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs._shared.styled_on`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs.constants`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs.modal`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.dialogs.shared_state`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.kit.constants`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.kit.icon`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.render.paint`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.text.labels`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.text.layout`
+- `daomaiui/dialogs/wizard.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/btn_hit.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/cal_nav_paint.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/cal_nav_paint.tg` → `daomaiui.inputs._shared.chevron`
+- `daomaiui/inputs/_shared/cal_nav_paint.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/_shared/cal_nav_paint.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/caret_on.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/chevron.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/dot_w.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/dot_w.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/_shared/field_frame.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/field_frame.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/_shared/field_frame.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/_shared/is_hex.tg` → `daomaiui.inputs._shared.is_digit`
+- `daomaiui/inputs/_shared/part_box.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/part_box.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/part_color.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/part_color.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/pointer_moved.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/pointer_moved.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/_shared/restore_last.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/row_h.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/row_h.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/_shared/sbegin.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/sbegin.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/sbox.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/sbox.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/send.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/send.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/sext.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/sext.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/sfont.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/sfont.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/sh.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/sh.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/spad.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/spad.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/sstate.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/sstate.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/str_get.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/_shared/str_set.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/_shared/sw.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/_shared/sw.tg` → `daomaiui.inputs._shared.sext`
+- `daomaiui/inputs/_shared/sw.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/_shared/vbits.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/_shared/vbits.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.cal_nav_paint`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.pn`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs._shared.spad`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs.date_time`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/calendar.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/combo_edit.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/combo_edit.tg` → `daomaiui.inputs.completer`
+- `daomaiui/inputs/combo_edit.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/completer.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/completer.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.lower`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.pointer_moved`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.str_get`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs._shared.str_set`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/completer.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/completer.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/completer.tg` → `daomaiui.text.layout`
+- `daomaiui/inputs/completer.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.field_frame`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.is_digit`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.is_letter`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.pad`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.pn`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.sh`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.spad`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.sstate`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs._shared.sw`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs.calendar`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs.date_time`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/date_edit.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/date_time.tg` → `daomaiui.inputs._shared.is_digit`
+- `daomaiui/inputs/date_time.tg` → `daomaiui.inputs._shared.lower`
+- `daomaiui/inputs/date_time.tg` → `daomaiui.inputs._shared.min`
+- `daomaiui/inputs/date_time.tg` → `daomaiui.inputs._shared.pad`
+- `daomaiui/inputs/date_time.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/date_time.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.pointer_moved`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.sh`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.spad`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.sstate`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs._shared.sw`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.text.font_registry`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.text.layout`
+- `daomaiui/inputs/font_combo.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.field_frame`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.pn`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.sh`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.spad`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.sstate`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs._shared.sw`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.kit.constants`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.text.layout`
+- `daomaiui/inputs/key_sequence.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.caret_on`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.cp`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.dot_w`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.field_frame`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.has`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.is_digit`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.is_hex`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.is_letter`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.lower_cp`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.mask_is_code`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.pn`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.sh`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.spad`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.sstate`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.sw`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.upper_cp`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs._shared.vbits`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.inputs.numbers`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.kit.constants`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.kit.icon`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/line_edit.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/numbers.tg` → `daomaiui.inputs._shared.cp`
+- `daomaiui/inputs/numbers.tg` → `daomaiui.inputs._shared.is_digit`
+- `daomaiui/inputs/numbers.tg` → `daomaiui.inputs._shared.pad`
+- `daomaiui/inputs/numbers.tg` → `daomaiui.inputs._shared.pow10`
+- `daomaiui/inputs/numbers.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.caret_on`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.is_digit`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/pin_input.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/spin.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/spin.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.caret_on`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.field_frame`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.is_digit`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.pn`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.sh`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.spad`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.sstate`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.sw`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs._shared.vbits`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/spin.tg` → `daomaiui.inputs.numbers`
+- `daomaiui/inputs/spin.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/spin.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/spin.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.btn_hit`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.caret_on`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.field_frame`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.part_box`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.row_h`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.sstate`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.str_get`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.str_set`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs._shared.sw`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs.constants`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.kit.constants`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.kit.icon`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/tag_input.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.core.context`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.core.types`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.caret_on`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.cp`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.part_color`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.restore_last`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.sbegin`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.sbox`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.send`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.sfont`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.sh`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.spad`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.sstate`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs._shared.sw`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.inputs.line_edit`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.render.paint`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.text.edit_buffer`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.text.labels`
+- `daomaiui/inputs/text_area.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/_shared/button_colors.tg` → `daomaiui.core.context`
+- `daomaiui/kit/_shared/button_colors.tg` → `daomaiui.kit._shared.clear`
+- `daomaiui/kit/_shared/button_colors.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/_shared/button_colors.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/_shared/button_fg.tg` → `daomaiui.core.context`
+- `daomaiui/kit/_shared/button_fg.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/_shared/button_fg.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/_shared/cell_w.tg` → `daomaiui.core.context`
+- `daomaiui/kit/_shared/cell_w.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/_shared/cell_w.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/_shared/kind_cls.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/_shared/sheet_content.tg` → `daomaiui.core.context`
+- `daomaiui/kit/_shared/sheet_content.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/_shared/sheet_content.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/_shared/sheet_content.tg` → `daomaiui.kit.icon`
+- `daomaiui/kit/_shared/sheet_content.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/_shared/sheet_content.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/_shared/sheet_text.tg` → `daomaiui.core.context`
+- `daomaiui/kit/_shared/sheet_text.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/_shared/sheet_text.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/_shared/text_in.tg` → `daomaiui.core.context`
+- `daomaiui/kit/_shared/text_in.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/badge.tg` → `daomaiui.core.context`
+- `daomaiui/kit/badge.tg` → `daomaiui.kit._shared.sheet_text`
+- `daomaiui/kit/badge.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/badge.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/badge.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/badge.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/button.tg` → `daomaiui.core.context`
+- `daomaiui/kit/button.tg` → `daomaiui.kit._shared.button_colors`
+- `daomaiui/kit/button.tg` → `daomaiui.kit._shared.button_fg`
+- `daomaiui/kit/button.tg` → `daomaiui.kit._shared.clear`
+- `daomaiui/kit/button.tg` → `daomaiui.kit._shared.kind_cls`
+- `daomaiui/kit/button.tg` → `daomaiui.kit._shared.sheet_content`
+- `daomaiui/kit/button.tg` → `daomaiui.kit._shared.t256`
+- `daomaiui/kit/button.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/button.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/button.tg` → `daomaiui.kit.icon`
+- `daomaiui/kit/button.tg` → `daomaiui.kit.shared_state`
+- `daomaiui/kit/button.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/button.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/button.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/card.tg` → `daomaiui.core.context`
+- `daomaiui/kit/card.tg` → `daomaiui.kit.shared_state`
+- `daomaiui/kit/card.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/card.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/check.tg` → `daomaiui.core.context`
+- `daomaiui/kit/check.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/check.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/check.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/chip.tg` → `daomaiui.core.context`
+- `daomaiui/kit/chip.tg` → `daomaiui.kit._shared.clear`
+- `daomaiui/kit/chip.tg` → `daomaiui.kit._shared.t256`
+- `daomaiui/kit/chip.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/chip.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/chip.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/chip.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/footer.tg` → `daomaiui.core.context`
+- `daomaiui/kit/footer.tg` → `daomaiui.kit.push_right`
+- `daomaiui/kit/icon.tg` → `daomaiui.core.context`
+- `daomaiui/kit/icon.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/icon.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/labels.tg` → `daomaiui.core.context`
+- `daomaiui/kit/labels.tg` → `daomaiui.kit._shared.sheet_text`
+- `daomaiui/kit/labels.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/labels.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/menu.tg` → `daomaiui.core.context`
+- `daomaiui/kit/menu.tg` → `daomaiui.kit._shared.sheet_text`
+- `daomaiui/kit/menu.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/menu.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/menu.tg` → `daomaiui.kit.icon`
+- `daomaiui/kit/menu.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/menu.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/modal.tg` → `daomaiui.core.context`
+- `daomaiui/kit/modal.tg` → `daomaiui.kit._shared.t256`
+- `daomaiui/kit/modal.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/modal.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/modal.tg` → `daomaiui.kit.icon`
+- `daomaiui/kit/modal.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/modal.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/modal.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/progress.tg` → `daomaiui.core.context`
+- `daomaiui/kit/progress.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/push_right.tg` → `daomaiui.core.context`
+- `daomaiui/kit/scroll_bars.tg` → `daomaiui.core.context`
+- `daomaiui/kit/scroll_bars.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/search_field.tg` → `daomaiui.core.context`
+- `daomaiui/kit/search_field.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/search_field.tg` → `daomaiui.kit.icon`
+- `daomaiui/kit/segmented.tg` → `daomaiui.core.context`
+- `daomaiui/kit/segmented.tg` → `daomaiui.kit._shared.cell_w`
+- `daomaiui/kit/segmented.tg` → `daomaiui.kit._shared.clear`
+- `daomaiui/kit/segmented.tg` → `daomaiui.kit._shared.t256`
+- `daomaiui/kit/segmented.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/segmented.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/segmented.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/segmented.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/sheet.tg` → `daomaiui.kit.shared_state`
+- `daomaiui/kit/slider.tg` → `daomaiui.core.context`
+- `daomaiui/kit/slider.tg` → `daomaiui.core.types`
+- `daomaiui/kit/slider.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/spinner.tg` → `daomaiui.core.context`
+- `daomaiui/kit/spinner.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/spinner.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/stepper.tg` → `daomaiui.core.context`
+- `daomaiui/kit/stepper.tg` → `daomaiui.core.types`
+- `daomaiui/kit/stepper.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/stepper.tg` → `daomaiui.kit.button`
+- `daomaiui/kit/stepper.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/stepper.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/stepper.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/stepper.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/switch.tg` → `daomaiui.core.context`
+- `daomaiui/kit/switch.tg` → `daomaiui.kit._shared.t256`
+- `daomaiui/kit/switch.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/switch.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/switch.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/tabs.tg` → `daomaiui.core.context`
+- `daomaiui/kit/tabs.tg` → `daomaiui.kit._shared.t256`
+- `daomaiui/kit/tabs.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/tabs.tg` → `daomaiui.kit.segmented`
+- `daomaiui/kit/tabs.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/tabs.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/tabs.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/text_field.tg` → `daomaiui.core.context`
+- `daomaiui/kit/tile.tg` → `daomaiui.core.context`
+- `daomaiui/kit/tile.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/tile.tg` → `daomaiui.kit.constants`
+- `daomaiui/kit/tile.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/tile.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/kit/toast.tg` → `daomaiui.core.context`
+- `daomaiui/kit/toast.tg` → `daomaiui.kit._shared.text_in`
+- `daomaiui/kit/toast.tg` → `daomaiui.kit.icon`
+- `daomaiui/kit/toast.tg` → `daomaiui.render.paint`
+- `daomaiui/kit/toast.tg` → `daomaiui.text.labels`
+- `daomaiui/kit/toast.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/platform/win32.tg` → `daomaiui.core.types`
+- `daomaiui/platform/win32.tg` → `daomaiui.render.damage`
+- `daomaiui/platform/win32.tg` → `daomaiui.render.images`
+- `daomaiui/platform/win32.tg` → `daomaiui.render.raster`
+- `daomaiui/platform/win32.tg` → `daomaiui.text.font_registry`
+- `daomaiui/platform/win32.tg` → `fs`
+- `daomaiui/render/damage.tg` → `daomaiui.core.types`
+- `daomaiui/render/damage.tg` → `daomaiui.render.images`
+- `daomaiui/render/damage.tg` → `daomaiui.render.paint`
+- `daomaiui/render/damage.tg` → `daomaiui.render.raster`
+- `daomaiui/render/effects.tg` → `daomaiui.core.context`
+- `daomaiui/render/effects.tg` → `daomaiui.core.types`
+- `daomaiui/render/effects.tg` → `daomaiui.render.paint`
+- `daomaiui/render/effects.tg` → `daomaiui.text.labels`
+- `daomaiui/render/images.tg` → `daomaiui.core.types`
+- `daomaiui/render/images.tg` → `daomaiui.render.paint`
+- `daomaiui/render/raster.tg` → `daomaiui.core.types`
+- `daomaiui/render/raster.tg` → `daomaiui.render.images`
+- `daomaiui/render/raster.tg` → `daomaiui.render.paint`
+- `daomaiui/render/raster.tg` → `daomaiui.text.font_bitmap`
+- `daomaiui/render/raster.tg` → `daomaiui.text.font_registry`
+- `daomaiui/render/raster.tg` → `daomaiui.text.labels`
+- `daomaiui/text/edit_buffer.tg` → `daomaiui.core.types`
+- `daomaiui/text/font_registry.tg` → `daomaiui.text.glyph_cache`
+- `daomaiui/text/font_registry.tg` → `daomaiui.text.true_type`
+- `daomaiui/text/glyph_cache.tg` → `daomaiui.text.true_type`
+- `daomaiui/text/labels.tg` → `daomaiui.text.font_registry`
+- `daomaiui/text/layout.tg` → `daomaiui.text.labels`
+- `daomaiui/text/true_type.tg` → `fs`
+- `daomaiui/theme/style_sheet.tg` → `daomaiui.core.context`
+- `daomaiui/theme/style_sheet.tg` → `daomaiui.core.types`
+- `daomaiui/theme/style_sheet.tg` → `daomaiui.render.effects`
+- `daomaiui/theme/style_sheet.tg` → `daomaiui.render.paint`
+- `daomaiui/theme/style_sheet.tg` → `daomaiui.text.labels`
+- `daomaiui/theme/viewphone.tg` → `daomaiui.render.paint`
+- `daomaiui/theme/viewphone.tg` → `daomaiui.theme.style`
+- `daomaiui/theme/widgets.tg` → `daomaiui.containers.sheet`
+- `daomaiui/theme/widgets.tg` → `daomaiui.core.context`
+- `daomaiui/theme/widgets.tg` → `daomaiui.core.types`
+- `daomaiui/theme/widgets.tg` → `daomaiui.dialogs.sheet`
+- `daomaiui/theme/widgets.tg` → `daomaiui.inputs.sheet`
+- `daomaiui/theme/widgets.tg` → `daomaiui.kit.check`
+- `daomaiui/theme/widgets.tg` → `daomaiui.kit.progress`
+- `daomaiui/theme/widgets.tg` → `daomaiui.kit.scroll_bars`
+- `daomaiui/theme/widgets.tg` → `daomaiui.kit.sheet`
+- `daomaiui/theme/widgets.tg` → `daomaiui.kit.slider`
+- `daomaiui/theme/widgets.tg` → `daomaiui.render.paint`
+- `daomaiui/theme/widgets.tg` → `daomaiui.text.labels`
+- `daomaiui/theme/widgets.tg` → `daomaiui.text.layout`
+- `daomaiui/theme/widgets.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/theme/widgets.tg` → `daomaiui.views.sheet`
+- `daomaiui/theme/widgets.tg` → `daomaiui.widgets.sheet`
+- `daomaiui/views/_shared/anchor_row.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/anchor_row.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/bg_col.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views._shared.edit_commit`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views._shared.hit`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views._shared.keys`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views._shared.on_drag`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views._shared.on_press`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views._shared.on_release`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/body.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/cell_ref.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/cell_ref.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.bg_col`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.clip_to`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.line_col`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.line_px`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.ring`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.sel_col`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.slot_x`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.sticky`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.tint`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views._shared.tree_paint_col0`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views.selection`
+- `daomaiui/views/_shared/cell_setup.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/check_box.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/check_box.tg` → `daomaiui.kit.check`
+- `daomaiui/views/_shared/check_box.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/check_box.tg` → `daomaiui.views._shared.part_cs`
+- `daomaiui/views/_shared/check_box.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/_shared/check_box.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/check_box.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/check_size.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/check_size.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/check_size.tg` → `daomaiui.views._shared.part_cs`
+- `daomaiui/views/_shared/check_size.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/_shared/check_size.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/check_size.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/clamp_scroll.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/clip_to.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/clip_to.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/col_editable.tg` → `daomaiui.views._shared.slot_of`
+- `daomaiui/views/_shared/col_editable.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/decode_flat.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/decode_flat.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/default_row_h.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/default_row_h.tg` → `daomaiui.text.labels`
+- `daomaiui/views/_shared/done_here.tg` → `daomaiui.views._shared.cell_ref`
+- `daomaiui/views/_shared/done_here.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/edit_commit.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/edit_commit.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/edit_request.tg` → `daomaiui.views._shared.col_editable`
+- `daomaiui/views/_shared/edit_request.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/edit_request.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.kit.scroll_bars`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.text.labels`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views._shared.clip_to`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views._shared.edit_commit`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views._shared.flat_of`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views._shared.layout_rows`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views._shared.tree_col0_x`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/end.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/fit.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/fit.tg` → `daomaiui.text.layout`
+- `daomaiui/views/_shared/fit.tg` → `daomaiui.views._shared.clamp_scroll`
+- `daomaiui/views/_shared/fit.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/fit.tg` → `daomaiui.views.header`
+- `daomaiui/views/_shared/fit.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/flat_of.tg` → `daomaiui.views._shared.secs_upto`
+- `daomaiui/views/_shared/flat_of.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/flat_of.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/head_bg.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/hit.tg` → `daomaiui.views._shared.decode_flat`
+- `daomaiui/views/_shared/hit.tg` → `daomaiui.views._shared.slot_x`
+- `daomaiui/views/_shared/hit.tg` → `daomaiui.views._shared.sticky`
+- `daomaiui/views/_shared/hit.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/hit.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/is_tree.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/is_tree.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/is_under.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.core.types`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views._shared.edit_request`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views._shared.move_to`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views._shared.slot_of`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views._shared.tree_key_lr`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views.selection`
+- `daomaiui/views/_shared/key.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/keys.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/keys.tg` → `daomaiui.views._shared.key`
+- `daomaiui/views/_shared/keys.tg` → `daomaiui.views._shared.text`
+- `daomaiui/views/_shared/keys.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.views._shared.bg_col`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.views._shared.clamp_scroll`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.views._shared.scroll_into_view`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.views._shared.sticky`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.views._shared.tree_rebuild`
+- `daomaiui/views/_shared/layout_rows.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/line_col.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/line_col.tg` → `daomaiui.render.paint`
+- `daomaiui/views/_shared/line_px.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/line_px.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/list_sticky.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/list_sticky.tg` → `daomaiui.views._shared.clip_to`
+- `daomaiui/views/_shared/list_sticky.tg` → `daomaiui.views._shared.decode_flat`
+- `daomaiui/views/_shared/list_sticky.tg` → `daomaiui.views._shared.section_of`
+- `daomaiui/views/_shared/list_sticky.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/move_to.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/move_to.tg` → `daomaiui.views._shared.set_current`
+- `daomaiui/views/_shared/move_to.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/move_to.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/move_to.tg` → `daomaiui.views.selection`
+- `daomaiui/views/_shared/names.tg` → `daomaiui.views._shared.type_of`
+- `daomaiui/views/_shared/names.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/names.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.views._shared.cell_setup`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.views._shared.clip_to`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.views._shared.layout_rows`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.views._shared.list_sticky`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.views._shared.row_start`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/next.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.core.types`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views._shared.clamp_scroll`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views._shared.decode_flat`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views._shared.hit`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views._shared.is_under`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views._shared.set_current`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/on_drag.tg` → `daomaiui.views.selection`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.col_editable`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.edit_request`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.hit`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.sel_clear`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.set_current`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.tree_set_open`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.tree_toggle_check`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views._shared.tree_zone`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views.selection`
+- `daomaiui/views/_shared/on_press.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/on_release.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/on_release.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/on_release.tg` → `daomaiui.views._shared.set_current`
+- `daomaiui/views/_shared/on_release.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/on_release.tg` → `daomaiui.views.selection`
+- `daomaiui/views/_shared/op_add.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/op_add.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/op_add.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/paint_text.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/paint_text.tg` → `daomaiui.text.labels`
+- `daomaiui/views/_shared/paint_text.tg` → `daomaiui.text.layout`
+- `daomaiui/views/_shared/paint_text.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/part_cs.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/part_cs.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/pc_reset.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/pc_reset.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/pt.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/ring.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.clip_to`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.decode_flat`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.line_col`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.ring`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.sel_col`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views._shared.tint`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views.selection`
+- `daomaiui/views/_shared/row_start.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/run_editor.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/run_editor.tg` → `daomaiui.core.types`
+- `daomaiui/views/_shared/run_editor.tg` → `daomaiui.text.labels`
+- `daomaiui/views/_shared/run_editor.tg` → `daomaiui.views._shared.edit_commit`
+- `daomaiui/views/_shared/run_editor.tg` → `daomaiui.views._shared.paint_text`
+- `daomaiui/views/_shared/run_editor.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/scroll_into_view.tg` → `daomaiui.views._shared.clamp_scroll`
+- `daomaiui/views/_shared/scroll_into_view.tg` → `daomaiui.views._shared.flat_of`
+- `daomaiui/views/_shared/scroll_into_view.tg` → `daomaiui.views._shared.slot_of`
+- `daomaiui/views/_shared/scroll_into_view.tg` → `daomaiui.views._shared.sticky`
+- `daomaiui/views/_shared/scroll_into_view.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/scroll_into_view.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/secs_upto.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/section_of.tg` → `daomaiui.views._shared.secs_upto`
+- `daomaiui/views/_shared/section_of.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/sel_clear.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/sel_clear.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/sel_col.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/sel_col.tg` → `daomaiui.render.paint`
+- `daomaiui/views/_shared/sel_col.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/sel_truncate.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/sel_truncate.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/set_anchor.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/set_anchor.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/set_current.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/set_current.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.text.labels`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.views._shared.default_row_h`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.views._shared.has_fill`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.views._shared.names`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.views._shared.pc_reset`
+- `daomaiui/views/_shared/setup.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/sheet_state.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/sheet_state.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/slot_of.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/slot_x.tg` → `daomaiui.views._shared.sticky`
+- `daomaiui/views/_shared/slot_x.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/sticky.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/sticky.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/take_edit.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/take_edit.tg` → `daomaiui.views._shared.cell_ref`
+- `daomaiui/views/_shared/take_edit.tg` → `daomaiui.views._shared.edit_commit`
+- `daomaiui/views/_shared/take_edit.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views._shared.col_editable`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views._shared.edit_request`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views._shared.tree_open_all`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views._shared.tree_set_open`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views.constants`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/text.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tree_check_set.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_check_set.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tree_col0_x.tg` → `daomaiui.views._shared.slot_of`
+- `daomaiui/views/_shared/tree_col0_x.tg` → `daomaiui.views._shared.slot_x`
+- `daomaiui/views/_shared/tree_col0_x.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_key_lr.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/tree_key_lr.tg` → `daomaiui.core.types`
+- `daomaiui/views/_shared/tree_key_lr.tg` → `daomaiui.views._shared.move_to`
+- `daomaiui/views/_shared/tree_key_lr.tg` → `daomaiui.views._shared.tree_set_open`
+- `daomaiui/views/_shared/tree_key_lr.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_key_lr.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tree_open_all.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_open_all.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tree_paint_col0.tg` → `daomaiui.core.context`
+- `daomaiui/views/_shared/tree_paint_col0.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/_shared/tree_paint_col0.tg` → `daomaiui.views._shared.check_box`
+- `daomaiui/views/_shared/tree_paint_col0.tg` → `daomaiui.views._shared.line_col`
+- `daomaiui/views/_shared/tree_paint_col0.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/_shared/tree_paint_col0.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_paint_col0.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tree_rebuild.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_rebuild.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tree_set_open.tg` → `daomaiui.views._shared.is_under`
+- `daomaiui/views/_shared/tree_set_open.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_set_open.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tree_toggle_check.tg` → `daomaiui.views._shared.tree_check_set`
+- `daomaiui/views/_shared/tree_toggle_check.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_zone.tg` → `daomaiui.views._shared.tree_col0_x`
+- `daomaiui/views/_shared/tree_zone.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/tree_zone.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/_shared/tsel_set.tg` → `daomaiui.views.model`
+- `daomaiui/views/_shared/type_of.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/cells.tg` → `daomaiui.core.context`
+- `daomaiui/views/cells.tg` → `daomaiui.text.labels`
+- `daomaiui/views/cells.tg` → `daomaiui.text.layout`
+- `daomaiui/views/cells.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.check_box`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.check_size`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.done_here`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.paint_text`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.part_cs`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.run_editor`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/cells.tg` → `daomaiui.views._shared.take_edit`
+- `daomaiui/views/cells.tg` → `daomaiui.views.model`
+- `daomaiui/views/cells.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/columns.tg` → `daomaiui.core.context`
+- `daomaiui/views/columns.tg` → `daomaiui.core.types`
+- `daomaiui/views/columns.tg` → `daomaiui.render.paint`
+- `daomaiui/views/columns.tg` → `daomaiui.text.labels`
+- `daomaiui/views/columns.tg` → `daomaiui.text.layout`
+- `daomaiui/views/columns.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/columns.tg` → `daomaiui.views._shared.bg_col`
+- `daomaiui/views/columns.tg` → `daomaiui.views._shared.default_row_h`
+- `daomaiui/views/columns.tg` → `daomaiui.views._shared.has_fill`
+- `daomaiui/views/columns.tg` → `daomaiui.views._shared.line_col`
+- `daomaiui/views/columns.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/columns.tg` → `daomaiui.views._shared.tint`
+- `daomaiui/views/edit_done_row.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/edit_done_row.tg` → `daomaiui.views.model`
+- `daomaiui/views/header.tg` → `daomaiui.core.context`
+- `daomaiui/views/header.tg` → `daomaiui.core.types`
+- `daomaiui/views/header.tg` → `daomaiui.text.labels`
+- `daomaiui/views/header.tg` → `daomaiui.text.layout`
+- `daomaiui/views/header.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/header.tg` → `daomaiui.views._shared.abs`
+- `daomaiui/views/header.tg` → `daomaiui.views._shared.head_bg`
+- `daomaiui/views/header.tg` → `daomaiui.views._shared.line_col`
+- `daomaiui/views/header.tg` → `daomaiui.views._shared.pt`
+- `daomaiui/views/header.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/header.tg` → `daomaiui.views._shared.tint`
+- `daomaiui/views/header.tg` → `daomaiui.views.constants`
+- `daomaiui/views/list.tg` → `daomaiui.core.context`
+- `daomaiui/views/list.tg` → `daomaiui.kit.scroll_bars`
+- `daomaiui/views/list.tg` → `daomaiui.text.labels`
+- `daomaiui/views/list.tg` → `daomaiui.text.layout`
+- `daomaiui/views/list.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.body`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.end`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.fit`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.head_bg`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.keys`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.line_col`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.names`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.next`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.pc_reset`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.sel_clear`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.sel_col`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.set_current`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.setup`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.sheet_state`
+- `daomaiui/views/list.tg` → `daomaiui.views._shared.tint`
+- `daomaiui/views/list.tg` → `daomaiui.views.constants`
+- `daomaiui/views/list.tg` → `daomaiui.views.header`
+- `daomaiui/views/list.tg` → `daomaiui.views.model`
+- `daomaiui/views/list.tg` → `daomaiui.views.selection`
+- `daomaiui/views/list.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/model.tg` → `daomaiui.views._shared.lower`
+- `daomaiui/views/order.tg` → `daomaiui.views._shared.lower`
+- `daomaiui/views/order.tg` → `daomaiui.views._shared.msort_int`
+- `daomaiui/views/property_grid.tg` → `daomaiui.core.context`
+- `daomaiui/views/property_grid.tg` → `daomaiui.text.labels`
+- `daomaiui/views/property_grid.tg` → `daomaiui.text.layout`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views._shared.cell_ref`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views._shared.done_here`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views._shared.end`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views._shared.next`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views._shared.paint_text`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views._shared.run_editor`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views._shared.take_edit`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views.cells`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views.constants`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views.header`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views.model`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/property_grid.tg` → `daomaiui.views.tree`
+- `daomaiui/views/seek.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/seek.tg` → `daomaiui.views._shared.set_current`
+- `daomaiui/views/seek.tg` → `daomaiui.views.model`
+- `daomaiui/views/seek.tg` → `daomaiui.views.selection`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.anchor_row`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.is_tree`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.op_add`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.sel_clear`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.sel_truncate`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.set_anchor`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.set_current`
+- `daomaiui/views/selection.tg` → `daomaiui.views._shared.tsel_set`
+- `daomaiui/views/selection.tg` → `daomaiui.views.constants`
+- `daomaiui/views/selection.tg` → `daomaiui.views.model`
+- `daomaiui/views/selection.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/table.tg` → `daomaiui.core.context`
+- `daomaiui/views/table.tg` → `daomaiui.views._shared.body`
+- `daomaiui/views/table.tg` → `daomaiui.views._shared.end`
+- `daomaiui/views/table.tg` → `daomaiui.views._shared.fit`
+- `daomaiui/views/table.tg` → `daomaiui.views._shared.next`
+- `daomaiui/views/table.tg` → `daomaiui.views._shared.setup`
+- `daomaiui/views/table.tg` → `daomaiui.views._shared.slot_of`
+- `daomaiui/views/table.tg` → `daomaiui.views._shared.sticky`
+- `daomaiui/views/table.tg` → `daomaiui.views.header`
+- `daomaiui/views/table.tg` → `daomaiui.views.model`
+- `daomaiui/views/table.tg` → `daomaiui.views.shared_state`
+- `daomaiui/views/tree.tg` → `daomaiui.core.context`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.body`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.end`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.fit`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.msort_int`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.next`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.setup`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.tree_check_set`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.tree_rebuild`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.tree_set_open`
+- `daomaiui/views/tree.tg` → `daomaiui.views._shared.tsel_set`
+- `daomaiui/views/tree.tg` → `daomaiui.views.constants`
+- `daomaiui/views/tree.tg` → `daomaiui.views.header`
+- `daomaiui/views/tree.tg` → `daomaiui.views.model`
+- `daomaiui/views/tree.tg` → `daomaiui.views.shared_state`
+- `daomaiui/widgets/_shared/arrow_glyph.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/bb_affirmative.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/_shared/bubble.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/bubble.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/_shared/content.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/content.tg` → `daomaiui.kit.constants`
+- `daomaiui/widgets/_shared/content.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/_shared/content.tg` → `daomaiui.widgets._shared.text_in`
+- `daomaiui/widgets/_shared/content.tg` → `daomaiui.widgets.icon`
+- `daomaiui/widgets/_shared/cos.tg` → `daomaiui.widgets._shared.sin`
+- `daomaiui/widgets/_shared/face.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/face.tg` → `daomaiui.widgets._shared.face4`
+- `daomaiui/widgets/_shared/face4.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/face4.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/_shared/face4.tg` → `daomaiui.widgets._shared.clear`
+- `daomaiui/widgets/_shared/face4.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/_shared/face4.tg` → `daomaiui.widgets._shared.press_t`
+- `daomaiui/widgets/_shared/heart.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/heart.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/_shared/hover_t.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/hover_t.tg` → `daomaiui.widgets._shared.t256`
+- `daomaiui/widgets/_shared/knob.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/menu_part.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/menu_part.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/_shared/menu_part.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/_shared/menu_part.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/_shared/menu_part.tg` → `daomaiui.widgets._shared.clear`
+- `daomaiui/widgets/_shared/menu_part.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/_shared/menu_part.tg` → `daomaiui.widgets._shared.press_t`
+- `daomaiui/widgets/_shared/menu_sheet.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/menu_sheet.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/_shared/menu_sheet.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/_shared/menu_sheet.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/_shared/menu_sheet.tg` → `daomaiui.widgets._shared.menu_part`
+- `daomaiui/widgets/_shared/press_t.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/press_t.tg` → `daomaiui.widgets._shared.t256`
+- `daomaiui/widgets/_shared/press_t.tg` → `daomaiui.widgets.shared_state`
+- `daomaiui/widgets/_shared/slider_ticks.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/slider_ticks.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/_shared/slider_ticks.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/_shared/slider_ticks.tg` → `daomaiui.widgets._shared.pos`
+- `daomaiui/widgets/_shared/star_points.tg` → `daomaiui.widgets._shared.cos`
+- `daomaiui/widgets/_shared/star_points.tg` → `daomaiui.widgets._shared.sin`
+- `daomaiui/widgets/_shared/star.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/star.tg` → `daomaiui.widgets._shared.star_points`
+- `daomaiui/widgets/_shared/text_in.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/_shared/text_in.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/_shared/val.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/avatar.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/avatar.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/avatar.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/avatar.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.widgets._shared.clear`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.widgets._shared.text_in`
+- `daomaiui/widgets/breadcrumb.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/button_box.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/button_box.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/button_box.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/button_box.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/button_box.tg` → `daomaiui.widgets.push_button`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.widgets._shared.clear`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.widgets._shared.t256`
+- `daomaiui/widgets/button_group.tg` → `daomaiui.widgets._shared.text_in`
+- `daomaiui/widgets/color_swatch.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/color_swatch.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/color_swatch.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/color_swatch.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.widgets._shared.clear`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.widgets._shared.press_t`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/command_link.tg` → `daomaiui.widgets.icon`
+- `daomaiui/widgets/dial.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/dial.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/dial.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/dial.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/dial.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/dial.tg` → `daomaiui.widgets._shared.abs`
+- `daomaiui/widgets/dial.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/dial.tg` → `daomaiui.widgets._shared.cos`
+- `daomaiui/widgets/dial.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/dial.tg` → `daomaiui.widgets._shared.sin`
+- `daomaiui/widgets/dial.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/divider_label.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/divider_label.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/divider_label.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/divider_label.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/divider_label.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/elide.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/elide.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/elide.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/elide.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/fab.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/fab.tg` → `daomaiui.kit.constants`
+- `daomaiui/widgets/fab.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/fab.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/fab.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/fab.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/fab.tg` → `daomaiui.widgets._shared.press_t`
+- `daomaiui/widgets/fab.tg` → `daomaiui.widgets._shared.text_in`
+- `daomaiui/widgets/fab.tg` → `daomaiui.widgets.icon`
+- `daomaiui/widgets/gauge.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/gauge.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/gauge.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/gauge.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/gauge.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/gauge.tg` → `daomaiui.widgets._shared.cos`
+- `daomaiui/widgets/gauge.tg` → `daomaiui.widgets._shared.sin`
+- `daomaiui/widgets/icon_toggle.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/icon_toggle.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/icon_toggle.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/icon_toggle.tg` → `daomaiui.widgets._shared.clear`
+- `daomaiui/widgets/icon_toggle.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/icon_toggle.tg` → `daomaiui.widgets.icon`
+- `daomaiui/widgets/icon.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/icon.tg` → `daomaiui.kit.icon`
+- `daomaiui/widgets/icon.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/icon.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/icon.tg` → `daomaiui.widgets._shared.heart`
+- `daomaiui/widgets/icon.tg` → `daomaiui.widgets._shared.star`
+- `daomaiui/widgets/icon.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/key_cap.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/key_cap.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/key_cap.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/key_cap.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/lcd_number.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/lcd_number.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/lcd_number.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/link.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/link.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/link.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/link.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/link.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.widgets._shared.clear`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/pagination.tg` → `daomaiui.widgets._shared.text_in`
+- `daomaiui/widgets/progress_ex.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/progress_ex.tg` → `daomaiui.kit.progress`
+- `daomaiui/widgets/progress_ex.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/progress_ex.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/progress_ex.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/progress_ex.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/progress_ring.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/progress_ring.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/progress_ring.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/progress_ring.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/progress_ring.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.kit.constants`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.widgets._shared.content`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.widgets._shared.face`
+- `daomaiui/widgets/push_button.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/range.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/range.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/range.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/range.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets._shared.abs`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets._shared.bubble`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets._shared.knob`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets._shared.pos`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets._shared.slider_ticks`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets._shared.val`
+- `daomaiui/widgets/range.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/rating.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/rating.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/rating.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/rating.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/rating.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/rating.tg` → `daomaiui.widgets._shared.star`
+- `daomaiui/widgets/rich_label.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/rich_label.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/rich_label.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/rich_label.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.layout.scroll`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.widgets._shared.hover_t`
+- `daomaiui/widgets/scroll_bar.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/sheet.tg` → `daomaiui.kit.sheet`
+- `daomaiui/widgets/sheet.tg` → `daomaiui.widgets.shared_state`
+- `daomaiui/widgets/skeleton.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/skeleton.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/skeleton.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/slider.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/slider.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/slider.tg` → `daomaiui.kit.slider`
+- `daomaiui/widgets/slider.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/slider.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets._shared.abs`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets._shared.bubble`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets._shared.clamp`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets._shared.knob`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets._shared.pos`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets._shared.slider_ticks`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets._shared.val`
+- `daomaiui/widgets/slider.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/sparkline.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/sparkline.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/sparkline.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/sparkline.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.kit.constants`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.widgets._shared.content`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.widgets._shared.face4`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.widgets._shared.menu_sheet`
+- `daomaiui/widgets/split_button.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/status_light.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/status_light.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/status_light.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/status_light.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/status_light.tg` → `daomaiui.widgets._shared.sin`
+- `daomaiui/widgets/status_light.tg` → `daomaiui.widgets.constants`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.core.context`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.core.types`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.kit.constants`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.render.paint`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.text.labels`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.theme.style_sheet`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.widgets._shared.arrow_glyph`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.widgets._shared.content`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.widgets._shared.face4`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.widgets._shared.menu_sheet`
+- `daomaiui/widgets/tool_button.tg` → `daomaiui.widgets.constants`

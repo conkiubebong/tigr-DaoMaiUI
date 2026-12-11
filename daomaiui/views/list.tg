@@ -1,0 +1,292 @@
+from daomaiui.views._shared.body import _dvw_body
+from daomaiui.views._shared.end import _dvw_end
+from daomaiui.views._shared.fit import _dvw_fit
+from daomaiui.views._shared.head_bg import _dvw_head_bg
+from daomaiui.views._shared.keys import _dvw_keys
+from daomaiui.views._shared.line_col import _dvw_line_col
+from daomaiui.views._shared.names import _dvw_names
+from daomaiui.views._shared.next import _dvw_next
+from daomaiui.views._shared.pc_reset import _dvw_pc_reset
+from daomaiui.views._shared.sel_clear import _dvw_sel_clear
+from daomaiui.views._shared.sel_col import _dvw_sel_col
+from daomaiui.views._shared.set_current import _dvw_set_current
+from daomaiui.views._shared.setup import _dvw_setup
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views._shared.tint import _dvw_tint
+from daomaiui.views.constants import DVW_SELECTION_EXTENDED
+from daomaiui.views.header import DvwHeader
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import _dvw_select, dvw_is_selected
+from daomaiui.views.shared_state import _DVW_LIST
+from daomaiui.theme.style_sheet import DSS_ALT, DSS_CHECKED, DSS_FOCUS, DSS_HOVER, DSS_PADDING, dss_begin, dss_box_begin, dss_box_end, dss_color, dss_font, dss_is_set, dss_px, dss_rule_count, dss_styled
+from daomaiui.kit.scroll_bars import dk_scroll_bars
+from daomaiui.text.labels import dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.text.layout import dui_text_ellipsis
+from daomaiui.core.context import DUI_MEM_SCROLL_Y, DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ===================================================================== list ===
+
+def dvw_list_sections(v: DvwView, starts: list[int]):
+    """Sections of the list: the item index where each one starts,
+    ascending (empty: no sections). Cheap to call every frame."""
+    same = len(starts) == len(v.sec_starts)
+    if same:
+        i = 0
+        while i < len(starts):
+            if starts[i] != v.sec_starts[i]:
+                same = False
+            i += 1
+    if same:
+        return
+    cp: list[int] = []
+    for s in starts:
+        cp.append(s)
+    v.sec_starts = cp
+
+def dvw_list_begin(ui: Ui, v: DvwView, label: str, count: int, w_pt: int, h_pt: int, row_h_pt: int, cls: str):
+    """Start a list of `count` items (`v.icon_mode`: a grid of icons through
+    `ui.grid_begin`). Then `while dvw_list_next(ui, v):`."""
+    if v.icon_mode:
+        _dvw_icons_begin(ui, v, label, count, w_pt, h_pt, cls)
+        return
+    _dvw_setup(ui, v, _DVW_LIST, label, count, w_pt, h_pt, row_h_pt, False, 1, cls)
+    v.n_flat = count + len(v.sec_starts)
+    empty = DvwHeader()
+    _dvw_fit(ui, v, empty, False)
+    _dvw_body(ui, v)
+
+def dvw_list_next(ui: Ui, v: DvwView) -> bool:
+    """Next visible entry: an item (`v.item`, the cell rectangle) or, with
+    `v.is_section`, a section header (`v.section`; the last entry of a frame
+    may be the sticky header, `v.is_sticky`)."""
+    if v.icon_mode:
+        return _dvw_icons_next(ui, v)
+    return _dvw_next(ui, v)
+
+def dvw_list_section(ui: Ui, v: DvwView, title: str):
+    """Paint a section header (inside `dvw_list_next` when `v.is_section`)."""
+    x = v.cell_x
+    y = v.cell_y
+    w = v.cell_w
+    h = v.cell_h
+    font = ui.font
+    ink = ui.style.col_text_dim
+    pad = v.pad
+    ssty = False
+    # --- ONO-0452: `list::section` (:checked = the pinned header) ---
+    if v.sheet:
+        sst = _dvw_sheet_state(ui)
+        sk = 0
+        if v.is_sticky:
+            sst = sst | DSS_CHECKED
+            sk = 1
+        dss_begin(ui, "list::section", v.cls, "", ui.anim_id(v.vid, 3000 + 2 * v.section + sk), sst)
+        ssty = dss_styled()
+    if ssty:
+        dss_box_begin(ui, x, y, w, h)
+        font = dss_font(ui)
+        ink = dss_color(ui)
+        if dss_is_set(DSS_PADDING + 3):
+            pad = dss_px(ui, DSS_PADDING + 3)
+    else:
+        bg = _dvw_head_bg(ui)
+        ui.draw.rect(x, y, w, h, bg, 0)
+        lc = _dvw_line_col(ui)
+        ui.draw.rect(x, y + h - 1, w, 1, lc, 0)
+    th = dui_text_height(font)
+    t = dui_text_ellipsis(title, font, w - 2 * pad)
+    if dui_text_width(t, font) > 0:
+        ui.paint_text(x + pad, y + (h - th) // 2, t, font, ink)
+    if ssty:
+        dss_box_end(ui)
+
+def dvw_list_end(ui: Ui, v: DvwView):
+    if v.icon_mode:
+        _dvw_icons_end(ui, v)
+        return
+    _dvw_end(ui, v)
+
+# --------------------------------------------------- list in icon mode ---
+
+def _dvw_icons_begin(ui: Ui, v: DvwView, label: str, count: int, w_pt: int, h_pt: int, cls: str):
+    v.kind = _DVW_LIST
+    v.cls = cls
+    v.sid = ui.make_id(label)
+    v.vid = dui_hash_str(v.sid, "##dvw_icons")
+    v.sheet = dss_rule_count() > 0
+    v.sty = False
+    v.sty_bg = False
+    v.scoped = False
+    _dvw_names(v)
+    if v.sheet:
+        _dvw_pc_reset(v)             # ONO-0477
+    v.edit_id = 0
+    v.n_rows = count
+    v.n_flat = count
+    v.n_cols = 1
+    if len(v.fit_cur) != 1:
+        f1: list[int] = [0]
+        f2: list[int] = [0]
+        v.fit_cur = f1
+        v.fit_prev = f2
+    v.sel_changed = False
+    v.cur_changed = False
+    v.activated = False
+    v.activated_row = -1
+    v.clicked_row = -1
+    v.context_row = -1
+    v.moved = False
+    v.press_now = False
+    v.space_now = False
+    v.pad = ui.px(6)
+    if v.cur_row >= count:
+        v.cur_row = count - 1
+    ui.begin_scroll(label, w_pt, h_pt)
+    v.x = ui.ax
+    v.y = ui.ay
+    iw = ui.px(v.icon_w_pt)
+    ih = ui.px(v.icon_h_pt)
+    gap = ui.px(6)
+    ui.grid_begin("##dvw_grid", iw, ih, gap, count)
+    v.icon_cols = ui.grid_cols
+    v.row_h = ih + gap
+    v.bx = ui.clip_x
+    v.by = ui.clip_y
+    v.bw = ui.clip_w
+    v.bh = ui.clip_h
+    gh = ui.grid_h
+    if gh < 1:
+        gh = 1
+    ui.interact(v.vid, ui.grid_x, ui.grid_y, ui.grid_w, gh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    v.focused = ui.last.focused
+    enabled = ui.last.enabled
+    v.hover_row = -1
+    if enabled and ui.last.contains_pointer:
+        v.hover_row = _dvw_icon_at(ui, v, ui.pointer_x, ui.pointer_y)
+    if enabled and ui.last.press_began:
+        r = _dvw_icon_at(ui, v, ui.press_x, ui.press_y)
+        if r >= 0:
+            ext = v.selection == DVW_SELECTION_EXTENDED
+            how = 0
+            if ui.mod_shift() and ext:
+                how = 2
+                if ui.mod_ctrl():
+                    how = 3
+            elif ui.mod_ctrl() and ext:
+                how = 1
+            _dvw_select(v, r, 0, how)
+            _dvw_set_current(v, r, 0)
+            v.scroll_to_cur = False
+            v.clicked_row = r
+            if ui.last.double_clicked:
+                v.activated = True
+                v.activated_row = r
+        elif not ui.mod_ctrl():
+            _dvw_sel_clear(v)
+            v.sel_changed = True
+    if v.focused:
+        _dvw_keys(ui, v)
+    v.it_flat = ui.grid_first
+    v.it_on = True
+    if v.sel_changed or v.cur_changed:
+        ui.request_repaint(0)
+
+def _dvw_icon_at(ui: Ui, v: DvwView, px: int, py: int) -> int:
+    pitch_x = ui.grid_iw + ui.grid_gap
+    pitch_y = ui.grid_ih + ui.grid_gap
+    dx = px - ui.grid_x
+    dy = py - ui.grid_y
+    if dx < 0 or dy < 0:
+        return -1
+    col = dx // pitch_x
+    row = dy // pitch_y
+    if col >= ui.grid_cols:
+        return -1
+    if dx - col * pitch_x >= ui.grid_iw or dy - row * pitch_y >= ui.grid_ih:
+        return -1
+    i = row * ui.grid_cols + col
+    if i >= v.n_rows:
+        return -1
+    return i
+
+def _dvw_icons_next(ui: Ui, v: DvwView) -> bool:
+    if v.it_flat >= ui.grid_last:
+        return False
+    i = v.it_flat
+    v.it_flat += 1
+    ui.grid_item(i)
+    v.row = i
+    v.item = i
+    v.col = 0
+    v.is_section = False
+    v.cell_x = ui.ax
+    v.cell_y = ui.ay
+    v.cell_w = ui.aw
+    v.cell_h = ui.ah
+    v.cell_ink = ui.style.col_text
+    v.cell_sel = dvw_is_selected(v, i, 0)
+    v.cell_cur = i == v.cur_row
+    v.cell_sty = False
+    v.cell_pad = v.pad
+    # --- ONO-0452: `list::item` of an icon list ---
+    if v.sheet:
+        ist = _dvw_sheet_state(ui)
+        if v.cell_sel:
+            ist = ist | DSS_CHECKED
+        if i == v.hover_row:
+            ist = ist | DSS_HOVER
+        if v.cell_cur and v.focused:
+            ist = ist | DSS_FOCUS
+        if v.alternate and (i % 2) == 1:
+            ist = ist | DSS_ALT
+        dss_begin(ui, v.n_row, v.cls, "", ui.anim_id(v.vid, 4096 + i), ist)
+        if dss_styled():
+            v.cell_sty = True
+            v.cell_font = dss_font(ui)
+            v.cell_ink = dss_color(ui)
+            dss_box_begin(ui, v.cell_x, v.cell_y, v.cell_w, v.cell_h)
+            dss_box_end(ui)
+            return True
+    r = ui.px(6) * 256
+    if v.cell_sel:
+        sc = _dvw_sel_col(ui, v)
+        ui.paint_rrect(v.cell_x * 256, v.cell_y * 256, v.cell_w * 256, v.cell_h * 256, r, sc)
+    elif i == v.hover_row:
+        hc = _dvw_tint(ui.style.col_text, 16)
+        ui.paint_rrect(v.cell_x * 256, v.cell_y * 256, v.cell_w * 256, v.cell_h * 256, r, hc)
+    if v.cell_cur and v.focused:
+        ui.draw.rect_stroke(v.cell_x, v.cell_y, v.cell_w, v.cell_h, ui.style.col_focus, ui.px(6), 1)
+    return True
+
+def _dvw_icons_end(ui: Ui, v: DvwView):
+    vh = ui.clip_h
+    ui.grid_end()
+    # --- ONO-0477: the icon list's bar is `list::scroll-bar` too ---
+    nb = len(ui.bar_log)
+    skin0 = ui.skin_bars
+    if v.sheet:
+        ui.skin_bars = True
+    ui.end_scroll()
+    if v.sheet:
+        ui.skin_bars = skin0
+        dk_scroll_bars(ui, nb, v.n_sbar, v.n_shandle, v.cls, _dvw_sheet_state(ui))
+    # --- end ONO-0477 ---
+    v.it_on = False
+    if v.scroll_to_cur and v.cur_row >= 0:
+        v.scroll_to_cur = False
+        cols = v.icon_cols
+        if cols < 1:
+            cols = 1
+        ry = (v.cur_row // cols) * v.row_h
+        ih = v.row_h - ui.px(6)
+        off = ui.mem_get(v.sid, DUI_MEM_SCROLL_Y, 0)
+        no = off
+        if ry < no:
+            no = ry
+        if ry + ih > no + vh:
+            no = ry + ih - vh
+        if no != off:
+            ui.mem_set(v.sid, DUI_MEM_SCROLL_Y, no)
+            ui.request_repaint(0)
+    ui.last.reset(v.vid, v.x, v.y, ui.last.w, ui.last.h)
+    ui.last.set_changed(v.sel_changed or v.activated)

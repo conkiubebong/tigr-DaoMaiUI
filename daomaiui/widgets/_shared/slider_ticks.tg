@@ -1,0 +1,39 @@
+from daomaiui.widgets._shared.pos import _dcl_pos
+from daomaiui.render.paint import DUI_CAP_BUTT
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+def _dcl_slider_ticks(ui: Ui, vertical: bool, ax0: int, span: int, lo: int, hi: int, every: int, labels: bool, edge: int, tick_len: int, font: int):
+    """Tick marks (and numbers) along a slider; `ax0` is where the value `lo`
+    sits on the main axis (pixel), `edge` the cross-axis pixel where the ticks
+    start. Vertical: lo at the bottom."""
+    if every <= 0:
+        return
+    rng = hi - lo
+    th = dui_text_height(font)
+    v = lo
+    while v <= hi:
+        p = _dcl_pos(v, lo, rng, span)
+        col = ui.style.col_text_dim
+        if vertical:
+            ty = ax0 - p
+            ui.paint_line(edge * 256, ty * 256, (edge + tick_len) * 256, ty * 256, 256, DUI_CAP_BUTT, col)
+            if labels:
+                s = str(v)
+                ui.paint_text(edge + tick_len + ui.px(3), ty - th // 2, s, font, col)
+        else:
+            tx = ax0 + p
+            ui.paint_line(tx * 256, edge * 256, tx * 256, (edge + tick_len) * 256, 256, DUI_CAP_BUTT, col)
+            if labels:
+                s = str(v)
+                tw = dui_text_width(s, font)
+                ui.paint_text(tx - tw // 2, edge + tick_len + ui.px(2), s, font, col)
+        v += every
+    # the end of the range gets a tick even when `every` does not reach it
+    if (hi - lo) % every != 0:
+        p2 = _dcl_pos(hi, lo, rng, span)
+        col2 = ui.style.col_text_dim
+        if vertical:
+            ui.paint_line(edge * 256, (ax0 - p2) * 256, (edge + tick_len) * 256, (ax0 - p2) * 256, 256, DUI_CAP_BUTT, col2)
+        else:
+            ui.paint_line((ax0 + p2) * 256, edge * 256, (ax0 + p2) * 256, (edge + tick_len) * 256, 256, DUI_CAP_BUTT, col2)

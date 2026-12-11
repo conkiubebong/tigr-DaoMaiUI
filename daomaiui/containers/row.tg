@@ -1,0 +1,19 @@
+from daomaiui.containers._shared.line_begin import _dct_line_begin
+from daomaiui.containers._shared.line_end import _dct_line_end
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.core.context import DUI_DIR_HORIZONTAL, Ui
+
+# --- rows and columns with springs ---
+
+def dct_row_begin(ui: Ui, label: str, cls: str):
+    """A row whose `dct_spring` / `dct_stretch` calls share the width left:
+    the row is as wide as the layout allows. Sizing: the room left is the
+    row's width minus what its other widgets took last frame (first frame:
+    springs are 0); a change asks for one more frame."""
+    _dct_line_begin(ui, label, DUI_DIR_HORIZONTAL, ui.available_width())
+    _dct_scope_begin("row", cls, label)
+
+def dct_row_end(ui: Ui):
+    _dct_scope_end()
+    _dct_line_end(ui)

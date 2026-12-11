@@ -1,0 +1,39 @@
+from daomaiui.views._shared.cell_setup import _dvw_cell_setup
+from daomaiui.views._shared.clip_to import _dvw_clip_to
+from daomaiui.views._shared.layout_rows import _dvw_layout_rows
+from daomaiui.views._shared.list_sticky import _dvw_list_sticky
+from daomaiui.views._shared.row_start import _dvw_row_start
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_LIST
+from daomaiui.core.context import Ui
+
+def _dvw_next(ui: Ui, v: DvwView) -> bool:
+    if not v.it_on:
+        _dvw_layout_rows(ui, v)
+    going = True
+    while going:
+        if v.it_flat >= v.row_last:
+            if v.kind == _DVW_LIST and not v.it_sticky_done:
+                v.it_sticky_done = True
+                if _dvw_list_sticky(ui, v):
+                    return True
+            _dvw_clip_to(ui, v, 0)
+            return False
+        ns = len(v.it_slots)
+        if v.it_k < ns:
+            if v.it_k == 0:
+                _dvw_row_start(ui, v)
+                if v.is_section:
+                    v.it_k = ns
+                    v.cell_x = v.bx
+                    v.cell_y = v.by + v.it_flat * v.row_h - v.scroll_y
+                    v.cell_w = v.bw
+                    v.cell_h = v.row_h
+                    v.col = 0
+                    return True
+            _dvw_cell_setup(ui, v, v.it_slots[v.it_k])
+            v.it_k += 1
+            return True
+        v.it_flat += 1
+        v.it_k = 0
+    return False

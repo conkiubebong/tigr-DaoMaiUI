@@ -1,0 +1,9 @@
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------------ fields ---
+
+def dk_text_field(ui: Ui, label: str, text: str, hint: str) -> str:
+    """Text field with a hint while empty; hover border, focus border and
+    halo, accent caret (the kit look of `ui.text_edit`; all editing keys,
+    selection, IME and clipboard as there). Pass the text, store the result."""
+    return ui.text_edit_ex(label, text, hint, 0)

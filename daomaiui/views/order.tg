@@ -1,0 +1,335 @@
+from daomaiui.views._shared.lower import _dvw_lower
+from daomaiui.views._shared.msort_int import _dvw_msort_int
+
+def _dvw_msort_str(a: list[int], keys: list[str], desc: bool, fold: bool) -> list[int]:
+    n = len(a)
+    kk: list[str] = []
+    for s in keys:
+        if fold:
+            kk.append(_dvw_lower(s))
+        else:
+            kk.append(s)
+    buf: list[int] = []
+    for v in a:
+        buf.append(v)
+    for v2 in a:
+        buf.append(v2)
+    so = 0
+    do = n
+    width = 1
+    while width < n:
+        lo = 0
+        while lo < n:
+            mid = lo + width
+            if mid > n:
+                mid = n
+            hi = lo + 2 * width
+            if hi > n:
+                hi = n
+            i = lo
+            j = mid
+            k = lo
+            while k < hi:
+                take_j = False
+                if i >= mid:
+                    take_j = True
+                elif j < hi:
+                    ki = kk[buf[so + i]]
+                    kj = kk[buf[so + j]]
+                    if desc:
+                        take_j = kj > ki
+                    else:
+                        take_j = kj < ki
+                if take_j:
+                    buf[do + k] = buf[so + j]
+                    j += 1
+                else:
+                    buf[do + k] = buf[so + i]
+                    i += 1
+                k += 1
+            lo = hi
+        tmp = so
+        so = do
+        do = tmp
+        width = width * 2
+    res: list[int] = []
+    q = 0
+    while q < n:
+        res.append(buf[so + q])
+        q += 1
+    return res
+
+class DvwOrder:
+    """The shown order of a model of `count` items: `idx[shown] = model`.
+    Sorting is stable and filtering keeps the sorted order; the model's own
+    storage is never touched."""
+    idx: list[int]           # shown position -> model index (sorted, filtered)
+    sorted_all: list[int]    # every model index, sorted
+    keep: list[int]          # per model index: 1 shown, 0 filtered out
+    count: int
+    inv: list[int]
+    inv_ok: bool
+    # Filter protocol (dvw_order_filter_begin / _next / _keep).
+    item: int
+    filtering: bool
+    # Compare-sort protocol (dvw_order_sort_begin / _next / _answer).
+    cmp_a: int
+    cmp_b: int
+    s_src: list[int]
+    s_dst: list[int]
+    s_width: int
+    s_lo: int
+    s_mid: int
+    s_hi: int
+    s_i: int
+    s_j: int
+    s_k: int
+    s_desc: bool
+    s_on: bool
+    s_wait: bool
+    compares: int
+
+    def __init__(self):
+        self.idx = []
+        self.sorted_all = []
+        self.keep = []
+        self.count = 0
+        self.inv = []
+        self.inv_ok = False
+        self.item = -1
+        self.filtering = False
+        self.cmp_a = 0
+        self.cmp_b = 0
+        self.s_src = []
+        self.s_dst = []
+        self.s_width = 1
+        self.s_lo = 0
+        self.s_mid = 0
+        self.s_hi = 0
+        self.s_i = 0
+        self.s_j = 0
+        self.s_k = 0
+        self.s_desc = False
+        self.s_on = False
+        self.s_wait = False
+        self.compares = 0
+
+def _dvw_order_apply(o: DvwOrder):
+    """idx = the kept indexes of sorted_all, in order."""
+    out: list[int] = []
+    for m in o.sorted_all:
+        if o.keep[m] != 0:
+            out.append(m)
+    o.idx = out
+    o.inv_ok = False
+
+def dvw_order_reset(o: DvwOrder, count: int):
+    """Model order, nothing filtered out."""
+    a: list[int] = []
+    kp: list[int] = []
+    i = 0
+    while i < count:
+        a.append(i)
+        kp.append(1)
+        i += 1
+    o.sorted_all = a
+    o.keep = kp
+    o.count = count
+    _dvw_order_apply(o)
+
+def dvw_order_set_count(o: DvwOrder, count: int):
+    """The model grew or shrank: new items are appended (shown, unsorted:
+    sort again if wanted), items at or past `count` are dropped."""
+    if count == o.count:
+        return
+    a: list[int] = []
+    for m in o.sorted_all:
+        if m < count:
+            a.append(m)
+    kp: list[int] = []
+    i = 0
+    while i < count:
+        if i < o.count:
+            kp.append(o.keep[i])
+        else:
+            kp.append(1)
+            a.append(i)
+        i += 1
+    o.sorted_all = a
+    o.keep = kp
+    o.count = count
+    _dvw_order_apply(o)
+
+def dvw_order_count(o: DvwOrder) -> int:
+    """Number of items shown."""
+    return len(o.idx)
+
+def dvw_order_model(o: DvwOrder, shown: int) -> int:
+    """Model index of shown position `shown`."""
+    return o.idx[shown]
+
+def dvw_order_shown(o: DvwOrder, model: int) -> int:
+    """Shown position of model index `model`, -1 if filtered out."""
+    if not o.inv_ok:
+        inv: list[int] = []
+        i = 0
+        while i < o.count:
+            inv.append(-1)
+            i += 1
+        j = 0
+        n = len(o.idx)
+        while j < n:
+            inv[o.idx[j]] = j
+            j += 1
+        o.inv = inv
+        o.inv_ok = True
+    if model < 0 or model >= len(o.inv):
+        return -1
+    return o.inv[model]
+
+def dvw_order_unsort(o: DvwOrder):
+    """Back to model order (the filter stays)."""
+    a: list[int] = []
+    i = 0
+    while i < o.count:
+        a.append(i)
+        i += 1
+    o.sorted_all = a
+    _dvw_order_apply(o)
+
+def dvw_order_sort_int(o: DvwOrder, keys: list[int], descending: bool):
+    """Stable sort by `keys[model]` (one int per model item)."""
+    o.sorted_all = _dvw_msort_int(o.sorted_all, keys, descending)
+    _dvw_order_apply(o)
+
+def dvw_order_sort_str(o: DvwOrder, keys: list[str], descending: bool, ignore_case: bool):
+    """Stable sort by `keys[model]` (code-point order; `ignore_case` folds
+    letters first)."""
+    o.sorted_all = _dvw_msort_str(o.sorted_all, keys, descending, ignore_case)
+    _dvw_order_apply(o)
+
+def dvw_order_filter(o: DvwOrder, keep: list[int]):
+    """Show only the model items with `keep[model] != 0` (sorted order
+    kept)."""
+    kp: list[int] = []
+    i = 0
+    while i < o.count:
+        v = 1
+        if i < len(keep):
+            v = keep[i]
+        kp.append(v)
+        i += 1
+    o.keep = kp
+    _dvw_order_apply(o)
+
+def dvw_order_filter_begin(o: DvwOrder):
+    """Filter by asking: `while dvw_order_filter_next(o):
+    dvw_order_filter_keep(o, matches(o.item))`."""
+    o.filtering = True
+    o.item = -1
+
+def dvw_order_filter_next(o: DvwOrder) -> bool:
+    if not o.filtering:
+        return False
+    o.item += 1
+    if o.item >= o.count:
+        o.filtering = False
+        _dvw_order_apply(o)
+        return False
+    return True
+
+def dvw_order_filter_keep(o: DvwOrder, keep: bool):
+    v = 0
+    if keep:
+        v = 1
+    o.keep[o.item] = v
+
+def dvw_order_sort_begin(o: DvwOrder, descending: bool):
+    """Sort with the caller's comparison (stable merge sort):
+    `while dvw_order_sort_next(o): dvw_order_sort_answer(o, cmp(o.cmp_a,
+    o.cmp_b))`, where cmp < 0 means model item `cmp_a` goes first, > 0
+    `cmp_b`, 0 keeps them in their present order."""
+    a: list[int] = []
+    b: list[int] = []
+    for m in o.sorted_all:
+        a.append(m)
+        b.append(m)
+    o.s_src = a
+    o.s_dst = b
+    o.s_width = 1
+    o.s_desc = descending
+    o.s_on = True
+    o.s_wait = False
+    o.compares = 0
+    o.s_lo = 0
+    _dvw_order_run_start(o)
+
+def _dvw_order_run_start(o: DvwOrder):
+    n = len(o.s_src)
+    mid = o.s_lo + o.s_width
+    if mid > n:
+        mid = n
+    hi = o.s_lo + 2 * o.s_width
+    if hi > n:
+        hi = n
+    o.s_mid = mid
+    o.s_hi = hi
+    o.s_i = o.s_lo
+    o.s_j = mid
+    o.s_k = o.s_lo
+
+def _dvw_order_take(o: DvwOrder, take_j: bool):
+    if take_j:
+        o.s_dst[o.s_k] = o.s_src[o.s_j]
+        o.s_j += 1
+    else:
+        o.s_dst[o.s_k] = o.s_src[o.s_i]
+        o.s_i += 1
+    o.s_k += 1
+
+def dvw_order_sort_next(o: DvwOrder) -> bool:
+    if not o.s_on:
+        return False
+    n = len(o.s_src)
+    going = True
+    while going:
+        if o.s_width >= n:
+            o.s_on = False
+            res: list[int] = []
+            for m in o.s_src:
+                res.append(m)
+            o.sorted_all = res
+            _dvw_order_apply(o)
+            return False
+        if o.s_k < o.s_hi:
+            if o.s_i >= o.s_mid:
+                _dvw_order_take(o, True)
+            elif o.s_j >= o.s_hi:
+                _dvw_order_take(o, False)
+            else:
+                o.cmp_a = o.s_src[o.s_i]
+                o.cmp_b = o.s_src[o.s_j]
+                o.s_wait = True
+                o.compares += 1
+                return True
+        else:
+            o.s_lo = o.s_hi
+            if o.s_lo >= n:
+                i = 0
+                while i < n:
+                    o.s_src[i] = o.s_dst[i]
+                    i += 1
+                o.s_width = o.s_width * 2
+                o.s_lo = 0
+            _dvw_order_run_start(o)
+    return False
+
+def dvw_order_sort_answer(o: DvwOrder, cmp: int):
+    """The comparison of `o.cmp_a` with `o.cmp_b` (negative, 0, positive)."""
+    if not o.s_wait:
+        return
+    o.s_wait = False
+    c = cmp
+    if o.s_desc:
+        c = 0 - c
+    _dvw_order_take(o, c > 0)

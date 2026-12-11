@@ -1,0 +1,59 @@
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_state, dss_widget
+from daomaiui.render.paint import DUI_STROKE_INSIDE, dui_color_mix
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ----------------------------------------------------------- colour swatch ---
+
+def dcl_color_swatch(ui: Ui, label: str, color: int, size_pt: int, selected: bool, cls: str = "") -> bool:
+    """A colour chip (0xAARRGGBB; a translucent colour shows over a
+    checkerboard) of `size_pt`: a border, an accent ring while `selected` or
+    hovered. True on the frame it is clicked."""
+    wid = ui.make_id(label)
+    s = ui.px(size_pt)
+    ui.allocate(s, s)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `color-swatch` (the frame; the colour fills its content box); `:checked` = selected ---
+    sty = dss_widget(ui, "color-swatch", cls, label, wid, dss_state(ui, wid, selected))
+    if sty:
+        dss_box_begin(ui, x, y, s, s)
+    # --- end ONO-0451 ---
+    ui.interact(wid, x, y, s, s, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hov = ui.last.hovered or ui.last.pressed
+    t1 = _dcl_hover_t(ui, wid, hov)
+    r = ui.px(4) * 256
+    inset = 0
+    if selected:
+        inset = ui.px(3)
+    bx = x + inset
+    by = y + inset
+    bs = s - 2 * inset
+    if sty:
+        bx = dss_content_x()         # ONO-0451
+        by = dss_content_y()
+        bs = dss_content_w()
+        if dss_content_h() < bs:
+            bs = dss_content_h()
+    if ((color >> 24) & 255) < 255:
+        ui.paint_rrect(bx * 256, by * 256, bs * 256, bs * 256, r, 0xFFFFFFFF)
+        ui.push_clip(bx + 1, by + 1, bs - 2, bs - 2)
+        cell = ui.px(5)
+        gy = 0
+        while gy * cell < bs:
+            gx = 0
+            while gx * cell < bs:
+                if (gx + gy) % 2 == 0:
+                    ui.paint_rrect((bx + gx * cell) * 256, (by + gy * cell) * 256, cell * 256, cell * 256, 0, 0xFFD0D0D0)
+                gx += 1
+            gy += 1
+        ui.pop_clip()
+    ui.paint_rrect(bx * 256, by * 256, bs * 256, bs * 256, r, color)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+        return ui.last.clicked
+    ui.paint_stroke(bx * 256, by * 256, bs * 256, bs * 256, r, 256, DUI_STROKE_INSIDE, dui_color_mix(ui.style.col_border, ui.style.col_accent, t1))
+    if selected:
+        ui.paint_stroke(x * 256, y * 256, s * 256, s * 256, r + 256, 2 * 256, DUI_STROKE_INSIDE, ui.style.col_accent)
+    ui.focus_ring()
+    return ui.last.clicked

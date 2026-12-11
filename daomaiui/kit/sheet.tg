@@ -1,0 +1,15 @@
+from daomaiui.kit.shared_state import _DK_RULES, _DK_VARS_DARK, _DK_VARS_LIGHT
+
+def dk_sheet_vars(dark: bool) -> str:
+    """The `:root` palette shared by the core group's sheets (dk_sheet,
+    dcl_sheet, dui_sheet), light or dark."""
+    if dark:
+        return _DK_VARS_DARK
+    return _DK_VARS_LIGHT
+
+def dk_sheet(dark: bool = False) -> str:
+    """A complete style sheet for the kit's widgets (types in
+    docs/css_types_core.md), light or `dark`. Load it with `dss_load`; set
+    `ui.style.disabled_alpha = 1000` too if the `:disabled` rules of other
+    (unwired) widgets should not be faded twice."""
+    return dk_sheet_vars(dark) + _DK_RULES

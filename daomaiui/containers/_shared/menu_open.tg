@@ -1,0 +1,16 @@
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_K_D, _DCT_K_F, _DCT_K_ITEM, _DCT_K_ITEMC
+from daomaiui.core.context import Ui
+
+def _dct_menu_open(ui: Ui, mb: int, index: int, keyboard: bool):
+    if ui.mem_get(mb, _DCT_K_A, -1) < 0:
+        ui.mem_set(mb, _DCT_K_F, ui.focus_id)
+        ui.focus_id = 0
+    ui.mem_set(mb, _DCT_K_A, index)
+    ui.mem_set(mb, _DCT_K_B, 1)
+    ui.mem_set(mb, _DCT_K_D, 0)
+    ui.mem_set(mb, _DCT_K_ITEM, -1)
+    hl = -1
+    if keyboard:
+        hl = -2
+    ui.mem_set(mb, _DCT_K_ITEMC, hl)
+    ui.request_repaint(0)

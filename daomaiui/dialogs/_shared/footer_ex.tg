@@ -1,0 +1,71 @@
+from daomaiui.dialogs._shared.btn_id import _ddl_btn_id
+from daomaiui.dialogs._shared.codes import _ddl_codes
+from daomaiui.dialogs._shared.focus_done import _ddl_focus_done
+from daomaiui.dialogs._shared.focus_widget import _ddl_focus_widget
+from daomaiui.dialogs._shared.is_top import _ddl_is_top
+from daomaiui.dialogs._shared.label_of import _ddl_label_of
+from daomaiui.dialogs._shared.pt import _ddl_pt
+from daomaiui.dialogs.constants import DDL_BTN_DISCARD
+from daomaiui.kit.constants import DK_BTN_DANGER, DK_BTN_DEFAULT, DK_BTN_PRIMARY
+from daomaiui.kit.button import dk_button
+from daomaiui.kit.footer import dk_footer_begin, dk_footer_end
+from daomaiui.text.labels import dui_text_width
+from daomaiui.core.types import DUI_KEY_ENTER
+from daomaiui.core.context import Ui
+
+def _ddl_footer_ex(ui: Ui, id: str, buttons: int, default_btn: int, disabled: int, focus_default: bool, ok_label: str, cls: str) -> int:
+    """The footer row of standard buttons; `disabled` is a bit set of those
+    shown inactive. Returns the code of the button clicked this frame (a
+    focused button is clicked by Enter / Space itself), or the default
+    button's code when Enter was pressed with the focus elsewhere; else 0.
+    Only the top-most modal answers keys."""
+    codes = _ddl_codes(buttons)
+    n = len(codes)
+    if n == 0:
+        return 0
+    dflt = default_btn
+    if default_btn < 0:
+        dflt = 0
+    elif (buttons & dflt) == 0:
+        dflt = codes[0]
+    font = ui.font_of(ui.style.font_button_pt, False)
+    bw = 0
+    for c in codes:
+        w = dui_text_width(_ddl_label_of(c, ok_label), font) + 2 * ui.px(ui.style.pad_x_pt)
+        if w > bw:
+            bw = w
+    minw = ui.px(76)
+    if bw < minw:
+        bw = minw
+    bw_pt = _ddl_pt(ui, bw)
+    dk_footer_begin(ui, n, bw_pt)
+    res = 0
+    on_button = False
+    for c in codes:
+        lab = _ddl_label_of(c, ok_label)
+        bid = _ddl_btn_id(ui, lab)
+        if ui.focus_id == bid:
+            on_button = True
+        kind = DK_BTN_DEFAULT
+        if c == dflt:
+            kind = DK_BTN_PRIMARY
+        elif c == DDL_BTN_DISCARD:
+            kind = DK_BTN_DANGER
+        dis = (disabled & c) != 0
+        if c == dflt and focus_default:
+            _ddl_focus_widget(ui, id, bid)
+        ui.set_next_width(bw_pt)
+        if dis:
+            ui.begin_disabled(True)
+        clicked = dk_button(ui, lab, kind)
+        if dis:
+            ui.end_disabled()
+        if c == dflt and focus_default:
+            _ddl_focus_done(ui, id, bid)
+        if clicked and res == 0:
+            res = c
+    dk_footer_end(ui)
+    if res == 0 and dflt != 0 and not on_button and (disabled & dflt) == 0 and _ddl_is_top(ui, id):
+        if ui.key_count(DUI_KEY_ENTER) > 0:
+            res = dflt
+    return res

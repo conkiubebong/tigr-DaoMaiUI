@@ -1,0 +1,5 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_PROPS, _DVW_TREE
+
+def _dvw_is_tree(v: DvwView) -> bool:
+    return v.kind == _DVW_TREE or v.kind == _DVW_PROPS

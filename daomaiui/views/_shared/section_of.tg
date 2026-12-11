@@ -1,0 +1,5 @@
+from daomaiui.views._shared.secs_upto import _dvw_secs_upto
+from daomaiui.views.model import DvwView
+
+def _dvw_section_of(v: DvwView, item: int) -> int:
+    return _dvw_secs_upto(v, item) - 1

@@ -1,0 +1,52 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers.shared_state import _DCT_K_CW, _DCT_M_FITEM, _DCT_M_FLOW
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import Ui
+
+# --- flow ---
+
+def dct_flow_begin(ui: Ui, label: str, cls: str):
+    """A flow: widgets go left to right and wrap to a new line when the next
+    one does not fit (`ui.begin_row_wrapped`). Plain widgets wrap exactly in
+    the first frame; an item made of several widgets goes between
+    `dct_flow_item_begin` / `_end` and wraps by its width measured last
+    frame."""
+    fid = ui.make_id(label)
+    ui.begin_row_wrapped()
+    rec: list[int] = [fid]
+    _dct_push(ui, rec, _DCT_M_FLOW)
+    _dct_scope_begin("flow", cls, label)
+
+def dct_flow_end(ui: Ui):
+    _dct_scope_end()
+    fb = _dct_base(ui, _DCT_M_FLOW)
+    fid = _dct_g(ui, fb)
+    _dct_drop(ui, _DCT_M_FLOW)
+    ui.end_row()
+    ui.last.reset(fid, ui.ax, ui.ay, ui.aw, ui.ah)
+
+def dct_flow_item_begin(ui: Ui, key: str):
+    """A composite item of a flow (a column of widgets); `key` identifies it
+    for its remembered width."""
+    fb = _dct_base(ui, _DCT_M_FLOW)
+    fid = _dct_g(ui, fb)
+    iid = dui_hash_str(fid, key)
+    w = ui.mem_get(iid, _DCT_K_CW, 0)
+    ui.wrap_fit(w)
+    ui.begin_column()
+    rec: list[int] = [iid]
+    _dct_push(ui, rec, _DCT_M_FITEM)
+
+def dct_flow_item_end(ui: Ui):
+    ib = _dct_base(ui, _DCT_M_FITEM)
+    iid = _dct_g(ui, ib)
+    _dct_drop(ui, _DCT_M_FITEM)
+    ui.end_column()
+    _dct_mem_store(ui, iid, _DCT_K_CW, ui.aw)
+    ui.last.reset(iid, ui.ax, ui.ay, ui.aw, ui.ah)

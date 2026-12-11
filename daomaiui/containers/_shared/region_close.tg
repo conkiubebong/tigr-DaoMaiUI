@@ -1,0 +1,9 @@
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.core.context import Ui
+
+def _dct_region_close(ui: Ui, old_bottom: int, clip: bool):
+    """Close `_dct_region_open`: `ui.aw / ui.ah` = the content extent."""
+    ui.pop_layout_measure()
+    if clip:
+        ui.pop_clip()
+    _dct_set_bottom(ui, old_bottom)

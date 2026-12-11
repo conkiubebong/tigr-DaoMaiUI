@@ -1,0 +1,12 @@
+from daomaiui.containers.constants import DCT_ALIGN_FILL, DCT_ALIGN_HCENTER, DCT_ALIGN_LEFT
+from daomaiui.containers.shared_state import _DCT_K_CW
+from daomaiui.core.context import Ui
+
+def _dct_align_x(ui: Ui, cid: int, x: int, w: int, align: int) -> int:
+    ha = align & 15
+    if ha == DCT_ALIGN_FILL or ha == DCT_ALIGN_LEFT:
+        return x
+    cw = ui.mem_get(cid, _DCT_K_CW, 0)
+    if ha == DCT_ALIGN_HCENTER:
+        return x + (w - cw) // 2
+    return x + w - cw

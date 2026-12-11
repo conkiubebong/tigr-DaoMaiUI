@@ -1,0 +1,246 @@
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.widgets.constants import DCL_PG_INDETERMINATE, DCL_PG_SEGMENTED, DCL_PG_TEXT, DCL_PG_THRESHOLD, DCL_PG_VERTICAL
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_box_fx, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_state, dss_text_in, dss_widget
+from daomaiui.kit.progress import dk_bar_sheet
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# --------------------------------------------------------------- progress ---
+
+def dcl_progress_ex(ui: Ui, label: str, permille: int, opts: int, text: str, warn_at: int, danger_at: int, cls: str = "") -> int:
+    """A progress bar of `permille` (0..1000). DCL_PG_VERTICAL fills from the
+    bottom, DCL_PG_SEGMENTED is a row of blocks, DCL_PG_TEXT writes `text`
+    (or the percentage when it is empty) inside, DCL_PG_THRESHOLD colours the
+    fill by value (ok below `warn_at`, warning from it, danger from
+    `danger_at`: a disk usage bar), DCL_PG_INDETERMINATE is a stripe that runs
+    along while the amount is unknown (it asks for frames while shown). The
+    fill glides to a new value. Width `slider_w_pt` (120 pt tall vertical)
+    unless `set_next_width`. Returns the value shown, permille."""
+    wid = ui.make_id(label)
+    vertical = (opts & DCL_PG_VERTICAL) != 0
+    seg = (opts & DCL_PG_SEGMENTED) != 0
+    indet = (opts & DCL_PG_INDETERMINATE) != 0
+    font = ui.font_of(ui.style.font_small_pt, False)
+    th = dui_text_height(font)
+    bh = ui.px(ui.style.progress_h_pt)
+    if (opts & DCL_PG_TEXT) != 0 and not vertical and bh < th + ui.px(6):
+        bh = th + ui.px(6)
+    length = ui.px(ui.style.slider_w_pt)
+    if vertical:
+        length = ui.px(120)
+    length = ui.take_width(length)
+    w = length
+    h = bh
+    if vertical:
+        w = bh
+        h = length
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    p = _dcl_clamp(permille, 0, 1000)
+    shown = ui.animate_value(ui.anim_id(wid, 1), p, ui.style.anim_slow_ms)
+    fill = ui.style.col_accent
+    if (opts & DCL_PG_THRESHOLD) != 0:
+        fill = ui.style.col_ok
+        if shown >= warn_at:
+            fill = ui.style.col_warn
+        if shown >= danger_at:
+            fill = ui.style.col_danger
+    rad = bh * 128
+    if seg:
+        rad = ui.px(2) * 256
+    track_col = ui.style.col_line
+    # --- ONO-0451: type `progress` (the track), part `progress::chunk` ---
+    sty = dss_widget(ui, "progress", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        plain_bar = not vertical and not seg and not indet and (opts & DCL_PG_THRESHOLD) == 0
+        if plain_bar:
+            dk_bar_sheet(ui, cls, label, wid, "progress::chunk", x, y, w, h, shown, 0)
+            if (opts & DCL_PG_TEXT) != 0:
+                s0 = text
+                if len(s0) == 0:
+                    s0 = str(p // 10) + "%"
+                dss_text_in(ui, x, y, w, h, s0, font, ui.style.col_text, 1)
+            ui.last.reset(wid, x, y, w, h)
+            return shown
+        # --- ONO-0477: the other forms paint their fill as `progress::chunk` too ---
+        return _dcl_progress_sheet_ex(ui, label, wid, cls, x, y, w, h, shown, p, opts, text, font, warn_at, danger_at, fill)
+    elif not seg:
+        ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, rad, track_col)
+    # --- end ONO-0451 ---
+    long_ = length
+    if indet:
+        blk = long_ // 3
+        t = (ui.time_ms % 1400) * 1000 // 1400
+        pos = (long_ + blk) * t // 1000 - blk
+        ui.request_repaint(33)
+        if vertical:
+            ui.push_clip(x, y, w, h)
+            ui.paint_rrect(x * 256, (y + h - pos - blk) * 256, w * 256, blk * 256, rad, fill)
+            ui.pop_clip()
+        elif seg:
+            sw = ui.px(8)
+            gp = ui.px(2)
+            cnt = (long_ + gp) // (sw + gp)
+            q = 0
+            while q < cnt:
+                sx = x + q * (sw + gp)
+                c5 = track_col
+                if sx + sw > x + pos and sx < x + pos + blk:
+                    c5 = fill
+                ui.paint_rrect(sx * 256, y * 256, sw * 256, h * 256, rad, c5)
+                q += 1
+        else:
+            ui.push_clip(x, y, w, h)
+            ui.paint_rrect((x + pos) * 256, y * 256, blk * 256, h * 256, rad, fill)
+            ui.pop_clip()
+    elif seg:
+        sw2 = ui.px(8)
+        gp2 = ui.px(2)
+        if vertical:
+            cnt2 = (long_ + gp2) // (sw2 + gp2)
+            lit = (cnt2 * shown + 500) // 1000
+            q2 = 0
+            while q2 < cnt2:
+                sy = y + h - (q2 + 1) * sw2 - q2 * gp2
+                c6 = track_col
+                if q2 < lit:
+                    c6 = fill
+                ui.paint_rrect(x * 256, sy * 256, w * 256, sw2 * 256, rad, c6)
+                q2 += 1
+        else:
+            cnt3 = (long_ + gp2) // (sw2 + gp2)
+            lit3 = (cnt3 * shown + 500) // 1000
+            q3 = 0
+            while q3 < cnt3:
+                sx3 = x + q3 * (sw2 + gp2)
+                c7 = track_col
+                if q3 < lit3:
+                    c7 = fill
+                ui.paint_rrect(sx3 * 256, y * 256, sw2 * 256, h * 256, rad, c7)
+                q3 += 1
+    else:
+        fl = (long_ * 256 * shown) // 1000
+        if fl > 0:
+            if vertical:
+                ui.paint_rrect(x * 256, (y + h) * 256 - fl, w * 256, fl, rad, fill)
+            else:
+                ui.paint_rrect(x * 256, y * 256, fl, h * 256, rad, fill)
+    if (opts & DCL_PG_TEXT) != 0 and not vertical:
+        s = text
+        if len(s) == 0:
+            s = str(p // 10) + "%"
+        tw = dui_text_width(s, font)
+        tx = x + (w - tw) // 2
+        ty = y + (h - th) // 2
+        if indet or seg:
+            ui.paint_text(tx, ty, s, font, ui.style.col_text)
+        else:
+            fpx = (long_ * shown) // 1000
+            ui.push_clip(x, y, fpx, h)
+            ui.paint_text(tx, ty, s, font, ui.style.col_on_accent)
+            ui.pop_clip()
+            ui.push_clip(x + fpx, y, w - fpx, h)
+            ui.paint_text(tx, ty, s, font, ui.style.col_text)
+            ui.pop_clip()
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(wid, x, y, w, h)
+    return shown
+
+# --- ONO-0477 ---
+def _dcl_progress_sheet_ex(ui: Ui, label: str, wid: int, cls: str, x: int, y: int, w: int, h: int, shown: int, p: int, opts: int, text: str, font: int, warn_at: int, danger_at: int, fill: int) -> int:
+    """`dcl_progress_ex` under the sheet, every form but the plain bar: the
+    `progress` box (current style) is the track; the fill is one or more
+    `progress::chunk` boxes in its content box (segments: one per lit
+    block, the track shows between them; indeterminate: the running block;
+    vertical: from the bottom). DCL_PG_THRESHOLD adds the class `ok`,
+    `warn` or `danger` to the chunk (`progress::chunk.warn`)."""
+    vertical = (opts & DCL_PG_VERTICAL) != 0
+    seg = (opts & DCL_PG_SEGMENTED) != 0
+    indet = (opts & DCL_PG_INDETERMINATE) != 0
+    ink = dss_color_or(ui.style.col_text)
+    ccls = cls
+    if (opts & DCL_PG_THRESHOLD) != 0:
+        k = "ok"
+        if shown >= warn_at:
+            k = "warn"
+        if shown >= danger_at:
+            k = "danger"
+        ccls = k
+        if cls != "":
+            ccls = cls + " " + k
+    dss_box_begin(ui, x, y, w, h)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    ch = dss_content_h()
+    long_ = cw
+    if vertical:
+        long_ = ch
+    csty = dss_widget(ui, "progress::chunk", ccls, label, ui.anim_id(wid, 11), 0)
+    crad = ch * 128
+    if vertical:
+        crad = cw * 128
+    if seg:
+        crad = ui.px(2) * 256
+    # The chunks, each a position along the bar and a length (24.8 pixels),
+    # worked out one at a time (no list per frame).
+    pos = 0                          # indeterminate: where the running block is
+    blk = 0
+    if indet:
+        blk = long_ // 3
+        t = (ui.time_ms % 1400) * 1000 // 1400
+        pos = (long_ + blk) * t // 1000 - blk
+        ui.request_repaint(33)
+    sw = ui.px(8)
+    gp = ui.px(2)
+    n = 1
+    lit = 0
+    if seg:
+        n = (long_ + gp) // (sw + gp)
+        lit = (n * shown + 500) // 1000
+    ui.push_clip(cx, cy, cw, ch)
+    i = 0
+    while i < n:
+        a = 0
+        ln = 0
+        if seg:
+            sx = i * (sw + gp)
+            on = i < lit
+            if indet:
+                on = sx + sw > pos and sx < pos + blk
+            if on:
+                a = sx * 256
+                ln = sw * 256
+        elif indet:
+            a = pos * 256
+            ln = blk * 256
+        else:
+            ln = (long_ * 256 * shown) // 1000
+        i += 1
+        if ln <= 0:
+            continue
+        bx = cx * 256 + a
+        by = cy * 256
+        bw = ln
+        bh = ch * 256
+        if vertical:
+            bx = cx * 256
+            by = (cy + ch) * 256 - a - ln
+            bw = cw * 256
+            bh = ln
+        if csty:
+            dss_box_fx(ui, bx, by, bw, bh)
+            dss_box_end(ui)
+        else:
+            ui.paint_rrect(bx, by, bw, bh, crad, fill)
+    ui.pop_clip()
+    if (opts & DCL_PG_TEXT) != 0 and not vertical:
+        s = text
+        if len(s) == 0:
+            s = str(p // 10) + "%"
+        dss_text_in(ui, x, y, w, h, s, font, ink, 1)
+    dss_box_end(ui)
+    ui.last.reset(wid, x, y, w, h)
+    return shown

@@ -1,0 +1,11 @@
+from daomaiui.core.context import Ui
+
+def _dct_mem_store(ui: Ui, wid: int, key: int, value: int) -> bool:
+    """Store a measurement; True (and one more frame is asked for) when it
+    differs from last frame's."""
+    old = ui.mem_get(wid, key, -1)
+    if old != value:
+        ui.mem_set(wid, key, value)
+        ui.request_repaint(0)
+        return True
+    return False

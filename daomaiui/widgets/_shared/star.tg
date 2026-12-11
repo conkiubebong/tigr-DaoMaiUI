@@ -1,0 +1,17 @@
+from daomaiui.widgets._shared.star_points import _dcl_star_points
+from daomaiui.core.context import Ui
+
+def _dcl_star(ui: Ui, cx: int, cy: int, ro: int, fill: int, edge: int):
+    """A star of outer radius `ro` (24.8); `fill` 0 = outline only (in `edge`)."""
+    pts = _dcl_star_points(cx, cy, ro)
+    xs: list[int] = []
+    ys: list[int] = []
+    i = 0
+    while i < 10:
+        xs.append(pts[i * 2])
+        ys.append(pts[i * 2 + 1])
+        i += 1
+    if fill != 0:
+        ui.paint_polygon(xs, ys, fill)
+    if edge != 0:
+        ui.paint_polyline(xs, ys, 96 + ro // 24, True, edge)

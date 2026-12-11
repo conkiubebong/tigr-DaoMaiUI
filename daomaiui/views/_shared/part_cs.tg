@@ -1,0 +1,20 @@
+from daomaiui.views.model import DvwView
+from daomaiui.theme.style_sheet import DSS_CHECKED, DSS_DISABLED, DSS_HOVER, DSS_MATCHED, dss_computed, dss_value
+
+def _dvw_part_cs(v: DvwView, base: int, name: str, st: int) -> int:
+    """Computed style of the part `name` in state `st` (DSS_CHECKED |
+    DSS_HOVER | DSS_DISABLED only), or -2 when no rule styles it."""
+    k = 0
+    if (st & DSS_CHECKED) != 0:
+        k = 1
+    if (st & DSS_HOVER) != 0:
+        k = k + 2
+    if (st & DSS_DISABLED) != 0:
+        k = k + 4
+    cs = v.pc[base + k]
+    if cs == -1:
+        cs = dss_computed(name, v.cls, "", st)
+        if dss_value(cs, DSS_MATCHED) == 0:
+            cs = -2
+        v.pc[base + k] = cs
+    return cs

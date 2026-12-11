@@ -1,0 +1,72 @@
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs.constants import DDL_KIND_ERROR, DDL_KIND_QUESTION, DDL_KIND_WARNING
+from daomaiui.dialogs.shared_state import _DDL_K_CHECK, _DDL_K_CLOSING, _DDL_K_DETAILS, _DDL_K_FRESH, _DDL_K_OPEN, _DDL_K_T0
+from daomaiui.render.paint import DUI_CAP_ROUND
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+def ddl_is_open(ui: Ui, id: str) -> bool:
+    """True while the dialog `id` is open."""
+    return ui.modal_is_open(id)
+
+def ddl_open(ui: Ui, id: str):
+    """Open the dialog `id` (all dialogs: the `<dialog>_open` functions
+    call this and set up their own values first)."""
+    k = _ddl_key(ui, id)
+    was = ui.modal_is_open(id)
+    ui.open_modal(id)
+    if not was:
+        ui.mem_set(k, _DDL_K_FRESH, 1)
+        ui.mem_set(k, _DDL_K_OPEN, 1)
+        ui.mem_set(k, _DDL_K_DETAILS, 0)
+        ui.mem_set(k, _DDL_K_CHECK, 0)
+        ui.mem_set(k, _DDL_K_T0, ui.time_ms)
+        ui.mem_set(k, _DDL_K_CLOSING, 0)
+
+def ddl_close(ui: Ui, id: str):
+    """Close the dialog `id` from the application (nothing is reported)."""
+    if ui.modal_is_open(id):
+        # Not submitted from now on: the modal layer drops it at the end of
+        # the frame, whatever lies above it.
+        k = _ddl_key(ui, id)
+        ui.mem_set(k, _DDL_K_OPEN, 0)
+        ui.mem_set(k, _DDL_K_CLOSING, 1)
+        ui.request_repaint(0)
+
+# ------------------------------------------------------------------- icons ---
+
+def ddl_icon(ui: Ui, kind: int, x: int, y: int, size: int):
+    """The painted icon of a message of `kind` (DDL_KIND_*) in the pixel
+    square (x, y, size, size)."""
+    xf = x * 256
+    yf = y * 256
+    sf = size * 256
+    cx = xf + sf // 2
+    cy = yf + sf // 2
+    sw = size // 10 * 256 + 128
+    white = ui.style.col_on_accent
+    if kind == DDL_KIND_WARNING:
+        col = ui.style.col_warn
+        xs: list[int] = [cx, xf + sf - sf // 16, xf + sf // 16]
+        ys: list[int] = [yf + sf // 12, yf + sf - sf // 8, yf + sf - sf // 8]
+        ui.paint_polygon(xs, ys, col)
+        ui.paint_line(cx, yf + sf * 36 // 100, cx, yf + sf * 62 // 100, sw, DUI_CAP_ROUND, white)
+        ui.paint_circle(cx, yf + sf * 77 // 100, sw * 6 // 10, white)
+    elif kind == DDL_KIND_ERROR:
+        col2 = ui.style.col_danger
+        ui.paint_circle(cx, cy, sf * 46 // 100, col2)
+        d = sf * 17 // 100
+        ui.paint_line(cx - d, cy - d, cx + d, cy + d, sw, DUI_CAP_ROUND, white)
+        ui.paint_line(cx - d, cy + d, cx + d, cy - d, sw, DUI_CAP_ROUND, white)
+    elif kind == DDL_KIND_QUESTION:
+        col3 = ui.style.col_accent
+        ui.paint_circle(cx, cy, sf * 46 // 100, col3)
+        f = ui.font_of(size * 6 // 10, True)
+        tw = dui_text_width("?", f)
+        th = dui_text_height(f)
+        ui.paint_text(x + (size - tw) // 2, y + (size - th) // 2, "?", f, white)
+    else:
+        col4 = ui.style.col_accent
+        ui.paint_circle(cx, cy, sf * 46 // 100, col4)
+        ui.paint_line(cx, cy - sf // 40, cx, cy + sf * 17 // 100, sw, DUI_CAP_ROUND, white)
+        ui.paint_circle(cx, cy - sf * 17 // 100, sw * 6 // 10, white)

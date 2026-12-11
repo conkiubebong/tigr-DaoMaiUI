@@ -1,0 +1,8 @@
+from daomaiui.views.model import DvwView
+from daomaiui.render.paint import dui_color_fade
+from daomaiui.core.context import Ui
+
+def _dvw_sel_col(ui: Ui, v: DvwView) -> int:
+    if v.focused:
+        return ui.style.col_select
+    return dui_color_fade(ui.style.col_select, 550)

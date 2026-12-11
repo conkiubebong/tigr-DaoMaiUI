@@ -1,0 +1,90 @@
+
+
+# --- end ONO-0477 ---
+
+
+def _dvw_vars_light() -> str:
+    return ":root { --dvw-bg: #ffffff; --dvw-ink: #1f2633; --dvw-muted: #6b7489; --dvw-line: #e3e7f1; --dvw-head: #f3f5fa; --dvw-head-hi: #e8ecf7; --dvw-head-lo: #dde3f3; --dvw-alt: #f4f6fb; --dvw-hover: #e4eaff; --dvw-sel: #cdd9ff; --dvw-sel-dim: #dde3f3; --dvw-sel-ink: #14214d; --dvw-accent: #4f6bff; --dvw-ring: #9fb0ff; --dvw-box: var(--border-strong, #b9c0d0); --dvw-track: var(--track, #dde1ea); --dvw-chunk-a: var(--accent, #4f6bff); --dvw-chunk-b: var(--accent-strong, #3b55e6); --dvw-thumb: var(--border-strong, #b9c0d0); --dvw-thumb-hi: var(--muted, #677089); --dvw-on-accent: var(--on-accent, #ffffff); }\n"
+
+def _dvw_vars_dark() -> str:
+    return ":root { --dvw-bg: #171b26; --dvw-ink: #e6e9f2; --dvw-muted: #98a1b8; --dvw-line: #2a3040; --dvw-head: #1e2332; --dvw-head-hi: #272e42; --dvw-head-lo: #313a54; --dvw-alt: #1c2233; --dvw-hover: #28304a; --dvw-sel: #33468a; --dvw-sel-dim: #2a3250; --dvw-sel-ink: #e8edff; --dvw-accent: #7a90ff; --dvw-ring: #4b5fb8; --dvw-box: var(--border-strong, #4a5263); --dvw-track: var(--track, #343a48); --dvw-chunk-a: var(--accent, #6f84ff); --dvw-chunk-b: var(--accent-strong, #8a9bff); --dvw-thumb: var(--border-strong, #4a5263); --dvw-thumb-hi: var(--muted, #9aa3b6); --dvw-on-accent: var(--on-accent, #ffffff); }\n"
+
+def _dvw_rules() -> str:
+    s = ""
+    # the view's own box
+    s += "table, tree, list, property-grid, column-view { background: var(--dvw-bg); border: 1px solid var(--dvw-line); border-radius: 6px; transition: border-color 140ms ease-out; }\n"
+    s += "table:focus, tree:focus, list:focus, property-grid:focus, column-view:focus { border-color: var(--dvw-accent); }\n"
+    s += "table:disabled, tree:disabled, list:disabled, property-grid:disabled, column-view:disabled { background: var(--dvw-head); }\n"
+    # headers
+    s += "table::header, tree::header, property-grid::header { background: var(--dvw-head); border-bottom: 1px solid var(--dvw-line); }\n"
+    s += "table::header-cell, tree::header-cell, property-grid::header-cell { color: var(--dvw-muted); font-weight: 600; padding-left: 10px; border-right: 1px solid var(--dvw-line); transition: background 120ms ease-out, color 120ms ease-out; }\n"
+    s += "table::header-cell:hover, tree::header-cell:hover, property-grid::header-cell:hover { background: var(--dvw-head-hi); color: var(--dvw-ink); }\n"
+    s += "table::header-cell:pressed, tree::header-cell:pressed, property-grid::header-cell:pressed { background: var(--dvw-head-lo); color: var(--dvw-ink); }\n"
+    s += "table::header-cell:checked, tree::header-cell:checked, property-grid::header-cell:checked { color: var(--dvw-accent); }\n"
+    s += "table::header-cell:disabled, tree::header-cell:disabled, property-grid::header-cell:disabled { color: var(--dvw-line); }\n"
+    # rows
+    row_types: list[str] = ["table::row", "tree::row", "property-grid::row", "list::item"]
+    for r in row_types:
+        s += r + " { color: var(--dvw-ink); transition: background 120ms ease-out, color 120ms ease-out; }\n"
+        s += r + ":alt { background: var(--dvw-alt); }\n"
+        s += r + ":hover { background: var(--dvw-hover); }\n"
+        s += r + ":checked { background: var(--dvw-sel-dim); color: var(--dvw-sel-ink); border-left: 3px solid var(--dvw-sel-dim); }\n"
+        s += r + ":checked:hover { background: var(--dvw-sel-dim); }\n"
+        s += r + ":disabled { color: var(--dvw-muted); }\n"
+    # the selection of a focused view is the strong one
+    s += "table:focus table::row:checked, tree:focus tree::row:checked, property-grid:focus property-grid::row:checked, list:focus list::item:checked { background: var(--dvw-sel); border-left: 3px solid var(--dvw-accent); }\n"
+    s += "table:focus table::row:checked:hover, tree:focus tree::row:checked:hover, property-grid:focus property-grid::row:checked:hover, list:focus list::item:checked:hover { background: var(--dvw-sel); }\n"
+    # cells
+    s += "table::cell, tree::cell, property-grid::cell, list::cell { padding-left: 10px; }\n"
+    s += "table::cell:checked, tree::cell:checked { background: var(--dvw-sel-dim); color: var(--dvw-sel-ink); }\n"
+    s += "table:focus table::cell:checked { background: var(--dvw-sel); }\n"
+    s += "table::cell:focus { outline: 2px solid var(--dvw-accent); }\n"
+    s += "property-grid::cell { border-bottom: 1px solid var(--dvw-line); }\n"
+    # tree branches (arrow = color, guide lines = border-color; :checked = open)
+    s += "tree::branch, property-grid::branch { color: var(--dvw-muted); border-color: var(--dvw-line); }\n"
+    s += "tree::branch:hover, property-grid::branch:hover { color: var(--dvw-ink); }\n"
+    s += "tree::branch:checked, property-grid::branch:checked { color: var(--dvw-accent); }\n"
+    # list sections
+    s += "list::section { background: var(--dvw-head); color: var(--dvw-muted); font-weight: 600; padding-left: 10px; border-bottom: 1px solid var(--dvw-line); }\n"
+    s += "list::section:checked { box-shadow: 0 2px 5px rgba(20, 30, 60, 0.18); }\n"
+    # column view
+    s += "column-view::column { border-right: 1px solid var(--dvw-line); }\n"
+    s += "column-view::item { color: var(--dvw-ink); padding-left: 10px; transition: background 120ms ease-out; }\n"
+    s += "column-view::item:hover { background: var(--dvw-hover); }\n"
+    s += "column-view::item:checked { background: var(--dvw-sel-dim); color: var(--dvw-sel-ink); }\n"
+    s += "column-view:focus column-view::item:checked { background: var(--dvw-sel); }\n"
+    # --- ONO-0477: check boxes and progress bars in cells, scroll bars ---
+    # Their variables (--dvw-box, --dvw-track, --dvw-chunk-a/-b, --dvw-thumb,
+    # --dvw-thumb-hi, --dvw-on-accent) are the core palette of DESIGN.md 3.13
+    # when it is loaded first (dui_all_sheets), else the fallback colours.
+    s += "table::check, tree::check, list::check, property-grid::check { width: 16px; background: var(--dvw-bg); border: 1.5px solid var(--dvw-box); border-radius: 4px; color: var(--dvw-on-accent); }\n"
+    s += "table::check:hover, tree::check:hover, list::check:hover, property-grid::check:hover { border-color: var(--dvw-accent); }\n"
+    s += "table::check:checked, tree::check:checked, list::check:checked, property-grid::check:checked { background: var(--dvw-accent); border-color: var(--dvw-accent); }\n"
+    s += "table::check:disabled, tree::check:disabled, list::check:disabled, property-grid::check:disabled { background: var(--dvw-head); border-color: var(--dvw-line); color: var(--dvw-muted); }\n"
+    s += "table::progress, tree::progress, list::progress, property-grid::progress { height: 14px; background: var(--dvw-track); border-radius: 7px; color: var(--dvw-ink); font-size: 11px; }\n"
+    s += "table::progress::chunk, tree::progress::chunk, list::progress::chunk, property-grid::progress::chunk { background: linear-gradient(90deg, var(--dvw-chunk-a), var(--dvw-chunk-b)); border-radius: 7px; opacity: 0.6; }\n"
+    s += "table::progress:disabled, tree::progress:disabled, list::progress:disabled, property-grid::progress:disabled { color: var(--dvw-muted); }\n"
+    s += "table::progress::chunk:disabled, tree::progress::chunk:disabled, list::progress::chunk:disabled, property-grid::progress::chunk:disabled { background: var(--dvw-line); }\n"
+    s += "table::scroll-bar, tree::scroll-bar, list::scroll-bar, property-grid::scroll-bar { background: var(--dvw-bg); padding: 2px; }\n"
+    s += "table::scroll-bar::handle, tree::scroll-bar::handle, list::scroll-bar::handle, property-grid::scroll-bar::handle { background: var(--dvw-thumb); border-radius: 4px; transition: background 140ms ease-out; }\n"
+    s += "table::scroll-bar::handle:hover, tree::scroll-bar::handle:hover, list::scroll-bar::handle:hover, property-grid::scroll-bar::handle:hover { background: var(--dvw-thumb-hi); }\n"
+    s += "table::scroll-bar::handle:pressed, tree::scroll-bar::handle:pressed, list::scroll-bar::handle:pressed, property-grid::scroll-bar::handle:pressed { background: var(--dvw-accent); }\n"
+    # --- end ONO-0477 ---
+    return s
+
+def dvw_sheet(dark: bool = False) -> str:
+    """A complete, light style sheet for the views of this module: `table`,
+    `tree`, `list`, `property-grid`, `column-view`, their parts (`::header`,
+    `::header-cell`, `::row`, `::cell`, `::branch`, `list::item`,
+    `list::section`, `column-view::column`, `column-view::item`) and their
+    states. Load it with `dss_load(dvw_sheet())`. The colours are variables
+    (`--dvw-*`), so an application can load its own `:root` after it.
+    `dark`: the same rules in dark colours."""
+    if dark:
+        return _dvw_vars_dark() + _dvw_rules()
+    return _dvw_vars_light() + _dvw_rules()
+
+def dvw_sheet_dark() -> str:
+    """The same sheet in dark colours: `dvw_sheet(True)` (kept for older
+    callers)."""
+    return dvw_sheet(True)

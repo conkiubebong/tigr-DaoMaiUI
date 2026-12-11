@@ -1,0 +1,4 @@
+
+
+def _dcl_clear(c: int) -> int:
+    return c & 0xFFFFFF

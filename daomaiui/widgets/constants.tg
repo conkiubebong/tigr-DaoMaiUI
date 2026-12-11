@@ -1,0 +1,159 @@
+
+
+# --- end ONO-0451 ---
+
+# ---- results of the button widgets (bit set) ----
+DCL_R_CLICK = 1          # the main action fired
+
+DCL_R_MENU = 2           # the drop-down part was clicked: open the caller's menu
+
+DCL_R_CHECKED = 4        # checkable: the new checked state
+
+# ---- push button options ----
+DCL_BTN_DEFAULT = 1      # the default button: accent ring, Enter fires it while nothing else has focus
+
+DCL_BTN_FLAT = 2         # no face until hovered
+
+DCL_BTN_CHECKABLE = 4    # toggles; the new state is DCL_R_CHECKED in the result
+
+DCL_BTN_MENU = 8         # drop-down arrow attached: a click anywhere returns DCL_R_MENU
+
+DCL_BTN_PRIMARY = 16     # solid accent fill
+
+# ---- tool button options ----
+DCL_TB_ICON_ONLY = 0
+
+DCL_TB_TEXT_BESIDE = 1
+
+DCL_TB_TEXT_UNDER = 2
+
+DCL_TB_TEXT_ONLY = 3
+
+DCL_TB_ARROW = 4         # a small arrow glyph on the button (no separate action)
+
+DCL_TB_CHECKABLE = 8
+
+DCL_TB_AUTORAISE = 16    # no face until hovered
+
+DCL_TB_MENU = 32         # a separate popup part with its own arrow (DCL_R_MENU)
+
+# ---- extra icons (kinds below 20 are dui_kit's DK_ICON_*) ----
+DCL_ICON_STAR = 20
+
+DCL_ICON_STAR_OUTLINE = 21
+
+DCL_ICON_HEART = 22
+
+DCL_ICON_HEART_OUTLINE = 23
+
+DCL_ICON_ARROW_RIGHT = 24
+
+DCL_ICON_ARROW_DOWN = 25
+
+DCL_ICON_ARROW_LEFT = 26
+
+DCL_ICON_ARROW_UP = 27
+
+DCL_ICON_PLAY = 28
+
+DCL_ICON_PAUSE = 29
+
+# ---- standard buttons of `dcl_button_box` (bit set) ----
+DCL_BB_OK = 1
+
+DCL_BB_CANCEL = 2
+
+DCL_BB_YES = 4
+
+DCL_BB_NO = 8
+
+DCL_BB_APPLY = 16
+
+DCL_BB_CLOSE = 32
+
+DCL_BB_SAVE = 64
+
+DCL_BB_DISCARD = 128
+
+DCL_BB_HELP = 256
+
+DCL_BB_RETRY = 512
+
+DCL_ORDER_WINDOWS = 0    # affirmative first, Help last
+
+DCL_ORDER_MAC = 1        # Help first, rejecting buttons before the affirmative ones
+
+# ---- slider options ----
+DCL_SL_VERTICAL = 1
+
+DCL_SL_TICKS = 2
+
+DCL_SL_LABELS = 4        # numbers under the ticks
+
+DCL_SL_BUBBLE = 8        # value bubble while dragging
+
+# ---- scroll bar options ----
+DCL_SB_VERTICAL = 1
+
+DCL_SB_ARROWS = 2
+
+# ---- dial options ----
+DCL_DIAL_WRAP = 1        # a full circle that wraps from hi back to lo
+
+DCL_DIAL_VALUE = 2       # the value as a number in the middle
+
+# ---- label elision ----
+DCL_ELIDE_LEFT = 0
+
+DCL_ELIDE_MIDDLE = 1
+
+DCL_ELIDE_RIGHT = 2
+
+# ---- progress options ----
+DCL_PG_VERTICAL = 1
+
+DCL_PG_INDETERMINATE = 2
+
+DCL_PG_SEGMENTED = 4
+
+DCL_PG_TEXT = 8          # the percentage (or the given text) inside the bar
+
+DCL_PG_THRESHOLD = 16    # fill colour by value: ok, warn from `warn_at`, danger from `danger_at`
+
+# ---- status light states ----
+DCL_LIGHT_OFF = 0
+
+DCL_LIGHT_OK = 1
+
+DCL_LIGHT_WARN = 2
+
+DCL_LIGHT_ERROR = 3
+
+DCL_LIGHT_BUSY = 4       # pulses (asks for frames while it is shown)
+
+# ---- avatar presence ----
+DCL_PRESENCE_NONE = 0
+
+DCL_PRESENCE_ONLINE = 1
+
+DCL_PRESENCE_AWAY = 2
+
+DCL_PRESENCE_BUSY = 3
+
+DCL_PRESENCE_OFFLINE = 4
+
+# ---- sparkline kinds ----
+DCL_SPARK_LINE = 0
+
+DCL_SPARK_AREA = 1
+
+DCL_SPARK_BARS = 2
+
+# ---- divider caption alignment ----
+DCL_ALIGN_LEFT = 0
+
+DCL_ALIGN_CENTER = 1
+
+DCL_ALIGN_RIGHT = 2
+
+DCL_CRUMB_MORE = -2      # `dcl_breadcrumb`: the "..." part was clicked

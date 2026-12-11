@@ -1,0 +1,10 @@
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs.shared_state import _DDL_K_FRESH
+from daomaiui.core.context import Ui
+
+def _ddl_take_fresh(ui: Ui, id: str) -> bool:
+    """True while the dialog still wants to give the keyboard focus to its
+    first widget (the first frames: the panel is clipped to nothing until its
+    height has been measured, so the widget is not registered at once)."""
+    k = _ddl_key(ui, id)
+    return ui.mem_get(k, _DDL_K_FRESH, 0) == 1

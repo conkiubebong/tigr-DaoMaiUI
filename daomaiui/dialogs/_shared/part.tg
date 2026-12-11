@@ -1,0 +1,11 @@
+from daomaiui.dialogs._shared.styled_on import _ddl_styled_on
+from daomaiui.theme.style_sheet import dss_begin, dss_state, dss_styled
+from daomaiui.core.context import Ui
+
+def _ddl_part(ui: Ui, part: str, cls: str, label: str, wid: int, checked: bool) -> bool:
+    """Make the style of the part `dialog::<part>` current; True when a rule
+    styles it. Only while the dialog itself is styled."""
+    if not _ddl_styled_on():
+        return False
+    dss_begin(ui, part, cls, label, wid, dss_state(ui, wid, checked))
+    return dss_styled()

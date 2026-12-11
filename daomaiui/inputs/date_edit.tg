@@ -1,0 +1,459 @@
+from daomaiui.inputs._shared.btn_hit import _din_btn_hit
+from daomaiui.inputs._shared.field_frame import _din_field_frame
+from daomaiui.inputs._shared.is_digit import _din_is_digit
+from daomaiui.inputs._shared.is_letter import _din_is_letter
+from daomaiui.inputs._shared.pad import _din_pad
+from daomaiui.inputs._shared.part_color import _din_part_color
+from daomaiui.inputs._shared.pn import _din_pn
+from daomaiui.inputs._shared.restore_last import _din_restore_last
+from daomaiui.inputs._shared.row_h import _din_row_h
+from daomaiui.inputs._shared.sbegin import _din_sbegin
+from daomaiui.inputs._shared.sbox import _din_sbox
+from daomaiui.inputs._shared.send import _din_send
+from daomaiui.inputs._shared.sfont import _din_sfont
+from daomaiui.inputs._shared.sh import _din_sh
+from daomaiui.inputs._shared.spad import _din_spad
+from daomaiui.inputs._shared.sstate import _din_sstate
+from daomaiui.inputs._shared.sw import _din_sw
+from daomaiui.inputs.calendar import DinCalOpts, din_calendar
+from daomaiui.inputs.constants import DIN_ICON_CALENDAR, DIN_SEC_AMPM, DIN_SEC_LITERAL, DIN_SEC_YEAR, DIN_STATE_ACCEPTABLE
+from daomaiui.inputs.date_time import DinDateFmt, din_date_clamp, din_date_valid, din_datetime, din_datetime_date, din_datetime_secs, din_format_datetime, din_section_range, din_section_set, din_section_text, din_section_value
+from daomaiui.inputs.line_edit import _DIN_MEM_BUF, _DIN_MEM_BUFN, _DIN_MEM_POPUP, _DIN_MEM_POP_FOCUS, _DIN_MEM_PRE, _DIN_MEM_SECTION, _DIN_SLOT_BTN, _DIN_SLOT_SEL, _din_paint_btn_icon
+from daomaiui.theme.style_sheet import DSS_CHECKED, dss_color, dss_rule_count
+from daomaiui.text.labels import dui_hash_str, dui_label_text, dui_text_advance, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_BACKSPACE, DUI_KEY_DELETE, DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_ENTER, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_RIGHT, DUI_KEY_UP, DUI_MOD_ALT
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+class DinDateOpts:
+    """Options of `din_date_edit` / `din_time_edit` / `din_datetime_edit`."""
+
+    fmt: str                 # "" = "dd/MM/yyyy", "HH:mm", "dd/MM/yyyy HH:mm"
+    lo: int                  # earliest date (0: none)
+    hi: int                  # latest date (0: none)
+    tlo: int                 # earliest time of day, seconds (default 0)
+    thi: int                 # latest (default 86399)
+    calendar_popup: bool     # a calendar button (dates only; default True)
+    cal: DinCalOpts          # the popup calendar's options (today, week start, ...)
+    width_pt: int
+
+    section: int             # out: index of the current section
+    changed: bool            # out
+    submitted: bool          # out: Enter
+    focused: bool            # out
+    popup_open: bool         # out
+
+    def __init__(self):
+        self.fmt = ""
+        self.lo = 0
+        self.hi = 0
+        self.tlo = 0
+        self.thi = 86399
+        self.calendar_popup = True
+        self.cal = DinCalOpts()
+        self.width_pt = 0
+        self.section = 0
+        self.changed = False
+        self.submitted = False
+        self.focused = False
+        self.popup_open = False
+
+def din_datetime_clamp(v: int, o: DinDateOpts, has_date: bool, has_time: bool) -> int:
+    dt = din_datetime_date(v)
+    sc = din_datetime_secs(v)
+    if has_date:
+        dt = din_date_clamp(dt, o.lo, o.hi)
+    if has_time:
+        if sc < o.tlo:
+            sc = o.tlo
+        if sc > o.thi:
+            sc = o.thi
+    return din_datetime(dt, sc)
+
+def _din_dt_commit(ui: Ui, wid: int, f: DinDateFmt, tok: int, v: int) -> int:
+    """Apply the digits typed into section `tok` (a short year is
+    20yy) and clear them."""
+    bufn = ui.mem_get(wid, _DIN_MEM_BUFN, 0)
+    if bufn == 0:
+        return v
+    buf = ui.mem_get(wid, _DIN_MEM_BUF, 0)
+    ui.mem_set(wid, _DIN_MEM_BUFN, 0)
+    ui.mem_set(wid, _DIN_MEM_BUF, 0)
+    kind = f.kinds[tok]
+    if kind == DIN_SEC_YEAR and bufn < 4:
+        if buf < 100:
+            buf = 2000 + buf
+    rg = din_section_range(kind, din_datetime_date(v))
+    lo = rg // 10000
+    hi = rg % 10000
+    if buf < lo or buf > hi:
+        return v
+    return din_section_set(kind, buf, din_datetime_date(v), din_datetime_secs(v))
+
+def _din_dt_digit(ui: Ui, wid: int, f: DinDateFmt, tok: int, v: int, digit: int) -> int:
+    """A digit typed into section `tok`. Returns the new value; the
+    section is complete (move on) when the digit count reached its width
+    or no further digit could fit: then `_DIN_MEM_BUFN` is left at -1."""
+    kind = f.kinds[tok]
+    if kind == DIN_SEC_AMPM:
+        return v
+    rg = din_section_range(kind, din_datetime_date(v))
+    lo = rg // 10000
+    hi = rg % 10000
+    width = 2
+    if kind == DIN_SEC_YEAR:
+        width = 4
+    buf = ui.mem_get(wid, _DIN_MEM_BUF, 0)
+    bufn = ui.mem_get(wid, _DIN_MEM_BUFN, 0)
+    if bufn <= 0:
+        ui.mem_set(wid, _DIN_MEM_PRE, v)
+    nb = buf * 10 + digit
+    if bufn > 0 and nb > hi and kind != DIN_SEC_YEAR:
+        nb = digit
+        bufn = 0
+    bufn += 1
+    nv = v
+    if kind != DIN_SEC_YEAR and nb >= lo and nb <= hi:
+        nv = din_section_set(kind, nb, din_datetime_date(v), din_datetime_secs(v))
+    if kind == DIN_SEC_YEAR and bufn == 4 and nb >= 1:
+        nv = din_section_set(kind, nb, din_datetime_date(v), din_datetime_secs(v))
+    done = bufn >= width or nb * 10 > hi
+    if done:
+        ui.mem_set(wid, _DIN_MEM_BUF, 0)
+        ui.mem_set(wid, _DIN_MEM_BUFN, -1)
+    else:
+        ui.mem_set(wid, _DIN_MEM_BUF, nb)
+        ui.mem_set(wid, _DIN_MEM_BUFN, bufn)
+    return nv
+
+def _din_dt_step(f: DinDateFmt, tok: int, v: int, k: int) -> int:
+    """Section `tok` stepped by `k`, wrapping inside the section."""
+    kind = f.kinds[tok]
+    dt = din_datetime_date(v)
+    sc = din_datetime_secs(v)
+    rg = din_section_range(kind, dt)
+    lo = rg // 10000
+    hi = rg % 10000
+    span = hi - lo + 1
+    cv = din_section_value(kind, dt, sc)
+    nv = ((cv - lo + k) % span + span) % span + lo
+    return din_section_set(kind, nv, dt, sc)
+
+def _din_dt_part(tname: str, which: int) -> str:
+    """Part names of a date / time editor (literals: no string is built per frame)."""
+    if tname == "time-edit":
+        if which == 0:
+            return "time-edit::section"
+        return "time-edit::button"
+    if tname == "datetime-edit":
+        if which == 0:
+            return "datetime-edit::section"
+        return "datetime-edit::button"
+    if which == 0:
+        return "date-edit::section"
+    return "date-edit::button"
+
+def _din_dt_edit(ui: Ui, label: str, value: int, fmt: str, o: DinDateOpts, tname: str = "date-edit", cls: str = "") -> int:
+    """The section editor on a packed date-time (din_datetime)."""
+    wid = ui.make_id(label)
+    # --- ONO-0452: the sheet (types `date-edit` `time-edit` `datetime-edit`) ---
+    sty = _din_sbegin(ui, tname, cls, label, wid, 0)
+    psty = sty or dss_rule_count() > 0   # parts apply even when the widget's own box has no rule
+    saved_font = ui.font
+    tcol = ui.style.col_text
+    if sty:
+        tcol = dss_color(ui)
+        saved_font = _din_sfont(ui)
+    shown = dui_label_text(label)
+    font = ui.font
+    tw = dui_text_width(shown, font)
+    th = dui_text_height(font)
+    gap = ui.px(ui.style.spacing_pt)
+    pad = ui.px(ui.style.pad_x_pt)
+    if sty:
+        pad = _din_spad(ui, pad)
+    f = DinDateFmt()
+    f.parse(fmt)
+    secs = f.sections()
+    ns = len(secs)
+    h = _din_row_h(ui)
+    cal_btn = f.has_date and o.calendar_popup
+    cbw = 0
+    if cal_btn:
+        cbw = th + ui.px(10)
+        if cbw > h:
+            cbw = h
+    sample = din_format_datetime(fmt, 20281228, 86399)
+    dw = dui_text_width(sample, font) + 2 * pad + cbw + ui.px(6)
+    if o.width_pt > 0:
+        dw = ui.px(o.width_pt)
+    if sty:
+        dw = _din_sw(ui, dw)
+        h = _din_sh(ui, h)
+    fw = ui.take_width(dw)
+    w = fw
+    if tw > 0:
+        w = fw + gap + tw
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    _din_sbox(ui, sty, x, y, fw, h)
+    ui.interact(wid, x, y, fw - cbw, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hovered = ui.last.hovered
+    focused = ui.last.focused
+    pressed = ui.last.pressed
+    enabled = ui.last.enabled
+    v = din_datetime_clamp(value, o, f.has_date, f.has_time)
+    cur = ui.mem_get(wid, _DIN_MEM_SECTION, 0)
+    if cur >= ns:
+        cur = ns - 1
+    if cur < 0:
+        cur = 0
+    tx = x + pad
+    o.submitted = False
+    pop_name = label + "##calendar"
+    want_open = False
+    if ui.mem_get(wid, _DIN_MEM_BUFN, 0) < 0:
+        ui.mem_set(wid, _DIN_MEM_BUFN, 0)
+    if not focused:
+        if ns > 0:
+            v = _din_dt_commit(ui, wid, f, secs[cur], v)
+    if focused and ns > 0:
+        # a press on a section selects it
+        if ui.press_started and ui.active_id == wid:
+            v = _din_dt_commit(ui, wid, f, secs[cur], v)
+            px = ui.press_x
+            sx = tx
+            best = 0
+            t = 0
+            si = 0
+            dsec = din_datetime_date(v)
+            tsec = din_datetime_secs(v)
+            while t < f.count():
+                piece = din_section_text(f.kinds[t], f.pads[t], f.lits[t], dsec, tsec)
+                pw = dui_text_advance(piece, font)
+                if f.kinds[t] != DIN_SEC_LITERAL:
+                    if px >= sx:
+                        best = si
+                    si += 1
+                sx += pw
+                t += 1
+            cur = best
+        i = 0
+        n = len(ui.key_ev)
+        while i < n:
+            kind = ui.key_ev[i]
+            a = ui.key_ev[i + 1]
+            b = ui.key_ev[i + 2]
+            if kind == 1:
+                if a == DUI_KEY_LEFT:
+                    v = _din_dt_commit(ui, wid, f, secs[cur], v)
+                    if cur > 0:
+                        cur -= 1
+                elif a == DUI_KEY_RIGHT:
+                    v = _din_dt_commit(ui, wid, f, secs[cur], v)
+                    if cur < ns - 1:
+                        cur += 1
+                elif a == DUI_KEY_HOME:
+                    v = _din_dt_commit(ui, wid, f, secs[cur], v)
+                    cur = 0
+                elif a == DUI_KEY_END:
+                    v = _din_dt_commit(ui, wid, f, secs[cur], v)
+                    cur = ns - 1
+                elif a == DUI_KEY_DOWN and (b & DUI_MOD_ALT) != 0:
+                    want_open = cal_btn
+                elif a == DUI_KEY_UP or a == DUI_KEY_DOWN or a == DUI_KEY_PAGE_UP or a == DUI_KEY_PAGE_DOWN:
+                    v = _din_dt_commit(ui, wid, f, secs[cur], v)
+                    k = 1
+                    if a == DUI_KEY_DOWN or a == DUI_KEY_PAGE_DOWN:
+                        k = -1
+                    if a == DUI_KEY_PAGE_UP or a == DUI_KEY_PAGE_DOWN:
+                        k = k * 10
+                    v = _din_dt_step(f, secs[cur], v, k)
+                elif a == DUI_KEY_BACKSPACE or a == DUI_KEY_DELETE:
+                    # the digits typed into the section are dropped
+                    if ui.mem_get(wid, _DIN_MEM_BUFN, 0) > 0:
+                        v = ui.mem_get(wid, _DIN_MEM_PRE, v)
+                    ui.mem_set(wid, _DIN_MEM_BUF, 0)
+                    ui.mem_set(wid, _DIN_MEM_BUFN, 0)
+                elif a == DUI_KEY_ENTER:
+                    v = _din_dt_commit(ui, wid, f, secs[cur], v)
+                    o.submitted = True
+            else:
+                s = ui.key_strs[a]
+                for ch in s:
+                    c = ord(ch)
+                    tk = secs[cur]
+                    if _din_is_digit(c):
+                        v = _din_dt_digit(ui, wid, f, tk, v, c - 48)
+                        if ui.mem_get(wid, _DIN_MEM_BUFN, 0) < 0:
+                            ui.mem_set(wid, _DIN_MEM_BUFN, 0)
+                            if cur < ns - 1:
+                                cur += 1
+                    elif f.kinds[tk] == DIN_SEC_AMPM and (c == 97 or c == 65 or c == 112 or c == 80):
+                        pmv = 0
+                        if c == 112 or c == 80:
+                            pmv = 1
+                        v = din_section_set(DIN_SEC_AMPM, pmv, din_datetime_date(v), din_datetime_secs(v))
+                    elif not _din_is_letter(c):
+                        # a separator moves to the next section
+                        v = _din_dt_commit(ui, wid, f, tk, v)
+                        if cur < ns - 1:
+                            cur += 1
+            i += 3
+        if hovered:
+            wy = ui.take_wheel_y()
+            if wy != 0:
+                v = _din_dt_commit(ui, wid, f, secs[cur], v)
+                kk = 1
+                if wy < 0:
+                    kk = -1
+                v = _din_dt_step(f, secs[cur], v, kk)
+    v = din_datetime_clamp(v, o, f.has_date, f.has_time)
+    ui.mem_set(wid, _DIN_MEM_SECTION, cur)
+    # the calendar button and popup
+    bflags = 0
+    bx = x + fw - cbw
+    if cal_btn:
+        bid = dui_hash_str(wid, "##calbtn")
+        bflags = _din_btn_hit(ui, bid, bx, y, cbw, h)
+        if (bflags & 1) != 0:
+            want_open = True
+    _din_restore_last(ui, wid, x, y, fw, h, hovered, pressed, False, focused, enabled)
+    pid = ui.make_id(pop_name)
+    is_open = ui.popup_id == pid
+    if want_open:
+        if is_open:
+            ui.close_popup()
+            is_open = False
+        elif ui.popup_closed_id != pid:
+            ui.open_popup(pop_name)
+            ui.mem_set(wid, _DIN_MEM_POP_FOCUS, 2)
+            is_open = True
+    was_open = ui.mem_get(wid, _DIN_MEM_POPUP, 0) == 1
+    if was_open and not is_open:
+        # closed (picked, Escape, a press outside): the field gets the focus back
+        ui.request_focus(wid)
+    ui.mem_set(wid, _DIN_MEM_POPUP, 0)
+    # paint the field
+    _din_field_frame(ui, x, y, fw, h, focused or is_open, hovered, DIN_STATE_ACCEPTABLE, False, sty)
+    sec_col = ui.style.col_select
+    sec_txt = tcol
+    if psty:
+        # --- ONO-0452: the current section is the part `<type>::section` ---
+        sst = _din_sstate(ui, wid, 0)
+        if is_open:
+            sst = sst | DSS_CHECKED
+        if focused:
+            sec_col = _din_part_color(ui, _din_dt_part(tname, 0), cls, label, wid, _DIN_SLOT_SEL, sst, True, sec_col)
+    ty = y + (h - th) // 2
+    ui.push_clip(x, y, fw - cbw, h)
+    dsec = din_datetime_date(v)
+    tsec = din_datetime_secs(v)
+    sx = tx
+    t = 0
+    si = 0
+    bufn = ui.mem_get(wid, _DIN_MEM_BUFN, 0)
+    ey = ui.px(2)
+    while t < f.count():
+        piece = din_section_text(f.kinds[t], f.pads[t], f.lits[t], dsec, tsec)
+        is_sec = f.kinds[t] != DIN_SEC_LITERAL
+        if is_sec and focused and si == cur and bufn > 0:
+            piece = _din_pad(ui.mem_get(wid, _DIN_MEM_BUF, 0), bufn)
+        pw = dui_text_advance(piece, font)
+        if is_sec and focused and si == cur:
+            ui.paint_rrect((sx - 1) * 256, (ty - ey) * 256, (pw + 2) * 256, (th + 2 * ey) * 256, 256, sec_col)
+        ui.paint_text(sx, ty, piece, font, tcol)
+        if is_sec:
+            si += 1
+        sx += pw
+        t += 1
+    ui.pop_clip()
+    if cal_btn:
+        _din_paint_btn_icon(ui, DIN_ICON_CALENDAR, bx, y, cbw, h, bflags, _din_pn(psty, _din_dt_part(tname, 1)), cls, label, wid, _DIN_SLOT_BTN)
+    if tw > 0:
+        ui.paint_text(x + fw + gap, ty, shown, font, tcol)
+    _din_restore_last(ui, wid, x, y, fw, h, hovered, pressed, False, focused, enabled)
+    _din_send(ui, sty)
+    ui.font = saved_font
+    if is_open:
+        ui.popup_ax = x
+        ui.popup_ay = y
+        if ui.begin_popup(pop_name):
+            ui.mem_set(wid, _DIN_MEM_POPUP, 1)
+            nd = din_calendar(ui, "##cal", dsec, o.cal, cls)
+            # The focus goes to the calendar once the popup has its size
+            # (in the frame it opens it is measured, and clipped to nothing).
+            pf = ui.mem_get(wid, _DIN_MEM_POP_FOCUS, 0)
+            if pf == 2:
+                ui.mem_set(wid, _DIN_MEM_POP_FOCUS, 1)
+                ui.request_repaint(0)
+            elif pf == 1:
+                ui.mem_set(wid, _DIN_MEM_POP_FOCUS, 0)
+                cal_id = ui.last.id
+                ui.request_focus(cal_id)
+            if o.cal.picked:
+                v = din_datetime_clamp(din_datetime(nd, tsec), o, f.has_date, f.has_time)
+                ui.close_popup()
+            ui.end_popup()
+        _din_restore_last(ui, wid, x, y, fw, h, hovered, pressed, False, focused, enabled)
+    o.popup_open = ui.popup_id == pid
+    o.section = cur
+    o.focused = focused
+    o.changed = v != value
+    if o.changed:
+        ui.request_repaint(0)
+    ui.last.set_changed(o.changed)
+    ui.last.set_submitted(o.submitted)
+    return v
+
+def din_date_edit(ui: Ui, label: str, date: int, o: DinDateOpts, cls: str = "") -> int:
+    """A date field (QDateEdit) on a packed date (yyyymmdd): `d =
+    din_date_edit(ui, "Due", d, o)`. Format `o.fmt` (default "dd/MM/yyyy";
+    "yyyy-MM-dd", "d MMM yyyy", ...). The field is made of sections: click
+    one or move with Left/Right (Home/End; typing a separator moves on);
+    Up/Down step it (PageUp/PageDown by 10; the wheel while hovered and
+    focused), wrapping inside the section; digits type it, moving on when
+    it is full. The value is kept in `o.lo .. o.hi` and the day in its
+    month. The calendar button (or Alt+Down) opens a `din_calendar` popup
+    with `o.cal`'s options; picking a day closes it. A date of 0 shows
+    `o.cal.today` (or 2000-01-01)."""
+    d = date
+    if d == 0 or not din_date_valid(d):
+        d = o.cal.today
+    if d == 0:
+        d = 20000101
+    fmt = o.fmt
+    if fmt == "":
+        fmt = "dd/MM/yyyy"
+    v = _din_dt_edit(ui, label, din_datetime(d, 0), fmt, o, "date-edit", cls)
+    r = din_datetime_date(v)
+    if r == d:
+        o.changed = r != date
+        return date
+    return r
+
+def din_time_edit(ui: Ui, label: str, secs: int, o: DinDateOpts, cls: str = "") -> int:
+    """A time field (QTimeEdit) on seconds since midnight; format `o.fmt`
+    (default "HH:mm"; "HH:mm:ss", "h:mm AP"). Range `o.tlo .. o.thi`.
+    Editing as `din_date_edit`; no popup."""
+    fmt = o.fmt
+    if fmt == "":
+        fmt = "HH:mm"
+    v = _din_dt_edit(ui, label, din_datetime(19700101, secs), fmt, o, "time-edit", cls)
+    return din_datetime_secs(v)
+
+def din_datetime_edit(ui: Ui, label: str, value: int, o: DinDateOpts, cls: str = "") -> int:
+    """A date-and-time field (QDateTimeEdit) on a packed date-time
+    (din_datetime(date, secs)); format `o.fmt` (default "dd/MM/yyyy
+    HH:mm"). The date is kept in `o.lo .. o.hi`, the time of day in
+    `o.tlo .. o.thi`. Editing and the popup as `din_date_edit`."""
+    fmt = o.fmt
+    if fmt == "":
+        fmt = "dd/MM/yyyy HH:mm"
+    v = value
+    if not din_date_valid(din_datetime_date(v)):
+        d0 = o.cal.today
+        if d0 == 0:
+            d0 = 20000101
+        v = din_datetime(d0, 0)
+    return _din_dt_edit(ui, label, v, fmt, o, "datetime-edit", cls)

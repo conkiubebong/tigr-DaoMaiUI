@@ -1,0 +1,8 @@
+from daomaiui.core.context import Ui
+
+def _ddl_pt(ui: Ui, px: int) -> int:
+    """Pixels to points at the current scale (rounded up)."""
+    s = ui.scale_permille
+    if s < 1:
+        s = 1000
+    return (px * 1000 + s - 1) // s

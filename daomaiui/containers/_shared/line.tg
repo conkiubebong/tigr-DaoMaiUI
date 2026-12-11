@@ -1,0 +1,6 @@
+from daomaiui.core.context import Ui
+
+def _dct_line(ui: Ui) -> int:
+    if ui.style.kit_look:
+        return ui.style.col_line
+    return ui.style.col_border

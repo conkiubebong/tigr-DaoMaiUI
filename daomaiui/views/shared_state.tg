@@ -1,0 +1,36 @@
+
+
+_DVW_TABLE = 0
+
+_DVW_TREE = 1
+
+_DVW_LIST = 2
+
+_DVW_PROPS = 3
+
+_DVW_BIG = 1099511627776     # 1 << 40: "every row / column" in a selection range
+
+_DVW_OP = 5                  # selection op: r0, c0, r1, c1, mode (1 select, 0 deselect)
+
+_DVW_OPEN = 1                # tree node flags
+
+_DVW_KIDS = 2
+
+_DVW_ASKED = 4
+
+_DVW_ALL = 8                 # "*": open this branch to the bottom
+
+# --- ONO-0477: the parts painted in many cells (`::check`, `::progress`,
+# `::progress::chunk`) are resolved once per frame and state into `v.pc`
+# (8 states each: bit 0 :checked, bit 1 :hover, bit 2 :disabled), then every
+# cell paints with `dss_use`: no look-up per cell, no motion row per cell
+# (so no transitions on these parts). ---
+_DVW_PC_CHECK = 0
+
+_DVW_PC_PROG = 8
+
+_DVW_PC_CHUNK = 16
+
+_DVW_PC_N = 24
+
+_DVW_HEX = "0123456789ABCDEF"

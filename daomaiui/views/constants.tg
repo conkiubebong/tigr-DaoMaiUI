@@ -1,0 +1,49 @@
+
+
+# --- end ONO-0477 ---
+
+# Sort indicator of a header column.
+DVW_SORT_NONE = 0
+
+DVW_SORT_ASC = 1
+
+DVW_SORT_DESC = 2
+
+# Cell kinds (a column's kind decides its default alignment; the cell helper
+# the caller uses decides what is painted).
+DVW_CELL_TEXT = 0
+
+DVW_CELL_NUMBER = 1      # right-aligned
+
+DVW_CELL_CHECK = 2
+
+DVW_CELL_PROGRESS = 3
+
+DVW_CELL_CUSTOM = 4      # the caller paints into v.cell_x/y/w/h
+
+# What a click selects (`v.select_mode`).
+DVW_SELECT_CELLS = 0
+
+DVW_SELECT_ROWS = 1
+
+DVW_SELECT_COLUMNS = 2
+
+# How many items may be selected (`v.selection`).
+DVW_SELECTION_NONE = 0
+
+DVW_SELECTION_SINGLE = 1
+
+DVW_SELECTION_EXTENDED = 2
+
+# Where a dragged tree node lands relative to the target node.
+DVW_DROP_BEFORE = 0
+
+DVW_DROP_ONTO = 1
+
+DVW_DROP_AFTER = 2
+
+DVW_ROOT = -1            # the key `dvw_tree_ask` reports for the top level
+
+DVW_KEY_F2 = 302         # DUI_KEY_F1 + 1
+
+DVW_TYPEAHEAD_MS = 1000  # type-ahead buffer is forgotten after this pause

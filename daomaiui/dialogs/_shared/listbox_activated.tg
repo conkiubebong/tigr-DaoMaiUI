@@ -1,0 +1,5 @@
+from daomaiui.core.context import Ui
+
+def _ddl_listbox_activated(ui: Ui, label: str) -> bool:
+    lid = ui.make_id(label)
+    return ui.mem_get(lid, 9200, 0) == 1

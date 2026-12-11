@@ -1,0 +1,47 @@
+from daomaiui.views._shared.edit_commit import _dvw_edit_commit
+from daomaiui.views._shared.paint_text import _dvw_paint_text
+from daomaiui.views.model import DvwView
+from daomaiui.text.labels import dui_text_height
+from daomaiui.core.types import DUI_KEY_ESCAPE
+from daomaiui.core.context import Ui
+
+def _dvw_run_editor(ui: Ui, v: DvwView, value: str) -> str:
+    """The in-place editor over the cell. Returns the committed text on the
+    frame of the commit, else `value`."""
+    v.edit_seen = True
+    txt = v.edit_text
+    first = v.edit_new
+    if first:
+        txt = value
+        if v.edit_use_init:
+            txt = v.edit_init
+        v.edit_text = txt
+        ui.request_focus(v.edit_id)
+    elif ui.focus_id == v.edit_id and ui.key_count(DUI_KEY_ESCAPE) > 0:
+        ui.take_cancel()
+        v.editing = False
+        v.edit_cancelled = True
+        ui.request_focus(v.vid)
+        ui.request_repaint(0)
+        _dvw_paint_text(ui, v, value, v.cell_align)
+        return value
+    rh = dui_text_height(ui.font) + 2 * ui.px(ui.style.pad_y_pt)
+    if ui.style.kit_look:
+        rh = ui.px(ui.style.control_h_pt)
+    ey = v.cell_y + (v.cell_h - rh) // 2
+    ui.push_clip(v.cell_x, v.cell_y, v.cell_w, v.cell_h)
+    ui.begin_at(v.cell_x, ey, v.cell_w)
+    ui.next_w = v.cell_w
+    nt = ui.text_edit(v.edit_label, txt)
+    submitted = ui.last.submitted
+    if first and v.edit_use_init:
+        n = len(nt)
+        ui.edit.set_cursor(n, False)
+    ui.end_at()
+    ui.pop_clip()
+    v.edit_text = nt
+    v.edit_new = False
+    if submitted:
+        _dvw_edit_commit(ui, v, nt, True)
+        return nt
+    return value

@@ -1,0 +1,59 @@
+from daomaiui.views._shared.bg_col import _dvw_bg_col
+from daomaiui.views._shared.clamp_scroll import _dvw_clamp_scroll
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.scroll_into_view import _dvw_scroll_into_view
+from daomaiui.views._shared.sticky import _dvw_sticky
+from daomaiui.views._shared.tree_rebuild import _dvw_tree_rebuild
+from daomaiui.views.model import DvwView
+from daomaiui.core.context import Ui
+
+def _dvw_layout_rows(ui: Ui, v: DvwView):
+    """First `*_next` of the frame: the visible rows and columns, after the
+    frame's input, the tree's asks and the type-ahead."""
+    if _dvw_is_tree(v):
+        if v.t_dirty and not v.asking:
+            _dvw_tree_rebuild(v)
+            ui.request_repaint(0)
+        v.n_rows = len(v.t_vis)
+        v.n_flat = v.n_rows
+    ch = v.n_flat * v.row_h
+    if ch != v.content_h:
+        v.content_h = ch
+        ui.request_repaint(0)
+    if v.scroll_to_cur:
+        _dvw_scroll_into_view(v)
+        v.scroll_to_cur = False
+    _dvw_clamp_scroll(v)
+    f0 = v.scroll_y // v.row_h
+    f1 = (v.scroll_y + v.bh - 1) // v.row_h + 1
+    if f1 > v.n_flat:
+        f1 = v.n_flat
+    if f0 > f1:
+        f0 = f1
+    v.row_first = f0
+    v.row_last = f1
+    slots: list[int] = []
+    n = len(v.c_log)
+    sticky = _dvw_sticky(v)
+    k = 0
+    if sticky:
+        k = 1
+    left = v.bx
+    if sticky:
+        left = v.bx + v.c_w[0]
+    while k < n:
+        sx = v.bx + v.c_x[k] - v.scroll_x
+        if sx + v.c_w[k] > left and sx < v.bx + v.bw:
+            slots.append(k)
+        k += 1
+    if sticky:
+        slots.append(0)
+    v.it_slots = slots
+    v.it_flat = f0
+    v.it_k = 0
+    v.it_on = True
+    v.it_clip = 0
+    v.it_sticky_done = False
+    bg = _dvw_bg_col(ui)
+    if not v.sty_bg:
+        ui.draw.rect(v.bx, v.by, v.bw, v.bh, bg, 0)

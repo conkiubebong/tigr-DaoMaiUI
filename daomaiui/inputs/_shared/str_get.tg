@@ -1,0 +1,10 @@
+from daomaiui.inputs.line_edit import _DIN_STRS
+
+def _din_str_get(wid: int) -> str:
+    i = 0
+    n = len(_DIN_STRS.ids)
+    while i < n:
+        if _DIN_STRS.ids[i] == wid:
+            return _DIN_STRS.vals[i]
+        i += 1
+    return ""

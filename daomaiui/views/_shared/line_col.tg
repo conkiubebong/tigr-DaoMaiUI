@@ -1,0 +1,7 @@
+from daomaiui.render.paint import dui_color_fade
+from daomaiui.core.context import Ui
+
+def _dvw_line_col(ui: Ui) -> int:
+    if ui.style.kit_look:
+        return ui.style.col_line
+    return dui_color_fade(ui.style.col_border, 600)

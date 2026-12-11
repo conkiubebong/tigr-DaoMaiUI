@@ -1,0 +1,91 @@
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.widgets._shared.star import _dcl_star
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_state, dss_widget
+from daomaiui.render.paint import dui_color_with_alpha
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ----------------------------------------------------------------- rating ---
+
+def dcl_rating(ui: Ui, label: str, value: int, stars: int, half: bool, cls: str = "") -> int:
+    """A star rating. `value` counts steps: whole stars, or (with `half`)
+    half stars, so 0 .. `stars` or 0 .. 2 x `stars`. Hovering previews the
+    value under the pointer, a click sets it (a click on the value already
+    set clears it), Left/Right with focus step, Home clears, End is the
+    maximum. Returns the value."""
+    wid = ui.make_id(label)
+    per = 1
+    if half:
+        per = 2
+    top = stars * per
+    sz = ui.px(22)
+    gap = ui.px(3)
+    w = stars * sz + (stars - 1) * gap
+    ui.allocate(w, sz)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `rating` (its box; `color` fills the stars) ---
+    sty = dss_widget(ui, "rating", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        dss_box_begin(ui, x, y, w, sz)
+    # --- end ONO-0451 ---
+    ui.interact(wid, x, y, w, sz, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hov = ui.last.hovered
+    # the value under the pointer
+    under = 0
+    if hov or ui.last.pressed:
+        rel = ui.pointer_x - x
+        idx = rel // (sz + gap)
+        if idx < 0:
+            idx = 0
+        if idx > stars - 1:
+            idx = stars - 1
+        inner = rel - idx * (sz + gap)
+        under = (idx + 1) * per
+        if half and inner < sz // 2:
+            under = idx * per + 1
+    v = value
+    if ui.last.clicked and under > 0 and ui.pointer_x >= x and ui.pointer_x < x + w:
+        if under == value:
+            v = 0
+        else:
+            v = under
+    if ui.last.focused:
+        v = v + ui.key_count(DUI_KEY_RIGHT) + ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT) - ui.key_count(DUI_KEY_DOWN)
+        if ui.key_count(DUI_KEY_HOME) > 0:
+            v = 0
+        if ui.key_count(DUI_KEY_END) > 0:
+            v = top
+    v = _dcl_clamp(v, 0, top)
+    shown = v
+    preview = False
+    if hov and under > 0:
+        shown = under
+        preview = True
+    fillc = ui.style.col_warn
+    if sty:
+        fillc = dss_color_or(fillc)  # ONO-0451
+    if preview:
+        fillc = dui_color_with_alpha(fillc, 170)
+    i = 0
+    while i < stars:
+        sx = x + i * (sz + gap)
+        scx = sx * 256 + sz * 128
+        scy = y * 256 + sz * 128
+        ro = (sz * 128 * 95) // 100
+        filled = shown - i * per
+        _dcl_star(ui, scx, scy, ro, 0, ui.style.col_border)
+        if filled >= per:
+            _dcl_star(ui, scx, scy, ro, fillc, fillc)
+        elif filled > 0:
+            ui.push_clip(sx, y, sz // 2, sz)
+            _dcl_star(ui, scx, scy, ro, fillc, fillc)
+            ui.pop_clip()
+        i += 1
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    else:
+        ui.focus_ring()
+    chg = v != value
+    ui.last.set_changed(chg)
+    return v

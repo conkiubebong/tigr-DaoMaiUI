@@ -1,0 +1,148 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.cls import _dct_cls
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.region_close import _dct_region_close
+from daomaiui.containers._shared.region_open import _dct_region_open
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.side_name import _dct_side_name
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers.constants import DCT_LAYER_DRAWER, DCT_SIDE_BOTTOM, DCT_SIDE_LEFT, DCT_SIDE_RIGHT, DCT_SIDE_TOP
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_M_DRAWER
+from daomaiui.render.animation import dui_color_alpha, dui_lerp
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_content_h, dss_content_w, dss_content_x, dss_content_y
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, DUI_SHADOW_POPUP, Ui
+
+# -------------------------------------------------------------- drawer ---
+
+def dct_drawer_open(ui: Ui, label: str):
+    """Open drawer `label` (submitted with `dct_drawer_begin`)."""
+    did = ui.make_id(label)
+    if ui.mem_get(did, _DCT_K_A, 0) == 0:
+        ui.mem_set(did, _DCT_K_A, 1)
+        ui.request_repaint(0)
+
+def dct_drawer_close(ui: Ui, label: str):
+    did = ui.make_id(label)
+    if ui.mem_get(did, _DCT_K_A, 0) != 0:
+        ui.mem_set(did, _DCT_K_A, 0)
+        ui.request_repaint(0)
+
+def dct_drawer_is_open(ui: Ui, label: str) -> bool:
+    return ui.mem_get(ui.make_id(label), _DCT_K_A, 0) != 0
+
+def dct_drawer_begin(ui: Ui, label: str, side: int, size_pt: int, cls: str) -> bool:
+    """A drawer: a panel `size_pt` wide (high for top / bottom) that slides
+    in over the content from `side` while open, above a scrim that takes
+    the pointer. Escape (when nothing above it takes it), or a press on the
+    scrim, closes it; so does `dct_drawer_close`. True while it is shown
+    (open or sliding out): submit its content and call `dct_drawer_end`.
+    Submit it at the top level (it lies on its own layer, above windows and
+    below modals and popups). Sizing: exact."""
+    did = ui.make_id(label)
+    is_open = ui.mem_get(did, _DCT_K_A, 0) != 0
+    if is_open and ui.take_cancel():
+        is_open = False
+        ui.mem_set(did, _DCT_K_A, 0)
+        ui.request_repaint(0)
+    t = ui.animate_bool(ui.anim_id(did, 1), is_open, ui.style.anim_ms + ui.style.anim_ms // 2)
+    if t == 0 and not is_open:
+        return False
+    sw = ui.screen_w
+    sh = ui.screen_h
+    size = ui.px(size_pt)
+    vertical = side == DCT_SIDE_TOP or side == DCT_SIDE_BOTTOM
+    lim = sw
+    if vertical:
+        lim = sh
+    if size > lim:
+        size = lim
+    shown = dui_lerp(0, size, t)
+    x = 0
+    y = 0
+    w = size
+    h = sh
+    if side == DCT_SIDE_LEFT:
+        x = shown - size
+    elif side == DCT_SIDE_RIGHT:
+        x = sw - shown
+    elif side == DCT_SIDE_TOP:
+        w = sw
+        h = size
+        y = shown - size
+    else:
+        w = sw
+        h = size
+        y = sh - shown
+    ui.begin_layer(DCT_LAYER_DRAWER, did)
+    scrim = dui_hash_str(did, "##scrim")
+    ui.interact(scrim, 0, 0, sw, sh, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    if is_open and ui.last.press_began:
+        ui.mem_set(did, _DCT_K_A, 0)
+        ui.request_repaint(0)
+    # --- ONO-0453: `drawer::scrim` and `drawer` (classes `left right top bottom`)
+    dcls = _dct_cls(cls, _dct_side_name(side))
+    if _dct_style(ui, "drawer::scrim", dcls, label, scrim, 0):
+        at = ui.draw.size()
+        dss_box_begin(ui, 0, 0, sw, sh)
+        dss_box_end(ui)
+        if t < 1000:
+            ui.draw.fade_range(at, ui.draw.size(), t)
+    else:
+        sc = dui_color_alpha(ui.style.col_scrim, t)
+        _dct_rect(ui, 0, 0, sw, sh, sc)
+    dsty = _dct_style(ui, "drawer", dcls, label, did, _dct_st(ui, did, False))
+    rx = x
+    ry = y
+    rw = w
+    rh = h
+    if dsty:
+        dss_box_begin(ui, x, y, w, h)
+        rx = dss_content_x()
+        ry = dss_content_y()
+        rw = dss_content_w()
+        rh = dss_content_h()
+    ui.interact(dui_hash_str(did, "##body"), x, y, w, h, DUI_SENSE_HOVER)
+    if not dsty:
+        ui.paint_shadow_preset(x * 256, y * 256, w * 256, h * 256, 0, DUI_SHADOW_POPUP, True)
+        fill = ui.style.col_panel
+        if ui.style.kit_look:
+            fill = ui.style.col_modal
+        _dct_rect(ui, x, y, w, h, fill)
+        pad = ui.px(ui.style.margin_pt)
+        rx = x + pad
+        ry = y + pad
+        rw = w - 2 * pad
+        rh = h - 2 * pad
+    _dct_scope_begin("drawer", dcls, label)
+    old = _dct_region_open(ui, rx, ry, rw, rh, True)
+    ui.push_id_int(did)
+    dsb = 0
+    if dsty:
+        dsb = 1
+    rec: list[int] = [did, old, x, y, w, h, dsb]
+    _dct_push(ui, rec, _DCT_M_DRAWER)
+    return True
+
+def dct_drawer_end(ui: Ui):
+    d = _dct_base(ui, _DCT_M_DRAWER)
+    did = _dct_g(ui, d)
+    old = _dct_g(ui, d + 1)
+    x = _dct_g(ui, d + 2)
+    y = _dct_g(ui, d + 3)
+    w = _dct_g(ui, d + 4)
+    h = _dct_g(ui, d + 5)
+    dsb = _dct_g(ui, d + 6)
+    _dct_drop(ui, _DCT_M_DRAWER)
+    ui.pop_id()
+    _dct_region_close(ui, old, True)
+    _dct_scope_end()
+    if dsb != 0:
+        dss_box_end(ui)
+    ui.end_layer()
+    ui.last.reset(did, x, y, w, h)

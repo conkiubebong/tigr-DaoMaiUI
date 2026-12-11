@@ -1,0 +1,145 @@
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_HOVER, DSS_PRESSED, DSS_WIDTH, dss_box_begin, dss_box_end, dss_box_fx, dss_color_or, dss_fit_h, dss_fit_w, dss_size_or, dss_state, dss_widget
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, DUI_SHADOW_KNOB, Ui
+
+# --- ONO-0451: the parts of a horizontal slider drawn by the sheet ---
+def dk_slider_parts(ui: Ui, cls: str, label: str, wid: int, groove: str, fill: str, handle: str, x: int, y: int, w: int, h: int, kc: int, kd: int, state: int):
+    """Groove, fill and handle of a horizontal slider in the pixel box
+    (x, y, w, h) whose knob centre is `kc` (24.8, absolute) and default
+    diameter `kd` pixels: each is the part named (`slider::groove`,
+    `slider::fill`, `slider::handle`, ids `anim_id(wid, 11..13)`) when the
+    sheet styles it, else the kit's look. The groove is the part's `height`
+    high (default `style.slider_track_pt`), centred; the fill runs from its
+    start to the knob; the handle is `width` x `height` (default `kd`)."""
+    tk = ui.px(ui.style.slider_track_pt)
+    gid = ui.anim_id(wid, 11)
+    if dss_widget(ui, groove, cls, label, gid, state):
+        gh = dss_size_or(ui, DSS_HEIGHT, tk)
+        dss_box_begin(ui, x, y + (h - gh) // 2, w, gh)
+        dss_box_end(ui)
+        tk = gh
+    else:
+        ty = (y + (h - tk) // 2) * 256
+        ui.paint_rrect(x * 256, ty, w * 256, tk * 256, tk * 128, ui.style.col_border)
+    fid = ui.anim_id(wid, 12)
+    fw = kc - x * 256
+    if fw < 0:
+        fw = 0
+    if dss_widget(ui, fill, cls, label, fid, state):
+        fh = dss_size_or(ui, DSS_HEIGHT, tk)
+        dss_box_fx(ui, x * 256, (y * 2 + h - fh) * 128, fw, fh * 256)
+        dss_box_end(ui)
+    else:
+        ty2 = (y + (h - tk) // 2) * 256
+        ui.paint_rrect(x * 256, ty2, fw, tk * 256, tk * 128, ui.style.col_accent)
+    hid = ui.anim_id(wid, 13)
+    cy = y * 256 + h * 128
+    if dss_widget(ui, handle, cls, label, hid, state):
+        hw = dss_size_or(ui, DSS_WIDTH, kd)
+        hh = dss_size_or(ui, DSS_HEIGHT, kd)
+        dss_box_fx(ui, kc - hw * 128, cy - hh * 128, hw * 256, hh * 256)
+        dss_box_end(ui)
+    else:
+        ui.paint_shadow_preset(kc - kd * 128, cy - kd * 128, kd * 256, kd * 256, kd * 128, DUI_SHADOW_KNOB, True)
+        ui.paint_circle(kc, cy, kd * 128, 0xFFFFFFFF)
+        dot = ui.px(ui.style.slider_dot_pt) * 128
+        if (state & (DSS_HOVER | DSS_PRESSED)) != 0:
+            dot = dot + 96
+        ui.paint_circle(kc, cy, dot, ui.style.col_accent)
+
+# --- end ONO-0451 ---
+
+
+def dk_step_slider(ui: Ui, label: str, idx: int, steps: int, cls: str = "") -> int:
+    """Step slider: a 4 px track, accent up to the knob, a dot per step, a
+    white knob with the knob shadow and an accent centre. Drag or click to
+    pick a step (the knob glides to it), Left/Right with focus. Width
+    `style.slider_w_pt` unless `ui.set_next_width`. Returns the step.
+    [ONO-0451] Sheet type `step-slider`, parts `step-slider::groove`,
+    `::fill`, `::handle` (see `dk_slider_parts`); the step dots stay."""
+    wid = ui.make_id(label)
+    h = ui.px(ui.style.slider_h_pt)
+    dw = ui.px(ui.style.slider_w_pt)
+    # --- ONO-0451 ---
+    st0 = dss_state(ui, wid, False)
+    sty = dss_widget(ui, "step-slider", cls, label, wid, st0)
+    if sty:
+        h = dss_fit_h(ui, 0, h)
+        dw = dss_fit_w(ui, 0, dw)
+    # --- end ONO-0451 ---
+    w = ui.take_width(dw)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    if sty:
+        dss_box_begin(ui, x, y, w, h)        # ONO-0451
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    kd = ui.px(ui.style.slider_knob_pt)
+    x0 = x + kd // 2
+    span = w - kd
+    v = idx
+    if ui.last.pressed and steps > 1 and span > 0:
+        rel = ui.pointer_x - x0
+        if rel < 0:
+            rel = 0
+        if rel > span:
+            rel = span
+        v = (rel * (steps - 1) + span // 2) // span
+    if ui.last.focused:
+        v = v + ui.key_count(DUI_KEY_RIGHT) + ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT) - ui.key_count(DUI_KEY_DOWN)
+    if v < 0:
+        v = 0
+    if v > steps - 1:
+        v = steps - 1
+    target = 0
+    if steps > 1:
+        target = (span * v * 256) // (steps - 1)
+    a1 = ui.anim_id(wid, 1)
+    kxo = ui.animate_value(a1, target, ui.style.anim_fast_ms)
+    kc = x0 * 256 + kxo
+    # --- ONO-0451 ---
+    if sty:
+        dot_c = dss_color_or(ui.style.col_text_dim)
+        dk_slider_parts(ui, cls, label, wid, "step-slider::groove", "step-slider::fill", "step-slider::handle", x, y, w, h, kc, kd, st0)
+        cyd = y * 256 + h * 128
+        j = 0
+        while j < steps:
+            sxd = x0 * 256
+            if steps > 1:
+                sxd = x0 * 256 + (span * j * 256) // (steps - 1)
+            far = sxd - kc
+            if far < 0:
+                far = 0 - far
+            if far > kd * 128 + 256:
+                ui.paint_circle(sxd, cyd, 256, dot_c)
+            j += 1
+        dss_box_end(ui)
+        chg0 = v != idx
+        ui.last.set_changed(chg0)
+        return v
+    # --- end ONO-0451 ---
+    tk = ui.px(ui.style.slider_track_pt)
+    ty = (y + (h - tk) // 2) * 256
+    cy = y * 256 + h * 128
+    ui.paint_rrect(x * 256, ty, w * 256, tk * 256, tk * 128, ui.style.col_border)
+    ui.paint_rrect(x * 256, ty, kc - x * 256, tk * 256, tk * 128, ui.style.col_accent)
+    i = 0
+    while i < steps:
+        sx = x0 * 256
+        if steps > 1:
+            sx = x0 * 256 + (span * i * 256) // (steps - 1)
+        col = ui.style.col_text_dim
+        if sx <= kc:
+            col = ui.style.col_on_accent
+        ui.paint_circle(sx, cy, 256, col)
+        i += 1
+    ui.paint_shadow_preset(kc - kd * 128, cy - kd * 128, kd * 256, kd * 256, kd * 128, DUI_SHADOW_KNOB, True)
+    ui.paint_circle(kc, cy, kd * 128, 0xFFFFFFFF)
+    dot = ui.px(ui.style.slider_dot_pt) * 128
+    if ui.last.hovered or ui.last.pressed:
+        dot = dot + 96
+    ui.paint_circle(kc, cy, dot, ui.style.col_accent)
+    ui.focus_ring()
+    chg = v != idx
+    ui.last.set_changed(chg)
+    return v

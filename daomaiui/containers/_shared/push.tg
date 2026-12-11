@@ -1,0 +1,10 @@
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------ helpers ---
+
+def _dct_push(ui: Ui, vals: list[int], mark: int):
+    for v in vals:
+        ui.lay_stack.append(v)
+    n = len(vals)
+    ui.lay_stack.append(n)
+    ui.lay_stack.append(mark)

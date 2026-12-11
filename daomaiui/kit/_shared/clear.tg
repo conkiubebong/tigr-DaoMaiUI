@@ -1,0 +1,5 @@
+
+
+def _dk_clear(c: int) -> int:
+    """`c` with alpha 0 (a transparent start for a colour animation)."""
+    return c & 0xFFFFFF

@@ -1,0 +1,8 @@
+from daomaiui.views._shared.slot_of import _dvw_slot_of
+from daomaiui.views.model import DvwView
+
+def _dvw_col_editable(v: DvwView, col: int) -> bool:
+    k = _dvw_slot_of(v, col)
+    if k < 0:
+        return False
+    return v.c_edit[k] != 0

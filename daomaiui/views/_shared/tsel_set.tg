@@ -1,0 +1,11 @@
+from daomaiui.views.model import DvwView
+
+def _dvw_tsel_set(v: DvwView, node: int, on: bool):
+    if node < 0 or node >= len(v.t_sel):
+        return
+    if on:
+        if v.t_sel[node] == 0:
+            v.t_sel[node] = 1
+            v.t_sel_list.append(node)
+    else:
+        v.t_sel[node] = 0

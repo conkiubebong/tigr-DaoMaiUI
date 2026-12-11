@@ -1,0 +1,8 @@
+
+
+def _ddl_cls(kind: str, cls: str) -> str:
+    """The class list of a dialog: its kind, then the caller's classes (no
+    allocation when `cls` is empty)."""
+    if cls == "":
+        return kind
+    return kind + " " + cls

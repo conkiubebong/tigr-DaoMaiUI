@@ -1,0 +1,5 @@
+from daomaiui.dialogs._shared.footer_ex import _ddl_footer_ex
+from daomaiui.core.context import Ui
+
+def _ddl_footer(ui: Ui, id: str, buttons: int, default_btn: int, disabled: int, focus_default: bool, cls: str) -> int:
+    return _ddl_footer_ex(ui, id, buttons, default_btn, disabled, focus_default, "", cls)

@@ -1,0 +1,6 @@
+
+
+def _dct_upper(c: int) -> int:
+    if c >= 97 and c <= 122:
+        return c - 32
+    return c

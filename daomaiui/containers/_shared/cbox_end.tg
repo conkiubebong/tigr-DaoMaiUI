@@ -1,0 +1,12 @@
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers.shared_state import _DCT_K_CH
+from daomaiui.theme.style_sheet import dss_box_end
+from daomaiui.core.context import Ui
+
+def _dct_cbox_end(ui: Ui, wid: int, x: int, y: int, w: int, h: int):
+    ui.pop_layout_measure()
+    ch = ui.ah
+    dss_box_end(ui)
+    _dct_mem_store(ui, wid, _DCT_K_CH, ch)
+    ui.allocate(w, h)
+    ui.last.reset(wid, x, y, w, h)

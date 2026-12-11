@@ -1,0 +1,7 @@
+from daomaiui.theme.style_sheet import dss_box_begin
+from daomaiui.core.context import Ui
+
+def _din_sbox(ui: Ui, sty: bool, x: int, y: int, w: int, h: int):
+    """Paint the box of the current style (before `interact`)."""
+    if sty:
+        dss_box_begin(ui, x, y, w, h)

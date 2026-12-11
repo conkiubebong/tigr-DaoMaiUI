@@ -1,0 +1,11 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_OP
+
+def _dvw_sel_truncate(v: DvwView, n_ops: int):
+    keep: list[int] = []
+    i = 0
+    n = n_ops * _DVW_OP
+    while i < n and i < len(v.sel_ops):
+        keep.append(v.sel_ops[i])
+        i += 1
+    v.sel_ops = keep

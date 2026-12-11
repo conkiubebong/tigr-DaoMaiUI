@@ -1,0 +1,5 @@
+from daomaiui.theme.style_sheet import dss_rule_count, dss_scope_begin
+
+def _dct_scope_begin(type_name: str, cls: str, label: str):
+    if dss_rule_count() > 0:
+        dss_scope_begin(type_name, cls, label, 0)

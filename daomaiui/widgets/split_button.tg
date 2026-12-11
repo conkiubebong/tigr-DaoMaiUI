@@ -1,0 +1,76 @@
+from daomaiui.widgets._shared.content import _dcl_content
+from daomaiui.widgets._shared.face4 import _dcl_face4
+from daomaiui.widgets._shared.menu_sheet import _dcl_menu_sheet
+from daomaiui.widgets.constants import DCL_R_CLICK, DCL_R_MENU
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_fit_h, dss_fit_w, dss_font_or, dss_state, dss_widget
+from daomaiui.kit.constants import DK_ICON_NONE
+from daomaiui.text.labels import dui_label_text, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+def dcl_split_button(ui: Ui, label: str, icon: int, primary: bool, cls: str = "") -> int:
+    """A split button: the main action and an arrow part that opens a menu.
+    Returns DCL_R_CLICK for the main part, DCL_R_MENU for the arrow part (Down
+    with focus too), 0 otherwise; `ui.last` is the whole button."""
+    wid = ui.make_id(label)
+    text = dui_label_text(label)
+    font = ui.font_of(ui.style.font_button_pt, False)
+    tw = dui_text_width(text, font)
+    isz = ui.px(ui.style.font_button_pt + 2)
+    gap = ui.px(ui.style.icon_gap_pt)
+    h = ui.px(ui.style.control_h_pt)
+    padx = ui.px(ui.style.pad_x_pt)
+    iw = 0
+    if icon != DK_ICON_NONE:
+        iw = isz
+        if tw > 0:
+            iw = isz + gap
+    aw = ui.px(24)
+    w0 = tw + iw + 2 * padx + aw
+    # --- ONO-0451 ---
+    scls = cls
+    if len(cls) == 0 and primary:
+        scls = "primary"
+    sty = dss_widget(ui, "split-button", scls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        font = dss_font_or(ui, font)
+        tw = dui_text_width(text, font)
+        w0 = dss_fit_w(ui, tw + iw, w0 - aw) + aw
+        h = dss_fit_h(ui, dui_text_height(font), h)
+    # --- end ONO-0451 ---
+    w = ui.take_width(w0)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    mw = w - aw
+    if sty:
+        dss_box_begin(ui, x, y, mw, h)       # ONO-0451
+    ui.interact(wid, x, y, mw, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    fired = ui.last.clicked
+    menu_key = ui.last.focused and ui.key_count(DUI_KEY_DOWN) > 0
+    on_state = 0
+    if primary:
+        on_state = 1
+    r = ui.px(ui.style.radius_pt) * 256
+    # --- ONO-0451 ---
+    fg = 0
+    if sty:
+        fg0 = ui.style.col_text
+        if primary:
+            fg0 = ui.style.col_on_accent
+        fg = dss_color_or(fg0)
+        _dcl_content(ui, dss_content_x(), dss_content_y(), dss_content_w(), dss_content_h(), text, icon, font, fg, False)
+        dss_box_end(ui)
+    else:
+        # --- end ONO-0451 ---
+        fg = _dcl_face4(ui, wid, x, y, mw, h, r, 0, 0, r, False, on_state)
+        _dcl_content(ui, x, y, mw, h, text, icon, font, fg, False)
+        ui.focus_ring()
+    mhit = _dcl_menu_sheet(ui, wid, "split-button::menu", scls, label, x + mw, y, aw, h, r, fg, on_state)
+    res = 0
+    if fired:
+        res = DCL_R_CLICK
+    if mhit or menu_key:
+        res = DCL_R_MENU
+    ui.last.reset(wid, x, y, w, h)
+    return res

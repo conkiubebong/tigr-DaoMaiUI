@@ -1,0 +1,343 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.key import _dct_key
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.menu_close import _dct_menu_close
+from daomaiui.containers._shared.menu_open import _dct_menu_open
+from daomaiui.containers._shared.mpanel_id import _dct_mpanel_id
+from daomaiui.containers._shared.msub_close import _dct_msub_close
+from daomaiui.containers._shared.msub_open import _dct_msub_open
+from daomaiui.containers._shared.mtitle_id import _dct_mtitle_id
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.upper import _dct_upper
+from daomaiui.containers.shared_state import _DCT_ALPHA, _DCT_DIGITS, _DCT_K_A, _DCT_K_B, _DCT_K_C, _DCT_K_D, _DCT_K_E, _DCT_K_G, _DCT_K_H, _DCT_K_ITEM, _DCT_K_ITEMC, _DCT_K_STR, _DCT_MI_ENABLED, _DCT_MI_SUB, _DCT_M_MBAR, _DCT_TYPE_MS
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_content_h, dss_content_x, dss_content_y, dss_outer_h
+from daomaiui.text.labels import dui_hash_int
+from daomaiui.core.types import DUI_EV_KEY_DOWN, DUI_EV_STRIDE, DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_ENTER, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_SPACE, DUI_KEY_UP, DUI_MOD_ALT, DUI_MOD_CTRL
+from daomaiui.core.context import Ui
+
+def _dct_letter(ui: Ui, need_alt: bool) -> int:
+    """The first letter or digit key (upper-case code) that went down this
+    frame, with Alt held when `need_alt` (else without Ctrl / Alt); 0 when
+    none."""
+    i = 0
+    n = len(ui.events)
+    while i < n:
+        if ui.events[i] == DUI_EV_KEY_DOWN:
+            k = ui.events[i + 1]
+            m = ui.events[i + 2]
+            is_ch = (k >= 65 and k <= 90) or (k >= 48 and k <= 57)
+            if is_ch:
+                alt = (m & DUI_MOD_ALT) != 0
+                ctrl = (m & DUI_MOD_CTRL) != 0
+                if need_alt and alt and not ctrl:
+                    return k
+                if not need_alt and not alt and not ctrl:
+                    return k
+        i += DUI_EV_STRIDE
+    return 0
+
+def _dct_mfacts(ui: Ui, pid: int, i: int) -> int:
+    return ui.mem_get(pid, _DCT_K_ITEM + i, 0)
+
+def _dct_mnext(ui: Ui, pid: int, start: int, step: int) -> int:
+    """The next item after `start` (cyclic, `step` +1 / -1) that can be
+    chosen, from last frame's facts; -1 when none."""
+    n = ui.mem_get(pid, _DCT_K_H, 0)
+    if n <= 0:
+        return -1
+    i = start
+    k = 0
+    while k < n:
+        i += step
+        if i >= n:
+            i = 0
+        if i < 0:
+            i = n - 1
+        if (_dct_mfacts(ui, pid, i) & _DCT_MI_ENABLED) != 0:
+            return i
+        k += 1
+    return -1
+
+def _dct_char_str(c: int) -> str:
+    if c >= 65 and c <= 90:
+        return _DCT_ALPHA[c - 65:c - 64]
+    if c >= 48 and c <= 57:
+        return _DCT_DIGITS[c - 48:c - 47]
+    return ""
+
+def _dct_starts_with(text: str, prefix: str) -> bool:
+    """`text` starts with `prefix` (upper-case letters / digits), ignoring
+    the case of `text`."""
+    n = len(prefix)
+    if len(text) < n:
+        return False
+    j = 0
+    while j < n:
+        if _dct_upper(ord(text[j])) != ord(prefix[j]):
+            return False
+        j += 1
+    return True
+
+def _dct_mchoose(ui: Ui, mb: int, level: int, pid: int, i: int):
+    """Keyboard choice of item `i` of panel `level`: open its sub-menu or
+    have it report a click this frame."""
+    f = _dct_mfacts(ui, pid, i)
+    if (f & _DCT_MI_ENABLED) == 0:
+        return
+    if (f & _DCT_MI_SUB) != 0:
+        _dct_msub_open(ui, mb, level, i, True)
+    else:
+        ui.mem_set(mb, _DCT_K_E, level * 1000 + i + 1)
+
+def _dct_mtype(ui: Ui, mb: int, level: int, pid: int, c: int):
+    """A letter typed in an open menu: its mnemonic chooses the item (or
+    cycles when several share it); otherwise type-ahead on the item texts."""
+    n = ui.mem_get(pid, _DCT_K_H, 0)
+    hk = _DCT_K_ITEMC + level
+    hl = ui.mem_get(mb, hk, -1)
+    hits = 0
+    first = -1
+    after = -1
+    i = 0
+    while i < n:
+        f = _dct_mfacts(ui, pid, i)
+        if (f & _DCT_MI_ENABLED) != 0 and (f >> 8) == c:
+            hits += 1
+            if first < 0:
+                first = i
+            if after < 0 and i > hl:
+                after = i
+        i += 1
+    if hits == 1:
+        ui.mem_set(mb, hk, first)
+        _dct_mchoose(ui, mb, level, pid, first)
+        return
+    if hits > 1:
+        if after < 0:
+            after = first
+        ui.mem_set(mb, hk, after)
+        ui.request_repaint(0)
+        return
+    buf = ""
+    if ui.time_ms - ui.mem_get(mb, _DCT_K_H, -100000) < _DCT_TYPE_MS:
+        buf = ui.mem_str_get(mb, _DCT_K_STR, "")
+    buf = buf + _dct_char_str(c)
+    ui.mem_str_set(mb, _DCT_K_STR, buf)
+    ui.mem_set(mb, _DCT_K_H, ui.time_ms)
+    start = hl + 1
+    if len(buf) > 1 and hl >= 0:
+        start = hl
+    k = 0
+    while k < n:
+        j = (start + k) % n
+        f2 = _dct_mfacts(ui, pid, j)
+        if (f2 & _DCT_MI_ENABLED) != 0:
+            text = ui.mem_str_get(pid, _DCT_K_ITEM + j, "")
+            if _dct_starts_with(text, buf):
+                ui.mem_set(mb, hk, j)
+                ui.request_repaint(0)
+                return
+        k += 1
+
+def _dct_menu_keys(ui: Ui, mb: int, count: int, bx: int, by: int, bw: int, bh: int):
+    """Keyboard and outside presses for an open menu bar."""
+    depth = ui.mem_get(mb, _DCT_K_B, 1)
+    if depth < 1:
+        depth = 1
+    # a press outside the bar and every open panel closes everything
+    i = 0
+    n = len(ui.events)
+    while i < n:
+        if ui.events[i] == 2:
+            px_ = ui.events[i + 2]
+            py = ui.events[i + 3]
+            inside = px_ >= bx and py >= by and px_ < bx + bw and py < by + bh
+            lv = 0
+            while lv < depth:
+                pid = _dct_mpanel_id(mb, lv)
+                rx = ui.mem_get(pid, _DCT_K_A, 0)
+                ry = ui.mem_get(pid, _DCT_K_B, 0)
+                rw = ui.mem_get(pid, _DCT_K_C, 0)
+                rh = ui.mem_get(pid, _DCT_K_D, 0)
+                if px_ >= rx and py >= ry and px_ < rx + rw and py < ry + rh:
+                    inside = True
+                lv += 1
+            if not inside:
+                _dct_menu_close(ui, mb)
+                return
+        i += DUI_EV_STRIDE
+    if ui.take_cancel():
+        if depth > 1:
+            _dct_msub_close(ui, mb, depth - 2)
+        else:
+            _dct_menu_close(ui, mb)
+        return
+    level = depth - 1
+    pid = _dct_mpanel_id(mb, level)
+    hk = _DCT_K_ITEMC + level
+    cur = ui.mem_get(mb, _DCT_K_A, 0)
+    k = _dct_key(ui, DUI_KEY_DOWN)
+    while k > 0:
+        ui.mem_set(mb, hk, _dct_mnext(ui, pid, ui.mem_get(mb, hk, -1), 1))
+        ui.request_repaint(0)
+        k -= 1
+    k = _dct_key(ui, DUI_KEY_UP)
+    while k > 0:
+        h0 = ui.mem_get(mb, hk, -1)
+        if h0 < 0:
+            h0 = ui.mem_get(pid, _DCT_K_H, 0)
+        ui.mem_set(mb, hk, _dct_mnext(ui, pid, h0, -1))
+        ui.request_repaint(0)
+        k -= 1
+    if _dct_key(ui, DUI_KEY_HOME) > 0:
+        ui.mem_set(mb, hk, _dct_mnext(ui, pid, -1, 1))
+        ui.request_repaint(0)
+    if _dct_key(ui, DUI_KEY_END) > 0:
+        ui.mem_set(mb, hk, _dct_mnext(ui, pid, ui.mem_get(pid, _DCT_K_H, 0), -1))
+        ui.request_repaint(0)
+    hl = ui.mem_get(mb, hk, -1)
+    if _dct_key(ui, DUI_KEY_RIGHT) > 0 and count > 0:
+        f = 0
+        if hl >= 0:
+            f = _dct_mfacts(ui, pid, hl)
+        if (f & _DCT_MI_SUB) != 0 and (f & _DCT_MI_ENABLED) != 0:
+            _dct_msub_open(ui, mb, level, hl, True)
+        else:
+            _dct_menu_open(ui, mb, (cur + 1) % count, True)
+        return
+    if _dct_key(ui, DUI_KEY_LEFT) > 0 and count > 0:
+        if depth > 1:
+            _dct_msub_close(ui, mb, depth - 2)
+        else:
+            _dct_menu_open(ui, mb, (cur + count - 1) % count, True)
+        return
+    if (_dct_key(ui, DUI_KEY_ENTER) > 0 or _dct_key(ui, DUI_KEY_SPACE) > 0) and hl >= 0:
+        _dct_mchoose(ui, mb, level, pid, hl)
+        return
+    ca = _dct_letter(ui, True)
+    if ca != 0:
+        _dct_menu_alt(ui, mb, count, ca)
+        return
+    c = _dct_letter(ui, False)
+    if c != 0:
+        _dct_mtype(ui, mb, level, pid, c)
+
+def _dct_menu_alt(ui: Ui, mb: int, count: int, c: int):
+    """Alt + letter: open the menu whose title has that mnemonic."""
+    tid = _dct_mtitle_id(mb)
+    i = 0
+    while i < count:
+        if ui.mem_get(tid, _DCT_K_ITEM + i, 0) == c:
+            _dct_menu_open(ui, mb, i, True)
+            return
+        i += 1
+
+def dct_menu_bar_begin(ui: Ui, label: str, cls: str):
+    """A menu bar as wide as the layout: call `dct_menu_begin` for each
+    menu, then `dct_menu_bar_end`.
+
+        dct_menu_bar_begin(ui, "main", "")
+        if dct_menu_begin(ui, "&File"):
+            if dct_menu_item(ui, "&Open...", "Ctrl+O", DK_ICON_NONE, True): ...
+            dct_menu_separator(ui)
+            if dct_submenu_begin(ui, "&Recent", DK_ICON_NONE, True):
+                if dct_menu_item(ui, "a.tg", "", DK_ICON_NONE, True): ...
+                dct_submenu_end(ui)
+            dct_menu_end(ui)
+        dct_menu_bar_end(ui)
+
+    A click on a title opens its menu; while one is open, hovering another
+    title opens that one. Alt + the underlined letter ("&File") opens a menu
+    from anywhere. In an open menu: Up / Down / Home / End move, Right opens
+    a sub-menu (or the next menu), Left closes one (or goes to the previous
+    menu), Enter / Space choose, Escape closes one level, a letter chooses
+    the item it underlines or else jumps to the item whose text starts with
+    the letters typed (type-ahead). Pointing at an item with a sub-menu
+    opens it after 250 ms (a click opens it at once). A press outside the
+    bar and its menus closes them all; so does choosing an item. While a
+    menu is open it takes the keyboard (the focus is given back on close).
+    Sizing: the bar is exact; a menu panel is as wide as its widest item
+    last frame (its background is painted after the items, at the exact
+    size of this frame)."""
+    mb = ui.make_id(label)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    w = ui.available_width()
+    h = _dct_row_h(ui) + ui.px(4)
+    bsty = _dct_style(ui, "menu-bar", cls, label, mb, _dct_st(ui, mb, False))
+    bcx = x + ui.px(4)
+    bcy = y
+    bch = h
+    if bsty:
+        # --- ONO-0453: the sheet's `menu-bar` (a scope for `menu::item` etc.)
+        h = dss_outer_h(ui, _dct_row_h(ui))
+        dss_box_begin(ui, x, y, w, h)
+        bcx = dss_content_x()
+        bcy = dss_content_y()
+        bch = dss_content_h()
+    else:
+        _dct_rect(ui, x, y, w, h, ui.style.col_panel)
+        t = ui.px(1)
+        if t < 1:
+            t = 1
+        _dct_rect(ui, x, y + h - t, w, t, _dct_line(ui))
+    _dct_scope_begin("menu-bar", cls, label)
+    count = ui.mem_get(mb, _DCT_K_G, 0)
+    if ui.mem_get(mb, _DCT_K_A, -1) >= 0:
+        _dct_menu_keys(ui, mb, count, x, y, w, h)
+    elif ui.is_enabled():
+        ca = _dct_letter(ui, True)
+        if ca != 0:
+            _dct_menu_alt(ui, mb, count, ca)
+    # --- ONO-0476: while a menu is open, the pointer on another title opens
+    # that one here, before any title is submitted: decided in that title's
+    # `dct_menu_begin`, a menu to the right of the open one would open after
+    # the open one had drawn its panel, and both panels (one id) would be
+    # drawn in that frame (an id clash).
+    open_now = ui.mem_get(mb, _DCT_K_A, -1)
+    if open_now >= 0 and ui.is_enabled() and ui.pointer_present and ui.hot_id != 0:
+        j = 0
+        while j < count:
+            tj = dui_hash_int(mb, 3000 + j)
+            if j != open_now and ui.hot_id == tj and (ui.active_id == 0 or ui.active_id == tj):
+                _dct_menu_open(ui, mb, j, False)
+            j += 1
+    # --- end ONO-0476 ---
+    bs = 0
+    if bsty:
+        bs = 1
+    rec: list[int] = [mb, x, y, w, h, bcx, 0, bs, bcy, bch]
+    _dct_push(ui, rec, _DCT_M_MBAR)
+
+def dct_menu_bar_end(ui: Ui):
+    mr = _dct_base(ui, _DCT_M_MBAR)
+    mb = _dct_g(ui, mr)
+    x = _dct_g(ui, mr + 1)
+    y = _dct_g(ui, mr + 2)
+    w = _dct_g(ui, mr + 3)
+    h = _dct_g(ui, mr + 4)
+    count = _dct_g(ui, mr + 6)
+    bsty = _dct_g(ui, mr + 7)
+    _dct_drop(ui, _DCT_M_MBAR)
+    _dct_scope_end()
+    if bsty != 0:
+        dss_box_end(ui)
+    _dct_mem_store(ui, mb, _DCT_K_G, count)
+    if ui.mem_get(mb, _DCT_K_A, -1) >= count:
+        _dct_menu_close(ui, mb)
+    ui.allocate(w, h)
+    ui.last.reset(mb, x, y, w, h)
+
+def dct_menu_bar_is_open(ui: Ui, label: str) -> bool:
+    """Whether a menu of bar `label` is open."""
+    return ui.mem_get(ui.make_id(label), _DCT_K_A, -1) >= 0

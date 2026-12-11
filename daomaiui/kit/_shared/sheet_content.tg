@@ -1,0 +1,26 @@
+from daomaiui.kit._shared.text_in import _dk_text_in
+from daomaiui.kit.constants import DK_ICON_NONE
+from daomaiui.kit.icon import dk_icon
+from daomaiui.theme.style_sheet import dss_content_h, dss_content_w, dss_content_x, dss_content_y
+from daomaiui.text.labels import dui_text_width
+from daomaiui.core.context import Ui
+
+def _dk_sheet_content(ui: Ui, text: str, icon: int, font: int, fg: int):
+    """Icon and text centred in the content box of the styled widget."""
+    x = dss_content_x()
+    y = dss_content_y()
+    w = dss_content_w()
+    h = dss_content_h()
+    tw = dui_text_width(text, font)
+    isz = ui.px(ui.style.font_button_pt + 2)
+    iw = 0
+    if icon != DK_ICON_NONE:
+        iw = isz
+        if tw > 0:
+            iw = isz + ui.px(ui.style.icon_gap_pt)
+    tx = x + (w - tw - iw) // 2
+    if icon != DK_ICON_NONE:
+        dk_icon(ui, icon, tx * 256 + isz * 128, y * 256 + h * 128, isz * 256, fg)
+        tx += iw
+    if tw > 0:
+        _dk_text_in(ui, tx, y, tw, h, text, font, fg, 0)

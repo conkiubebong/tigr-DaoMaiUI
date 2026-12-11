@@ -1,0 +1,150 @@
+from daomaiui.containers._shared.height import _dct_height
+from daomaiui.containers._shared.hover import _dct_hover
+from daomaiui.containers._shared.key import _dct_key
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.rrect import _dct_rrect
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers.shared_state import _DCT_K_B
+from daomaiui.render.animation import dui_color_alpha, dui_lerp
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color
+from daomaiui.kit.icon import dk_icon
+from daomaiui.text.labels import dui_hash_int, dui_hash_str, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------ navigation rail ---
+
+def dct_nav_rail(ui: Ui, label: str, icons: list[int], labels: list[str], current: int, cls: str, h_pt: int = 0) -> int:
+    """A navigation rail: a column of icon destinations, the current one
+    marked by a pill behind its icon and a bar on the edge (both slide to a
+    new choice), as high as the room below the cursor, or `h_pt` points
+    ([ONO-0479]; 0 / `DCT_FILL`: the room below). A menu button at the
+    top widens the rail to show the labels (animated) and narrows it again
+    (`dct_nav_rail_expanded`). Click, or Up / Down / Enter with the focus
+    on it (Tab), choose. Returns the current index. Sizing: exact."""
+    rid = ui.make_id(label)
+    n = len(icons)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    h = _dct_height(ui, h_pt)
+    narrow = ui.px(56)
+    maxl = 0
+    for s in labels:
+        lw = dui_text_width(s, ui.font)
+        if lw > maxl:
+            maxl = lw
+    wide = narrow + maxl + ui.px(16)
+    expanded = ui.mem_get(rid, _DCT_K_B, 0) != 0
+    te = ui.animate_bool(ui.anim_id(rid, 1), expanded, ui.style.anim_ms)
+    w = dui_lerp(narrow, wide, te)
+    t = ui.px(1)
+    if t < 1:
+        t = 1
+    # --- ONO-0453: `nav-rail` and its parts `::menu`, `::item` (`:checked` the
+    # current one), `::indicator` (the sliding mark under the current item)
+    rsty = _dct_style(ui, "nav-rail", cls, label, rid, _dct_st(ui, rid, False))
+    if rsty:
+        dss_box_begin(ui, x, y, w, h)
+    else:
+        _dct_rect(ui, x, y, w, h, ui.style.col_panel)
+        _dct_rect(ui, x + w - t, y, t, h, _dct_line(ui))
+    _dct_scope_begin("nav-rail", cls, label)
+    ink = ui.style.col_text
+    # the menu button
+    item_h = ui.px(48)
+    mid = dui_hash_str(rid, "##menu")
+    msty = _dct_style(ui, "nav-rail::menu", "", label, mid, _dct_st(ui, mid, expanded))
+    if msty:
+        dss_box_begin(ui, x + ui.px(8), y + ui.px(4), narrow - ui.px(16), item_h - ui.px(8))
+        ink = dss_color(ui)
+    ui.interact(mid, x + ui.px(8), y + ui.px(4), narrow - ui.px(16), item_h - ui.px(8), DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    r = ui.px(ui.style.radius_pt)
+    if not msty:
+        if ui.last.hovered:
+            _dct_rrect(ui, x + ui.px(8), y + ui.px(4), narrow - ui.px(16), item_h - ui.px(8), r, _dct_hover(ui))
+        ui.focus_ring()
+    if ui.last.clicked:
+        v = 1
+        if expanded:
+            v = 0
+        ui.mem_set(rid, _DCT_K_B, v)
+        ui.request_repaint(0)
+    lx = x + narrow // 2 - ui.px(8)
+    k = 0
+    while k < 3:
+        _dct_rect(ui, lx, y + item_h // 2 - ui.px(5) + k * ui.px(5), ui.px(16), ui.px(2), ink)
+        k += 1
+    if msty:
+        dss_box_end(ui)
+    cur = current
+    # keyboard on the rail (one focus stop for the whole list)
+    fid = dui_hash_str(rid, "##items")
+    ui.interact(fid, x, y + item_h, w, n * item_h, DUI_SENSE_HOVER | DUI_SENSE_FOCUS)
+    if ui.last.focused and n > 0:
+        cur = cur + _dct_key(ui, DUI_KEY_DOWN) - _dct_key(ui, DUI_KEY_UP)
+        if cur < 0:
+            cur = 0
+        if cur >= n:
+            cur = n - 1
+    ui.focus_ring()
+    # the marker slides to the current item
+    my = ui.animate_value(ui.anim_id(rid, 2), y + item_h * (cur + 1), ui.style.anim_ms)
+    pill_w = ui.px(40)
+    pill_h = ui.px(28)
+    acc = ui.style.col_accent
+    if _dct_style(ui, "nav-rail::indicator", "", label, ui.anim_id(rid, 3), 0):
+        dss_box_begin(ui, x + (narrow - pill_w) // 2, my + (item_h - pill_h) // 2, pill_w, pill_h)
+        dss_box_end(ui)
+    else:
+        _dct_rrect(ui, x + (narrow - pill_w) // 2, my + (item_h - pill_h) // 2, pill_w, pill_h, pill_h // 2, dui_color_alpha(acc, 250))
+        _dct_rect(ui, x, my + ui.px(10), ui.px(3), item_h - ui.px(20), acc)
+    i = 0
+    ui.push_clip(x, y, w, h)
+    while i < n:
+        iy = y + item_h * (i + 1)
+        iid = dui_hash_int(rid, 100 + i)
+        ilab = ""
+        if i < len(labels):
+            ilab = labels[i]
+        isty = _dct_style(ui, "nav-rail::item", "", ilab, iid, _dct_st(ui, iid, i == cur))
+        if isty:
+            dss_box_begin(ui, x + ui.px(4), iy + ui.px(4), w - ui.px(8), item_h - ui.px(8))
+        ui.interact(iid, x, iy, w - t, item_h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        if not isty and ui.last.hovered and i != cur:
+            _dct_rrect(ui, x + ui.px(4), iy + ui.px(4), w - ui.px(8), item_h - ui.px(8), r, _dct_hover(ui))
+        if ui.last.clicked:
+            cur = i
+        col = ui.style.col_text_dim
+        if i == cur:
+            col = acc
+        if isty:
+            col = dss_color(ui)
+        isz = ui.px(20)
+        icx = x + narrow // 2
+        icy = iy + item_h // 2
+        dk_icon(ui, icons[i], icx * 256, icy * 256, isz * 256, col)
+        if te > 0 and i < len(labels):
+            lc = dui_color_alpha(ui.style.col_text, te)
+            if isty:
+                lc = dui_color_alpha(dss_color(ui), te)
+            _dct_text(ui, x + narrow, iy, item_h, labels[i], ui.font, lc)
+        if isty:
+            dss_box_end(ui)
+        i += 1
+    ui.pop_clip()
+    _dct_scope_end()
+    if rsty:
+        dss_box_end(ui)
+    ui.allocate(w, h)
+    ui.last.reset(rid, x, y, w, h)
+    ui.last.set_changed(cur != current)
+    return cur
+
+def dct_nav_rail_expanded(ui: Ui, label: str) -> bool:
+    return ui.mem_get(ui.make_id(label), _DCT_K_B, 0) != 0

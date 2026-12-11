@@ -1,0 +1,11 @@
+from daomaiui.inputs.completer import DinCompleterOpts, _din_complete
+from daomaiui.inputs.line_edit import DinLineOpts
+from daomaiui.core.context import Ui
+
+def din_combo_edit(ui: Ui, label: str, text: str, le: DinLineOpts, co: DinCompleterOpts, cls: str = "") -> str:
+    """An editable combo box (QComboBox, editable): a line edit with a
+    drop-down button. The button (or Down) lists every item; typing
+    filters the list (`co.mode`, usually DIN_FILTER_CONTAINS) and
+    completes inline; Up/Down, Enter, click and Escape as `din_completer`.
+    Any text may be entered, not only an item."""
+    return _din_complete(ui, label, text, le, co, True, cls)

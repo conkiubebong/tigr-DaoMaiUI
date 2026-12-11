@@ -1,0 +1,297 @@
+from daomaiui.containers._shared.arrow import _dct_arrow
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.find import _dct_find
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.hover import _dct_hover
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.rrect import _dct_rrect
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_CW, _DCT_M_TBAR
+from daomaiui.theme.style_sheet import DSS_DISABLED, DSS_MARGIN, DSS_WIDTH, dss_box_begin, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_is_set, dss_outer_h, dss_outer_w, dss_px
+from daomaiui.kit.constants import DK_ICON_NONE
+from daomaiui.kit.icon import dk_icon
+from daomaiui.text.labels import dui_hash_int, dui_hash_str, dui_text_width
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------ tool bar ---
+
+def _dct_tbar_more_w(ui: Ui) -> int:
+    return ui.px(24)
+
+def dct_tool_bar_begin(ui: Ui, label: str, cls: str):
+    """A tool bar as wide as the layout: `dct_tool_button`,
+    `dct_tool_separator` and `dct_tool_stretch` (what follows goes to the
+    right end), then `dct_tool_bar_end`. When the items do not fit, those
+    that do not are left out of the bar and listed in a menu opened by a
+    button at its right end (QToolBar's extension button). Sizing: the bar
+    is exact; which items fit and the room a stretch takes use the total
+    width the items needed last frame."""
+    bid = ui.make_id(label)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    w = ui.available_width()
+    h = _dct_row_h(ui) + ui.px(8)
+    tsty = _dct_style(ui, "tool-bar", cls, label, bid, _dct_st(ui, bid, False))
+    left = x + ui.px(4)
+    right = x + w - ui.px(4)
+    cy0 = y + ui.px(4)
+    ch0 = h - ui.px(8)
+    if tsty:
+        # --- ONO-0453: the sheet's `tool-bar` (scope for `tool-bar::button`)
+        h = dss_outer_h(ui, _dct_row_h(ui))
+        dss_box_begin(ui, x, y, w, h)
+        left = dss_content_x()
+        right = left + dss_content_w()
+        cy0 = dss_content_y()
+        ch0 = dss_content_h()
+    else:
+        _dct_rect(ui, x, y, w, h, ui.style.col_panel)
+        t = ui.px(1)
+        if t < 1:
+            t = 1
+        _dct_rect(ui, x, y + h - t, w, t, _dct_line(ui))
+    _dct_scope_begin("tool-bar", cls, label)
+    need = ui.mem_get(bid, _DCT_K_CW, 0)
+    limit = right
+    over = 0
+    if need > w:
+        over = 1
+        limit = x + w - _dct_tbar_more_w(ui)
+    ui.push_clip(x, y, w, h)
+    # bid, x, y, w, h, cur_x, need now, overflow, limit, first hidden, popup open,
+    # styled, content y, content height, content left
+    ts = 0
+    if tsty:
+        ts = 1
+    rec: list[int] = [bid, x, y, w, h, left, ui.px(8), over, limit, -1, 0, ts, cy0, ch0, left]
+    _dct_push(ui, rec, _DCT_M_TBAR)
+
+def _dct_tbar_place(ui: Ui, iw: int) -> int:
+    """Room for an item `iw` wide: its x, or -1 when it goes to the
+    overflow menu (the menu is then begun, when open)."""
+    b = _dct_find(ui, _DCT_M_TBAR)
+    bid = _dct_g(ui, b)
+    cx = _dct_g(ui, b + 5)
+    _dct_s(ui, b + 6, _dct_g(ui, b + 6) + iw)
+    hidden = _dct_g(ui, b + 9)
+    if hidden < 0 and cx + iw <= _dct_g(ui, b + 8):
+        _dct_s(ui, b + 5, cx + iw)
+        return cx
+    if hidden < 0:
+        _dct_s(ui, b + 9, 1)
+        ui.push_id_int(bid)
+        if ui.begin_popup("more"):
+            _dct_s(ui, b + 10, 1)
+        else:
+            ui.pop_id()
+    return -1
+
+def _dct_tbar_popup_open(ui: Ui) -> bool:
+    b = _dct_find(ui, _DCT_M_TBAR)
+    return _dct_g(ui, b + 10) != 0
+
+def dct_tool_button(ui: Ui, text: str, icon: int, show_text: bool, enabled: bool) -> bool:
+    """A flat tool button with a `DK_ICON_*` icon and, when `show_text`, its
+    text beside it (otherwise the text is its tooltip). True when clicked,
+    in the bar or in the overflow menu."""
+    if not ui.is_enabled():
+        enabled = False
+    font = ui.font
+    pad = ui.px(6)
+    isz = ui.px(16)
+    bw = isz + 2 * pad
+    if icon == DK_ICON_NONE:
+        bw = 2 * pad
+    if show_text or icon == DK_ICON_NONE:
+        bw += dui_text_width(text, font) + ui.px(4)
+    # --- ONO-0453: `tool-bar::button` (ONO-0476: was `tool-button`, the type of dcl_tool_button)
+    b0 = _dct_find(ui, _DCT_M_TBAR)
+    wid = dui_hash_str(_dct_g(ui, b0), text)
+    tst = 0
+    if enabled:
+        tst = _dct_st(ui, wid, False)
+    else:
+        tst = DSS_DISABLED
+    tsty = _dct_style(ui, "tool-bar::button", "", text, wid, tst)
+    if tsty:
+        font = dss_font(ui)
+        cw = 0
+        if icon != DK_ICON_NONE:
+            cw = isz
+        if show_text or icon == DK_ICON_NONE:
+            if cw > 0:
+                cw += ui.px(4)
+            cw += dui_text_width(text, font)
+        bw = dss_outer_w(ui, cw)
+    x = _dct_tbar_place(ui, bw + ui.px(2))
+    if x < 0:
+        if _dct_tbar_popup_open(ui):
+            ui.begin_disabled(not enabled)
+            c = ui.menu_item(text)
+            ui.end_disabled()
+            return c
+        return False
+    b = _dct_find(ui, _DCT_M_TBAR)
+    y = _dct_g(ui, b + 2) + ui.px(4)
+    h = _dct_g(ui, b + 4) - ui.px(8)
+    if _dct_g(ui, b + 11) != 0:
+        y = _dct_g(ui, b + 12)
+        h = _dct_g(ui, b + 13)
+    if tsty:
+        # the style is current again (the placing above did not touch it)
+        dss_box_begin(ui, x, y, bw, h)
+    sense = DUI_SENSE_HOVER
+    if enabled:
+        sense = DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS
+    ui.interact(wid, x, y, bw, h, sense)
+    clicked = ui.last.clicked
+    r = ui.px(ui.style.radius_pt)
+    ink = ui.style.col_text
+    tx = x + pad
+    ty0 = y
+    th0 = h
+    if tsty:
+        ink = dss_color(ui)
+        tx = dss_content_x()
+        ty0 = dss_content_y()
+        th0 = dss_content_h()
+    else:
+        if ui.last.pressed:
+            _dct_rrect(ui, x, y, bw, h, r, ui.style.col_widget_active)
+        elif ui.last.hovered:
+            _dct_rrect(ui, x, y, bw, h, r, _dct_hover(ui))
+        ui.focus_ring()
+        if not enabled:
+            ink = ui.style.col_text_dim
+    if icon != DK_ICON_NONE:
+        icx = tx + isz // 2
+        icy = ty0 + th0 // 2
+        dk_icon(ui, icon, icx * 256, icy * 256, isz * 256, ink)
+        tx += isz + ui.px(4)
+    if show_text or icon == DK_ICON_NONE:
+        _dct_text(ui, tx, ty0, th0, text, font, ink)
+    elif len(text) > 0:
+        ui.tooltip(text)
+    if tsty:
+        dss_box_end(ui)
+    return clicked
+
+def dct_tool_separator(ui: Ui):
+    sw = ui.px(9)
+    t = ui.px(1)
+    if t < 1:
+        t = 1
+    b0 = _dct_find(ui, _DCT_M_TBAR)
+    # --- ONO-0453: `tool-separator` (`width`, margins left / right, top / bottom)
+    ssty = _dct_style(ui, "tool-separator", "", "separator", dui_hash_int(_dct_g(ui, b0), 4242), 0)
+    sml = 0
+    smt = 0
+    sbw = t
+    if ssty:
+        if dss_is_set(DSS_WIDTH):
+            sbw = dss_px(ui, DSS_WIDTH)
+        sml = dss_px(ui, DSS_MARGIN + 3)
+        smt = dss_px(ui, DSS_MARGIN)
+        sw = sbw + sml + dss_px(ui, DSS_MARGIN + 1)
+    x = _dct_tbar_place(ui, sw)
+    if x < 0:
+        if _dct_tbar_popup_open(ui):
+            ui.menu_separator()
+        return
+    b = _dct_find(ui, _DCT_M_TBAR)
+    y = _dct_g(ui, b + 2) + ui.px(6)
+    h = _dct_g(ui, b + 4) - ui.px(12)
+    if ssty:
+        y = _dct_g(ui, b + 12) + smt
+        h = _dct_g(ui, b + 13) - smt - dss_px(ui, DSS_MARGIN + 2)
+        dss_box_begin(ui, x + sml, y, sbw, h)
+        dss_box_end(ui)
+        return
+    _dct_rect(ui, x + ui.px(4), y, t, h, _dct_line(ui))
+
+def dct_tool_stretch(ui: Ui):
+    """Push the items after it to the right end of the bar (no effect while
+    the bar overflows)."""
+    b = _dct_find(ui, _DCT_M_TBAR)
+    bid = _dct_g(ui, b)
+    if _dct_g(ui, b + 7) != 0 or _dct_g(ui, b + 9) >= 0:
+        return
+    free = _dct_g(ui, b + 3) - ui.mem_get(bid, _DCT_K_CW, 0)
+    if _dct_g(ui, b + 11) != 0:
+        # --- ONO-0453: a styled bar lays its items out in its content box
+        free = (_dct_g(ui, b + 8) - _dct_g(ui, b + 14)) - (ui.mem_get(bid, _DCT_K_CW, 0) - ui.px(8))
+    if free > 0:
+        _dct_s(ui, b + 5, _dct_g(ui, b + 5) + free)
+
+def dct_tool_bar_end(ui: Ui):
+    b = _dct_find(ui, _DCT_M_TBAR)
+    if _dct_g(ui, b + 10) != 0:
+        _dct_s(ui, b + 10, 0)
+        ui.end_popup()
+        ui.pop_id()
+    b = _dct_base(ui, _DCT_M_TBAR)
+    bid = _dct_g(ui, b)
+    x = _dct_g(ui, b + 1)
+    y = _dct_g(ui, b + 2)
+    w = _dct_g(ui, b + 3)
+    h = _dct_g(ui, b + 4)
+    need = _dct_g(ui, b + 6)
+    over = _dct_g(ui, b + 7)
+    tsty = _dct_g(ui, b + 11)
+    mcy = _dct_g(ui, b + 12)
+    mch = _dct_g(ui, b + 13)
+    _dct_drop(ui, _DCT_M_TBAR)
+    _dct_mem_store(ui, bid, _DCT_K_CW, need)
+    ov = 0
+    if need > w:
+        ov = 1
+    ui.mem_set(bid, _DCT_K_A, ov)
+    if over != 0:
+        mw = _dct_tbar_more_w(ui)
+        mx = x + w - mw
+        mid = dui_hash_str(bid, "##more")
+        msty = _dct_style(ui, "tool-bar::more", "", "more", mid, _dct_st(ui, mid, False))
+        if msty:
+            dss_box_begin(ui, mx, mcy, mw, mch)
+        ui.interact(mid, mx, y + ui.px(4), mw, h - ui.px(8), DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        mink = ui.style.col_text
+        if msty:
+            mink = dss_color(ui)
+        elif ui.last.hovered:
+            r = ui.px(ui.style.radius_pt)
+            _dct_rrect(ui, mx, y + ui.px(4), mw, h - ui.px(8), r, _dct_hover(ui))
+        acx = mx + mw // 2
+        acy = y + h // 2
+        _dct_arrow(ui, acx - ui.px(3), acy, ui.px(7), 0, mink)
+        _dct_arrow(ui, acx + ui.px(3), acy, ui.px(7), 0, mink)
+        if msty:
+            dss_box_end(ui)
+        if ui.last.clicked:
+            ui.push_id_int(bid)
+            if ui.popup_is_open("more"):
+                ui.close_popup()
+            else:
+                ui.open_popup_at("more", mx, y + h)
+            ui.pop_id()
+    ui.pop_clip()
+    _dct_scope_end()
+    if tsty != 0:
+        dss_box_end(ui)
+    ui.allocate(w, h)
+    ui.last.reset(bid, x, y, w, h)
+
+def dct_tool_bar_overflows(ui: Ui, label: str) -> bool:
+    """Whether tool bar `label` did not fit last frame."""
+    bid = ui.make_id(label)
+    return ui.mem_get(bid, _DCT_K_A, 0) != 0

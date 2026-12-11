@@ -1,0 +1,9 @@
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+def _ddl_caption(ui: Ui, text: str):
+    f = ui.font_of(ui.style.font_small_pt, False)
+    tw = dui_text_width(text, f)
+    th = dui_text_height(f)
+    ui.allocate(tw, th)
+    ui.paint_text(ui.ax, ui.ay, text, f, ui.style.col_text2)

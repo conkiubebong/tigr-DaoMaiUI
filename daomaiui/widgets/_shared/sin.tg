@@ -1,0 +1,15 @@
+
+
+def _dcl_sin(deg256: int) -> int:
+    """sin of an angle in 24.8 degrees, times 1024 (Bhaskara's rational
+    approximation, error below 0.2 %)."""
+    full = 360 * 256
+    half = 180 * 256
+    x = deg256 % full
+    sgn = 1
+    if x > half:
+        x = x - half
+        sgn = -1
+    p = x * (half - x)
+    den = 40500 * 65536 - p
+    return sgn * ((4 * p * 1024) // den)

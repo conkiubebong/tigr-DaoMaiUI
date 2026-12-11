@@ -1,0 +1,16 @@
+from daomaiui.core.types import DUI_EV_KEY_DOWN, DUI_EV_STRIDE, DUI_MOD_ALT, DUI_MOD_CTRL
+from daomaiui.core.context import Ui
+
+def _dct_key(ui: Ui, key: int) -> int:
+    """Key-down events of `key` with neither Ctrl nor Alt held, whatever
+    has the focus (for containers that own the keyboard while open)."""
+    c = 0
+    i = 0
+    n = len(ui.events)
+    while i < n:
+        if ui.events[i] == DUI_EV_KEY_DOWN and ui.events[i + 1] == key:
+            m = ui.events[i + 2]
+            if (m & (DUI_MOD_CTRL | DUI_MOD_ALT)) == 0:
+                c += 1
+        i += DUI_EV_STRIDE
+    return c

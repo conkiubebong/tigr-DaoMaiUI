@@ -1,0 +1,6 @@
+
+
+def _din_pad2(v: int) -> str:
+    if v < 10 and v >= 0:
+        return "0" + str(v)
+    return str(v)

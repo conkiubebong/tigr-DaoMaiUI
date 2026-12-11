@@ -1,0 +1,12 @@
+from daomaiui.inputs.line_edit import _DIN_STRS
+
+def _din_str_set(wid: int, s: str):
+    i = 0
+    n = len(_DIN_STRS.ids)
+    while i < n:
+        if _DIN_STRS.ids[i] == wid:
+            _DIN_STRS.vals[i] = s
+            return
+        i += 1
+    _DIN_STRS.ids.append(wid)
+    _DIN_STRS.vals.append(s)

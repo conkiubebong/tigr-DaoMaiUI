@@ -1,0 +1,5 @@
+
+
+def _dvw_tint(c: int, a: int) -> int:
+    """Colour `c` at alpha `a` (0..255)."""
+    return (a << 24) | (c & 0xFFFFFF)

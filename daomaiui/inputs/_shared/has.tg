@@ -1,0 +1,7 @@
+
+
+def _din_has(xs: list[int], v: int) -> bool:
+    for x in xs:
+        if x == v:
+            return True
+    return False

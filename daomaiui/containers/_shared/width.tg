@@ -1,0 +1,7 @@
+from daomaiui.containers.constants import DCT_FILL
+from daomaiui.core.context import Ui
+
+def _dct_width(ui: Ui, w_pt: int) -> int:
+    if w_pt == DCT_FILL or w_pt == 0:
+        return ui.available_width()
+    return ui.px(w_pt)

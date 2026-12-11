@@ -1,0 +1,11 @@
+from daomaiui.core.context import Ui
+
+def _dct_base(ui: Ui, mark: int) -> int:
+    """Index of the first field of the record on top of the stack, which
+    must carry `mark`."""
+    n = len(ui.lay_stack)
+    assert n >= 2, "dui_containers: end without begin"
+    top = ui.lay_stack[n - 1]
+    assert top == mark, "dui_containers: begin/end pairs do not match"
+    k = ui.lay_stack[n - 2]
+    return n - 2 - k

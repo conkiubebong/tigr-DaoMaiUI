@@ -1,0 +1,12 @@
+from daomaiui.views.model import DvwView
+from daomaiui.core.context import Ui
+
+def _dvw_edit_commit(ui: Ui, v: DvwView, text: str, refocus: bool):
+    v.editing = False
+    v.edit_done = True
+    v.edit_done_row = v.edit_row
+    v.edit_done_col = v.edit_col
+    v.edit_done_text = text
+    if refocus:
+        ui.request_focus(v.vid)
+    ui.request_repaint(0)

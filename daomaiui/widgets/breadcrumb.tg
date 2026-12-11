@@ -1,0 +1,136 @@
+from daomaiui.widgets._shared.arrow_glyph import _dcl_arrow_glyph
+from daomaiui.widgets._shared.clear import _dcl_clear
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets._shared.text_in import _dcl_text_in
+from daomaiui.widgets.constants import DCL_CRUMB_MORE
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_font_or, dss_part, dss_state, dss_text_in, dss_widget
+from daomaiui.render.paint import dui_color_mix
+from daomaiui.text.labels import dui_hash_int, dui_text_height, dui_text_width
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# -------------------------------------------------------------- breadcrumb ---
+
+def dcl_breadcrumb_hidden_first(ui: Ui, label: str) -> int:
+    """After `dcl_breadcrumb(ui, label, ...)`: the first item that was
+    collapsed into the "..." part (-1 when none)."""
+    return ui.mem_get(ui.make_id(label), 7, -1)
+
+def dcl_breadcrumb_hidden_last(ui: Ui, label: str) -> int:
+    return ui.mem_get(ui.make_id(label), 8, -1)
+
+def dcl_breadcrumb(ui: Ui, label: str, items: list[str], cls: str = "") -> int:
+    """A path of clickable levels separated by chevrons (Home > Projects >
+    Tigr). When the width left cannot hold them all, the middle ones collapse
+    into one "..." part, keeping the first item and as many of the last as
+    fit. Returns the index of the item clicked on this frame, DCL_CRUMB_MORE
+    when the "..." part was (the collapsed range is
+    `dcl_breadcrumb_hidden_first` .. `_last`), else -1. The last item is the
+    current one and is drawn bold."""
+    wid = ui.make_id(label)
+    fr = ui.font_of(ui.style.font_button_pt, False)
+    fb = ui.font_of(ui.style.font_button_pt, True)
+    th = dui_text_height(fr)
+    n = len(items)
+    padx = ui.px(6)
+    sep = ui.px(16)
+    avail = ui.take_width(ui.available_width())
+    h = th + ui.px(10)
+    widths: list[int] = []
+    total = 0
+    i = 0
+    while i < n:
+        f = fr
+        if i == n - 1:
+            f = fb
+        wi = dui_text_width(items[i], f) + 2 * padx
+        widths.append(wi)
+        total += wi
+        if i < n - 1:
+            total += sep
+        i += 1
+    hide_from = -1
+    hide_to = -1
+    ew = dui_text_width("...", fr) + 2 * padx
+    if total > avail and n > 2:
+        # the largest tail that still fits after the first item and the "..."
+        t = n - 2
+        while t >= 1:
+            sz = widths[0] + sep + ew + sep
+            j = n - t
+            while j < n:
+                sz += widths[j]
+                if j < n - 1:
+                    sz += sep
+                j += 1
+            if sz <= avail:
+                break
+            t -= 1
+        if t < 1:
+            t = 1
+        hide_from = 1
+        hide_to = n - t - 1
+    ui.mem_set(wid, 7, hide_from)
+    ui.mem_set(wid, 8, hide_to)
+    cw = total
+    if hide_from >= 0:
+        cw = avail
+    ui.allocate(cw, h)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `breadcrumb`, part `breadcrumb::item` (the current one is `:checked`) ---
+    sty = dss_widget(ui, "breadcrumb", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        dss_box_begin(ui, x, y, cw, h)
+    # --- end ONO-0451 ---
+    res = -1
+    cx = x
+    i2 = 0
+    while i2 < n:
+        if hide_from >= 0 and i2 >= hide_from and i2 <= hide_to:
+            if i2 == hide_from:
+                mid = dui_hash_int(wid, 100000)
+                ui.interact(mid, cx, y, ew, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+                hv = ui.last.hovered or ui.last.pressed
+                t1 = _dcl_hover_t(ui, mid, hv)
+                ui.paint_rrect(cx * 256, y * 256, ew * 256, h * 256, ui.px(5) * 256, dui_color_mix(_dcl_clear(ui.style.col_hover), ui.style.col_hover, t1))
+                _dcl_text_in(ui, cx, y, ew, h, "...", fr, dui_color_mix(ui.style.col_text_dim, ui.style.col_accent, t1), 1)
+                ui.focus_ring()
+                if ui.last.clicked:
+                    res = DCL_CRUMB_MORE
+                cx += ew
+                _dcl_arrow_glyph(ui, 0, (cx + sep // 2) * 256, (y + h // 2) * 256, ui.px(3) * 256, 256, ui.style.col_text_dim)
+                cx += sep
+            i2 += 1
+            continue
+        f2 = fr
+        if i2 == n - 1:
+            f2 = fb
+        wi2 = widths[i2]
+        cid = dui_hash_int(wid, i2)
+        if sty and dss_part(ui, "breadcrumb::item", cls, label, cid, dss_state(ui, cid, i2 == n - 1), cx, y, wi2, h):
+            # --- ONO-0451 ---
+            ui.interact(cid, cx, y, wi2, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+            dss_text_in(ui, cx, y, wi2, h, items[i2], dss_font_or(ui, f2), dss_color_or(ui.style.col_text), 1)
+            dss_box_end(ui)
+            # --- end ONO-0451 ---
+        else:
+            ui.interact(cid, cx, y, wi2, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+            hv2 = ui.last.hovered or ui.last.pressed
+            t2 = _dcl_hover_t(ui, cid, hv2)
+            ui.paint_rrect(cx * 256, y * 256, wi2 * 256, h * 256, ui.px(5) * 256, dui_color_mix(_dcl_clear(ui.style.col_hover), ui.style.col_hover, t2))
+            base = ui.style.col_text_dim
+            if i2 == n - 1:
+                base = ui.style.col_label
+            _dcl_text_in(ui, cx, y, wi2, h, items[i2], f2, dui_color_mix(base, ui.style.col_accent, t2), 1)
+            ui.focus_ring()
+        if ui.last.clicked:
+            res = i2
+        cx += wi2
+        if i2 < n - 1:
+            _dcl_arrow_glyph(ui, 0, (cx + sep // 2) * 256, (y + h // 2) * 256, ui.px(3) * 256, 256, ui.style.col_text_dim)
+            cx += sep
+        i2 += 1
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(wid, x, y, cw, h)
+    return res

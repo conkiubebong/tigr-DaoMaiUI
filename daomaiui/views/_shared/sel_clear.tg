@@ -1,0 +1,16 @@
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views.model import DvwView
+
+# ---------------------------------------------------------------- selection ---
+
+def _dvw_sel_clear(v: DvwView):
+    if _dvw_is_tree(v):
+        for n in v.t_sel_list:
+            if n < len(v.t_sel):
+                v.t_sel[n] = 0
+        e: list[int] = []
+        v.t_sel_list = e
+        return
+    e2: list[int] = []
+    v.sel_ops = e2
+    v.sel_base = 0

@@ -1,0 +1,16 @@
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+def _dk_text_in(ui: Ui, x: int, y: int, w: int, h: int, s: str, font: int, color: int, align: int) -> int:
+    """One line in the pixel box (x, y, w, h), centred vertically; align 0
+    left, 1 centre, 2 right. Returns the text width."""
+    tw = dui_text_width(s, font)
+    th = dui_text_height(font)
+    tx = x
+    if align == 1:
+        tx = x + (w - tw) // 2
+    elif align == 2:
+        tx = x + w - tw
+    ty = y + (h - th) // 2
+    ui.paint_text(tx, ty, s, font, color)
+    return tw

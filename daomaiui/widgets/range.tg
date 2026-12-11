@@ -1,0 +1,267 @@
+from daomaiui.widgets._shared.abs import _dcl_abs
+from daomaiui.widgets._shared.bubble import _dcl_bubble
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.widgets._shared.knob import _dcl_knob
+from daomaiui.widgets._shared.pos import _dcl_pos
+from daomaiui.widgets._shared.slider_ticks import _dcl_slider_ticks
+from daomaiui.widgets._shared.val import _dcl_val
+from daomaiui.widgets.constants import DCL_SL_BUBBLE, DCL_SL_LABELS, DCL_SL_TICKS, DCL_SL_VERTICAL
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_HOVER, DSS_PRESSED, DSS_WIDTH, dss_box_begin, dss_box_end, dss_size_or, dss_state, dss_widget
+from daomaiui.text.labels import dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+def dcl_range_pack(lo_val: int, hi_val: int) -> int:
+    """The two ends of a range slider as one int (values within +-2^30; what `dcl_range_slider`
+    takes and returns): `dcl_range_lo` / `dcl_range_hi` unpack it."""
+    return (hi_val + 1073741824) * 2147483648 + (lo_val + 1073741824)
+
+def dcl_range_lo(packed: int) -> int:
+    return (packed % 2147483648) - 1073741824
+
+def dcl_range_hi(packed: int) -> int:
+    return (packed // 2147483648) - 1073741824
+
+# --- ONO-0451 ---
+def _dcl_handle_sheet(ui: Ui, cls: str, label: str, hid: int, cx: int, cy: int, d: int):
+    """One handle (`range-slider::handle`, its own `:hover` / `:pressed` /
+    `:focus`) centred on (cx, cy) pixels, or the kit knob."""
+    st = dss_state(ui, hid, False)
+    if dss_widget(ui, "range-slider::handle", cls, label, hid, st):
+        hw = dss_size_or(ui, DSS_WIDTH, d)
+        hh = dss_size_or(ui, DSS_HEIGHT, d)
+        dss_box_begin(ui, cx - hw // 2, cy - hh // 2, hw, hh)
+        dss_box_end(ui)
+    else:
+        _dcl_knob(ui, cx * 256, cy * 256, d, (st & DSS_HOVER) != 0, (st & DSS_PRESSED) != 0)
+
+def _dcl_range_sheet(ui: Ui, cls: str, label: str, wid: int, ida: int, idb: int, x: int, y: int, w: int, h: int, ca: int, cb: int, d: int):
+    """Groove, range fill and the two handles of a horizontal range slider
+    in the pixel box (x, y, w, h); `ca` / `cb` are the handle centres."""
+    tk = ui.px(ui.style.slider_track_pt)
+    if dss_widget(ui, "range-slider::groove", cls, label, ui.anim_id(wid, 11), 0):
+        gh = dss_size_or(ui, DSS_HEIGHT, tk)
+        dss_box_begin(ui, x, y + (h - gh) // 2, w, gh)
+        dss_box_end(ui)
+        tk = gh
+    else:
+        ui.paint_rrect(x * 256, (y + (h - tk) // 2) * 256, w * 256, tk * 256, tk * 128, ui.style.col_border)
+    if dss_widget(ui, "range-slider::fill", cls, label, ui.anim_id(wid, 12), 0):
+        fh = dss_size_or(ui, DSS_HEIGHT, tk)
+        dss_box_begin(ui, ca, y + (h - fh) // 2, cb - ca, fh)
+        dss_box_end(ui)
+    else:
+        ui.paint_rrect(ca * 256, (y + (h - tk) // 2) * 256, (cb - ca) * 256, tk * 256, tk * 128, ui.style.col_accent)
+    cy = y + h // 2
+    _dcl_handle_sheet(ui, cls, label, ida, ca, cy, d)
+    _dcl_handle_sheet(ui, cls, label, idb, cb, cy, d)
+
+# --- end ONO-0451 ---
+
+
+def dcl_range_slider(ui: Ui, label: str, packed: int, lo: int, hi: int, min_gap: int, step: int, opts: int, tick_every: int, cls: str = "") -> int:
+    """A slider with two handles over `lo..hi`; the handles cannot cross and
+    stay `min_gap` units apart. Takes and returns the two values packed by
+    `dcl_range_pack` (unpack with `dcl_range_lo` / `dcl_range_hi`). Drag a
+    handle, press on the track to move the nearer one there, or with focus on
+    a handle: Left/Down, Right/Up by `step`, Home/End to the limit. Options
+    DCL_SL_VERTICAL / _TICKS / _LABELS / _BUBBLE as `dcl_slider_ex`."""
+    wid = ui.make_id(label)
+    vertical = (opts & DCL_SL_VERTICAL) != 0
+    ticks = (opts & DCL_SL_TICKS) != 0 and tick_every > 0
+    labels = ticks and (opts & DCL_SL_LABELS) != 0
+    font = ui.font_of(ui.style.font_small_pt, False)
+    th = dui_text_height(font)
+    d = ui.px(ui.style.slider_knob_pt)
+    base = ui.px(ui.style.slider_h_pt)
+    tick_len = ui.px(5)
+    extra = 0
+    if ticks:
+        extra = tick_len + ui.px(3)
+        if labels:
+            extra = extra + th + ui.px(2)
+            if vertical:
+                extra = tick_len + ui.px(6) + dui_text_width(str(hi), font)
+    length = ui.px(ui.style.slider_w_pt)
+    if vertical:
+        length = ui.px(160)
+    length = ui.take_width(length)
+    w = length
+    h = base + extra
+    if vertical:
+        w = base + extra
+        h = length
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    rng = hi - lo
+    span = length - d
+    a0 = x + d // 2
+    if vertical:
+        a0 = y + length - d // 2
+    cross = y + base // 2
+    if vertical:
+        cross = x + base // 2
+    # --- ONO-0451: type `range-slider`, parts `::groove`, `::fill`, `::handle` ---
+    sty = dss_widget(ui, "range-slider", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        dss_box_begin(ui, x, y, w, h)
+    # --- end ONO-0451 ---
+    va = dcl_range_lo(packed)
+    vb = dcl_range_hi(packed)
+    va = _dcl_clamp(va, lo, hi)
+    vb = _dcl_clamp(vb, lo, hi)
+    if vb - va < min_gap:
+        vb = va + min_gap
+        if vb > hi:
+            vb = hi
+            va = hi - min_gap
+    oa = va
+    ob = vb
+    ida = dui_hash_str(wid, "lo")
+    idb = dui_hash_str(wid, "hi")
+    pa = _dcl_pos(va, lo, rng, span)
+    pb = _dcl_pos(vb, lo, rng, span)
+    ca = a0 + pa
+    cb = a0 + pb
+    if vertical:
+        ca = a0 - pa
+        cb = a0 - pb
+    # the track first (under the handles): a press on it moves the nearer handle
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    track_press = ui.last.press_began
+    pp = ui.pointer_x
+    if vertical:
+        pp = ui.pointer_y
+    if track_press:
+        rel0 = pp - a0
+        if vertical:
+            rel0 = a0 - pp
+        nv = _dcl_val(rel0, lo, rng, span)
+        if _dcl_abs(nv - va) <= _dcl_abs(nv - vb) and nv < vb:
+            va = nv
+        else:
+            vb = nv
+    # handle a
+    ax_ = ca - d // 2
+    ay_ = cross - d // 2
+    if vertical:
+        ax_ = cross - d // 2
+        ay_ = ca - d // 2
+    ui.interact(ida, ax_, ay_, d, d, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    hov_a = ui.last.hovered or ui.last.pressed
+    prs_a = ui.last.pressed
+    foc_a = ui.last.focused
+    if ui.last.press_began:
+        ui.mem_set(ida, 2, pp - ca)
+    if prs_a and span > 0 and rng > 0:
+        grab = ui.mem_get(ida, 2, 0)
+        rel = pp - grab - a0
+        if vertical:
+            rel = a0 - (pp - grab)
+        va = _dcl_val(rel, lo, rng, span)
+    if foc_a:
+        va = va + step * (ui.key_count(DUI_KEY_RIGHT) + ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT) - ui.key_count(DUI_KEY_DOWN))
+        if ui.key_count(DUI_KEY_HOME) > 0:
+            va = lo
+        if ui.key_count(DUI_KEY_END) > 0:
+            va = vb - min_gap
+    # handle b
+    bx_ = cb - d // 2
+    by_ = cross - d // 2
+    if vertical:
+        bx_ = cross - d // 2
+        by_ = cb - d // 2
+    ui.interact(idb, bx_, by_, d, d, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    hov_b = ui.last.hovered or ui.last.pressed
+    prs_b = ui.last.pressed
+    foc_b = ui.last.focused
+    if ui.last.press_began:
+        ui.mem_set(idb, 2, pp - cb)
+    if prs_b and span > 0 and rng > 0:
+        grab2 = ui.mem_get(idb, 2, 0)
+        rel2 = pp - grab2 - a0
+        if vertical:
+            rel2 = a0 - (pp - grab2)
+        vb = _dcl_val(rel2, lo, rng, span)
+    if foc_b:
+        vb = vb + step * (ui.key_count(DUI_KEY_RIGHT) + ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT) - ui.key_count(DUI_KEY_DOWN))
+        if ui.key_count(DUI_KEY_HOME) > 0:
+            vb = va + min_gap
+        if ui.key_count(DUI_KEY_END) > 0:
+            vb = hi
+    # the handles may not cross: the one being moved pushes against the other
+    a_moved = va != oa
+    b_moved = vb != ob
+    if a_moved and va > vb - min_gap:
+        va = vb - min_gap
+    elif b_moved and vb < va + min_gap:
+        vb = va + min_gap
+    va = _dcl_clamp(va, lo, hi - min_gap)
+    vb = _dcl_clamp(vb, lo + min_gap, hi)
+    if vb - va < min_gap:
+        vb = va + min_gap
+    # paint
+    pa2 = _dcl_pos(va, lo, rng, span)
+    pb2 = _dcl_pos(vb, lo, rng, span)
+    ca2 = a0 + pa2
+    cb2 = a0 + pb2
+    if vertical:
+        ca2 = a0 - pa2
+        cb2 = a0 - pb2
+    tk = ui.px(ui.style.slider_track_pt)
+    # --- ONO-0451 ---
+    if sty and not vertical:
+        _dcl_range_sheet(ui, cls, label, wid, ida, idb, x + d // 2, cross - base // 2, length - d, base, ca2, cb2, d)
+        if ticks:
+            _dcl_slider_ticks(ui, False, a0, span, lo, hi, tick_every, labels, cross + d // 2 + ui.px(2), tick_len, font)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs_a:
+            _dcl_bubble(ui, ca2, cross - d // 2, False, str(va), font)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs_b:
+            _dcl_bubble(ui, cb2, cross - d // 2, False, str(vb), font)
+        dss_box_end(ui)
+        out1 = dcl_range_pack(va, vb)
+        chg1 = out1 != dcl_range_pack(dcl_range_lo(packed), dcl_range_hi(packed))
+        ui.last.reset(wid, x, y, w, h)
+        ui.last.set_changed(chg1)
+        return out1
+    # --- end ONO-0451 ---
+    if vertical:
+        tx0 = cross - tk // 2
+        ui.paint_rrect(tx0 * 256, (y + d // 2) * 256, tk * 256, (length - d) * 256, tk * 128, ui.style.col_border)
+        ui.paint_rrect(tx0 * 256, cb2 * 256, tk * 256, (ca2 - cb2) * 256, tk * 128, ui.style.col_accent)
+        if ticks:
+            _dcl_slider_ticks(ui, True, a0, span, lo, hi, tick_every, labels, cross + d // 2 + ui.px(2), tick_len, font)
+        _dcl_knob(ui, cross * 256, ca2 * 256, d, hov_a, prs_a)
+        _dcl_knob(ui, cross * 256, cb2 * 256, d, hov_b, prs_b)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs_a:
+            _dcl_bubble(ui, cross - d // 2, ca2, True, str(va), font)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs_b:
+            _dcl_bubble(ui, cross - d // 2, cb2, True, str(vb), font)
+        if foc_a:
+            ui.paint_circle_stroke(cross * 256, ca2 * 256, (d // 2 + ui.px(3)) * 256, 384, ui.style.col_focus)
+        if foc_b:
+            ui.paint_circle_stroke(cross * 256, cb2 * 256, (d // 2 + ui.px(3)) * 256, 384, ui.style.col_focus)
+    else:
+        ty0 = cross - tk // 2
+        ui.paint_rrect((x + d // 2) * 256, ty0 * 256, (length - d) * 256, tk * 256, tk * 128, ui.style.col_border)
+        ui.paint_rrect(ca2 * 256, ty0 * 256, (cb2 - ca2) * 256, tk * 256, tk * 128, ui.style.col_accent)
+        if ticks:
+            _dcl_slider_ticks(ui, False, a0, span, lo, hi, tick_every, labels, cross + d // 2 + ui.px(2), tick_len, font)
+        _dcl_knob(ui, ca2 * 256, cross * 256, d, hov_a, prs_a)
+        _dcl_knob(ui, cb2 * 256, cross * 256, d, hov_b, prs_b)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs_a:
+            _dcl_bubble(ui, ca2, cross - d // 2, False, str(va), font)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs_b:
+            _dcl_bubble(ui, cb2, cross - d // 2, False, str(vb), font)
+        if foc_a:
+            ui.paint_circle_stroke(ca2 * 256, cross * 256, (d // 2 + ui.px(3)) * 256, 384, ui.style.col_focus)
+        if foc_b:
+            ui.paint_circle_stroke(cb2 * 256, cross * 256, (d // 2 + ui.px(3)) * 256, 384, ui.style.col_focus)
+    if sty:
+        dss_box_end(ui)              # ONO-0451 (vertical: the box round the stock look)
+    out = dcl_range_pack(va, vb)
+    chg = out != dcl_range_pack(dcl_range_lo(packed), dcl_range_hi(packed))
+    ui.last.reset(wid, x, y, w, h)
+    ui.last.set_changed(chg)
+    return out

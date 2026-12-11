@@ -1,0 +1,114 @@
+# Pure-Tigr proof-of-concept: egui-style IMMEDIATE-MODE button interaction
+# logic (DaomaiUI GUI-library Rust-footprint reduction investigation).
+#
+# API-SHAPE NOTE (per coordinator correction, 2026-12-01): this deliberately
+# does NOT mirror tkinter's retained-mode shape ("create a Button object once,
+# call add_listener('click', handler), it persists"). egui is immediate-mode:
+# every frame, the caller re-describes the whole UI and gets back a fresh
+# interaction result for that frame (`if ui.button("OK").clicked() { ... }`
+# inside the per-frame draw closure). Forcing a tkinter skin onto that model
+# is a semantic mismatch, so per STANDARDS.md's fallback rule ("where no
+# clear Python stdlib equivalent exists, design an original but
+# standards-conformant API"), this POC instead models the shape that actually
+# fits: a small `Button` holding only the *cross-frame* state hit-testing
+# needs (its rect, and whether the current press started on top of it), and
+# one method, `interact(mouse_x, mouse_y, mouse_down)`, that the draw loop
+# calls once per frame to get this frame's `Response` (hovered / pressed /
+# clicked). No listener registration, no retained click callback — the
+# caller's own per-frame code branches on `response.clicked`, exactly like
+# `ui.button(...).clicked()` in real egui. Casing/verb choices otherwise
+# follow STANDARDS.md (snake_case methods/fields, a verb-shaped method name,
+# no sentinel return values).
+#
+# This file implements ONLY the algorithmic core egui calls "interaction" for
+# a single rectangular widget: given this frame's pointer position and button
+# state (both of which, in a real system, come from the native platform shim
+# — see the boundary note in the task's final report), compute whether the
+# pointer is over the widget, whether the press that is currently down (if
+# any) started on this widget, and whether a full click (press-on-widget
+# followed by release-still-on-widget) completed this frame. No pixels are
+# drawn or read here — that is the deliberately out-of-scope native half of
+# the boundary.
+#
+# IMPLEMENTATION NOTE (current-compiler constraint, not a design choice):
+# Tigr G2's ownership model treats a class instance as a move-only owned heap
+# record and forbids reading an owned field back out of another record even
+# transiently to call a method on it (`E0407` — see `docs/classes-g2.md`
+# "reading an owned field out is forbidden, never a silent alias"). A nested
+# `Rect` object stored as a `Button` field and then addressed as
+# `self.rect.contains(...)` hits exactly that rule. So the rect's 4 scalar
+# coordinates (plain `int`s, Copy types — not an owned record) are stored
+# directly as `Button`'s own fields instead of wrapped in a separate `Rect`
+# class; the hit-test arithmetic that a `Rect.contains` method would hold is
+# inlined into `Button.interact`. This is purely a current-maturity
+# workaround, not a limit on the ALGORITHM'S portability (see the final
+# report).
+
+
+class Response:
+    """This frame's interaction result for one widget — egui's `ui.button(...)`
+    return value, not a persisted object. Read it and discard it; next frame's
+    `interact()` call returns a brand new one."""
+
+    hovered: bool
+    pressed: bool
+    clicked: bool
+
+    def __init__(self, hovered: bool, pressed: bool, clicked: bool):
+        self.hovered = hovered
+        self.pressed = pressed
+        self.clicked = clicked
+
+
+class Button:
+    """Holds only the cross-frame state hit-testing genuinely needs: this
+    button's screen rect (x, y = top-left, w/h = width/height, pixels), and
+    whether the currently-held-down press (if any) started while the pointer
+    was over this rect. Everything else is recomputed fresh every
+    `interact()` call — the immediate-mode way."""
+
+    x: int
+    y: int
+    w: int
+    h: int
+    _pressed_inside: bool
+    _down_prev: bool
+
+    def __init__(self, x: int, y: int, w: int, h: int):
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
+        self._pressed_inside = False
+        self._down_prev = False
+
+    def interact(self, mouse_x, mouse_y, mouse_down):
+        """Call once per frame from the draw loop. Returns this frame's
+        `Response`.
+
+        Click semantics (matching egui's `Response::clicked()`): a click
+        requires the press to have STARTED while hovering this widget, and
+        completes only on the release frame if the pointer is STILL over the
+        widget then. Pressing elsewhere and dragging onto the widget does not
+        count; pressing on the widget and dragging off before releasing
+        cancels the click (both proven by the test cases below).
+        """
+        hovered = mouse_x >= self.x and mouse_x < self.x + self.w and mouse_y >= self.y and mouse_y < self.y + self.h
+        press_edge = mouse_down and not self._down_prev
+        release_edge = (not mouse_down) and self._down_prev
+
+        if press_edge and hovered:
+            self._pressed_inside = True
+
+        clicked = False
+        if release_edge:
+            if self._pressed_inside and hovered:
+                clicked = True
+            self._pressed_inside = False
+
+        pressed = self._pressed_inside and mouse_down
+        self._down_prev = mouse_down
+        return Response(hovered, pressed, clicked)
+
+# The frame-by-frame proof that used to run here at import time now lives in
+# test_immediate_button.tg (importing this module prints nothing).

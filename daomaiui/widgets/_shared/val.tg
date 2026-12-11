@@ -1,0 +1,8 @@
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+
+def _dcl_val(rel: int, lo: int, rng: int, span: int) -> int:
+    """Value for a pixel distance from the start of the travel (clamped)."""
+    if rng <= 0 or span <= 0:
+        return lo
+    r = _dcl_clamp(rel, 0, span)
+    return lo + (r * rng + span // 2) // span

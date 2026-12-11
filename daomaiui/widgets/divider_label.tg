@@ -1,0 +1,50 @@
+from daomaiui.widgets.constants import DCL_ALIGN_LEFT, DCL_ALIGN_RIGHT
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_widget
+from daomaiui.render.paint import DUI_CAP_BUTT
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ---------------------------------------------------------- divider label ---
+
+def dcl_divider_label(ui: Ui, text: str, align: int, cls: str = "") -> int:
+    """A horizontal line across the width left with a caption in it
+    (DCL_ALIGN_LEFT, _CENTER, _RIGHT). Returns the width."""
+    font = ui.font_of(ui.style.font_small_pt, False)
+    th = dui_text_height(font)
+    tw = dui_text_width(text, font)
+    w = ui.take_width(ui.available_width())
+    h = th + ui.px(6)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    ly = y * 256 + h * 128
+    gap = ui.px(8)
+    lc = ui.style.col_line
+    # --- ONO-0451: type `divider-label` (its box; `color` is the caption) ---
+    tc = ui.style.col_text_dim
+    sty = dss_widget(ui, "divider-label", cls, text, 0, 0)
+    if sty:
+        tc = dss_color_or(tc)
+        dss_box_begin(ui, x, y, w, h)
+    # --- end ONO-0451 ---
+    if tw == 0:
+        ui.paint_line(x * 256, ly, (x + w) * 256, ly, 256, DUI_CAP_BUTT, lc)
+    else:
+        lead = (w - tw - 2 * gap) // 2
+        if align == DCL_ALIGN_LEFT:
+            lead = ui.px(12)
+        elif align == DCL_ALIGN_RIGHT:
+            lead = w - tw - 2 * gap - ui.px(12)
+        if lead < 0:
+            lead = 0
+        if lead > 0:
+            ui.paint_line(x * 256, ly, (x + lead) * 256, ly, 256, DUI_CAP_BUTT, lc)
+        tx = x + lead + gap
+        ui.paint_text(tx, y + (h - th) // 2, text, font, tc)
+        rx_ = tx + tw + gap
+        if rx_ < x + w:
+            ui.paint_line(rx_ * 256, ly, (x + w) * 256, ly, 256, DUI_CAP_BUTT, lc)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(0, x, y, w, h)
+    return w

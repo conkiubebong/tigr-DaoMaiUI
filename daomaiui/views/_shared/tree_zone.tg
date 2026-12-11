@@ -1,0 +1,17 @@
+from daomaiui.views._shared.tree_col0_x import _dvw_tree_col0_x
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_KIDS
+
+def _dvw_tree_zone(v: DvwView, r: int, px: int) -> int:
+    """1: the expand arrow of row r, 2: its check box, 0: elsewhere."""
+    if r < 0 or r >= len(v.t_vis):
+        return 0
+    n = v.t_vis[r]
+    ax = _dvw_tree_col0_x(v) + v.t_depth[n] * v.ind
+    if px >= ax and px < ax + v.ind and (v.t_flags[n] & _DVW_KIDS) != 0:
+        return 1
+    if v.checkable:
+        cx = ax + v.ind
+        if px >= cx and px < cx + v.cb + v.pad:
+            return 2
+    return 0

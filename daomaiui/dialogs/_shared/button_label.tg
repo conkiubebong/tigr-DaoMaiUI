@@ -1,0 +1,24 @@
+from daomaiui.dialogs.constants import DDL_BTN_BACK, DDL_BTN_CANCEL, DDL_BTN_CLOSE, DDL_BTN_DISCARD, DDL_BTN_NEXT, DDL_BTN_NO, DDL_BTN_OK, DDL_BTN_RETRY, DDL_BTN_SAVE, DDL_BTN_YES
+
+def _ddl_button_label(code: int) -> str:
+    if code == DDL_BTN_OK:
+        return "OK"
+    if code == DDL_BTN_CANCEL:
+        return "Cancel"
+    if code == DDL_BTN_YES:
+        return "Yes"
+    if code == DDL_BTN_NO:
+        return "No"
+    if code == DDL_BTN_RETRY:
+        return "Retry"
+    if code == DDL_BTN_CLOSE:
+        return "Close"
+    if code == DDL_BTN_SAVE:
+        return "Save"
+    if code == DDL_BTN_DISCARD:
+        return "Discard"
+    if code == DDL_BTN_BACK:
+        return "Back"
+    if code == DDL_BTN_NEXT:
+        return "Next"
+    return "?"

@@ -1,0 +1,6 @@
+from daomaiui.core.context import Ui
+
+def _dvw_head_bg(ui: Ui) -> int:
+    if ui.style.kit_look:
+        return ui.style.col_surface
+    return ui.style.col_title

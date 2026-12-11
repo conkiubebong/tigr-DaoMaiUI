@@ -1,0 +1,7 @@
+
+
+def _din_pn(sty: bool, name: str) -> str:
+    """The part name when the widget is styled, else "" (no part)."""
+    if sty:
+        return name
+    return ""

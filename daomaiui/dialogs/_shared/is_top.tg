@@ -1,0 +1,8 @@
+from daomaiui.core.context import Ui
+
+def _ddl_is_top(ui: Ui, id: str) -> bool:
+    n = len(ui.modals)
+    if n == 0:
+        return False
+    mid = ui._modal_id(id)
+    return ui.modals[n - 1] == mid

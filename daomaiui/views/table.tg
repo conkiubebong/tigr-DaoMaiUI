@@ -1,0 +1,40 @@
+from daomaiui.views._shared.body import _dvw_body
+from daomaiui.views._shared.end import _dvw_end
+from daomaiui.views._shared.fit import _dvw_fit
+from daomaiui.views._shared.next import _dvw_next
+from daomaiui.views._shared.setup import _dvw_setup
+from daomaiui.views._shared.slot_of import _dvw_slot_of
+from daomaiui.views._shared.sticky import _dvw_sticky
+from daomaiui.views.header import DvwHeader, _dvw_hdr_names, _dvw_header_paint, _dvw_header_run
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_TABLE
+from daomaiui.core.context import Ui
+
+# ==================================================================== table ===
+
+def dvw_table_begin(ui: Ui, v: DvwView, hdr: DvwHeader, label: str, rows: int, w_pt: int, h_pt: int, row_h_pt: int, cls: str):
+    """Start a table of `rows` rows with the columns of `hdr`, `w_pt` x
+    `h_pt` points (0: the width left / to the bottom of the surface), rows
+    `row_h_pt` high (0: from the font). Handles the frame's input and the
+    header; then `while dvw_table_next(ui, v):` yields the visible cells."""
+    _dvw_setup(ui, v, _DVW_TABLE, label, rows, w_pt, h_pt, row_h_pt, hdr.visible, len(hdr.titles), cls)
+    _dvw_hdr_names(hdr, v.tname)
+    hdr.cls = cls
+    _dvw_fit(ui, v, hdr, True)
+    if hdr.visible:
+        _dvw_header_run(ui, hdr, v.hid, v.x, v.y, v.w, v.hh, v.scroll_x, _dvw_sticky(v), v.bw, v.fit_prev)
+        if hdr.resized or hdr.moved:
+            _dvw_fit(ui, v, hdr, True)
+        _dvw_header_paint(ui, hdr, v.x, v.y, v.w, v.hh, v.scroll_x, _dvw_sticky(v), v.bw)
+    if v.cur_row >= 0 and _dvw_slot_of(v, v.cur_col) < 0 and len(v.c_log) > 0:
+        v.cur_col = v.c_log[0]
+    _dvw_body(ui, v)
+
+def dvw_table_next(ui: Ui, v: DvwView) -> bool:
+    """Next visible cell: `v.row` (view row), `v.col` (logical column), the
+    rectangle `v.cell_x/y/w/h`, `v.cell_sel`, `v.cell_cur`. False when all
+    are done."""
+    return _dvw_next(ui, v)
+
+def dvw_table_end(ui: Ui, v: DvwView):
+    _dvw_end(ui, v)

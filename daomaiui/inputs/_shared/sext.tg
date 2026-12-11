@@ -1,0 +1,6 @@
+from daomaiui.theme.style_sheet import DSS_BORDER_W, DSS_PADDING, dss_px
+from daomaiui.core.context import Ui
+
+def _din_sext(ui: Ui) -> int:
+    """Padding and border of the current style, left + right, pixels."""
+    return dss_px(ui, DSS_PADDING + 1) + dss_px(ui, DSS_PADDING + 3) + dss_px(ui, DSS_BORDER_W + 1) + dss_px(ui, DSS_BORDER_W + 3)

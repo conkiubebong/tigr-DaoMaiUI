@@ -1,0 +1,402 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.bottom import _dct_bottom
+from daomaiui.containers._shared.cls import _dct_cls
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.height import _dct_height
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.rrect import _dct_rrect
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.width import _dct_width
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_K_C, _DCT_K_PANE, _DCT_K_SAVED, _DCT_M_SPLIT, _DCT_PPM
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end
+from daomaiui.render.paint import dui_color_with_alpha
+from daomaiui.text.labels import dui_hash_int
+from daomaiui.core.types import DUI_CURSOR_RESIZE_H, DUI_CURSOR_RESIZE_V, DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_ENTER, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_SPACE, DUI_KEY_UP
+from daomaiui.core.context import DUI_DIR_VERTICAL, DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------ splitter ---
+
+def _dct_handle_px(ui: Ui) -> int:
+    return ui.px(6)
+
+def dct_splitter_begin(ui: Ui, label: str, horizontal: bool, shares: list[int], mins_pt: list[int], w_pt: int, h_pt: int, cls: str) -> bool:
+    """A splitter of `len(shares)` panes side by side (`horizontal`) or one
+    above the other, `w_pt` x `h_pt` (`DCT_FILL` / 0: the room there is).
+    `shares` are the initial proportions (any scale: [1, 3]); `mins_pt`
+    the least size of each pane (an empty list: none). The first pane is
+    open after this call; `dct_splitter_next` moves to the next one, and
+    `dct_splitter_end` closes. Each returns True when its pane is visible
+    (not collapsed); its content is clipped to it, laid out vertically, and
+    `DCT_FILL` heights inside end at its bottom (nested splitters).
+
+    The handles between panes drag (resize cursor), take the keyboard focus
+    (Tab; arrows move by 10 pt, Home / End to a pane's least size, Enter
+    collapses or restores) and collapse / restore the smaller neighbour on a
+    double click. Sizes are kept by id as proportions, so the splitter keeps
+    them when the window is resized; least sizes are honoured then too.
+    Sizing: exact in the first frame (everything comes from the arguments
+    and the kept proportions)."""
+    sid = ui.make_id(label)
+    n = len(shares)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    w = _dct_width(ui, w_pt)
+    h = _dct_height(ui, h_pt)
+    if horizontal:
+        _dct_scope_begin("splitter", _dct_cls(cls, "horizontal"), label)
+    else:
+        _dct_scope_begin("splitter", _dct_cls(cls, "vertical"), label)
+    hw = _dct_handle_px(ui)
+    span = h
+    if horizontal:
+        span = w
+    avail = span - hw * (n - 1)
+    if avail < 0:
+        avail = 0
+    # proportions (parts per million), initialised from `shares`
+    if ui.mem_get(sid, _DCT_K_A, -1) != n:
+        tot = 0
+        for s in shares:
+            tot += s
+        if tot <= 0:
+            tot = 1
+        acc = 0
+        given = 0
+        i = 0
+        while i < n:
+            acc += shares[i]
+            upto = (_DCT_PPM * acc) // tot
+            ui.mem_set(sid, _DCT_K_PANE + i, upto - given)
+            ui.mem_set(sid, _DCT_K_SAVED + i, 0)
+            given = upto
+            i += 1
+        ui.mem_set(sid, _DCT_K_A, n)
+    mins: list[int] = []
+    i = 0
+    while i < n:
+        m = 0
+        if i < len(mins_pt):
+            m = ui.px(mins_pt[i])
+        mins.append(m)
+        i += 1
+    sizes = _dct_split_sizes(ui, sid, n, avail, mins)
+    # handles: drag, keys, double click (resolved before the panes are laid out)
+    changed = False
+    i = 0
+    while i < n - 1:
+        pos = _dct_split_pos(sizes, i, hw)
+        hid = dui_hash_int(sid, 700 + i)
+        hx = x
+        hy = y + pos
+        hwid = w
+        hht = hw
+        if horizontal:
+            hx = x + pos
+            hy = y
+            hwid = hw
+            hht = h
+        ui.interact(hid, hx, hy, hwid, hht, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+        hov = ui.last.hovered
+        prs = ui.last.pressed
+        foc = ui.last.focused
+        dbl = ui.last.double_clicked
+        if hov or prs:
+            if horizontal:
+                ui.set_cursor(DUI_CURSOR_RESIZE_H)
+            else:
+                ui.set_cursor(DUI_CURSOR_RESIZE_V)
+        p = ui.pointer_y
+        if horizontal:
+            p = ui.pointer_x
+        if ui.last.press_began:
+            ui.mem_set(sid, _DCT_K_B, p - pos)
+            ui.mem_set(sid, _DCT_K_C, 0)
+        if dbl:
+            # the rest of this press does not drag the handle back
+            ui.mem_set(sid, _DCT_K_C, 1)
+        target = 0
+        has_t = False
+        if prs and not dbl and ui.mem_get(sid, _DCT_K_C, 0) == 0:
+            target = p - ui.mem_get(sid, _DCT_K_B, 0)
+            has_t = True
+        if foc:
+            step = ui.px(10)
+            d = ui.key_count(DUI_KEY_RIGHT) + ui.key_count(DUI_KEY_DOWN) - ui.key_count(DUI_KEY_LEFT) - ui.key_count(DUI_KEY_UP)
+            if d != 0:
+                target = pos + d * step
+                has_t = True
+            if ui.key_count(DUI_KEY_HOME) > 0:
+                target = 0
+                has_t = True
+            if ui.key_count(DUI_KEY_END) > 0:
+                target = span
+                has_t = True
+            if ui.key_count(DUI_KEY_ENTER) > 0 or ui.key_count(DUI_KEY_SPACE) > 0:
+                dbl = True
+        if dbl:
+            _dct_split_toggle(ui, sid, sizes, i, avail)
+            changed = True
+        elif has_t and target != pos:
+            _dct_split_move(ui, sid, sizes, mins, i, target, hw, avail)
+            changed = True
+        i += 1
+    if changed:
+        sizes = _dct_split_sizes(ui, sid, n, avail, mins)
+    # paint the handles
+    line = _dct_line(ui)
+    acc_col = ui.style.col_accent
+    i = 0
+    while i < n - 1:
+        pos = _dct_split_pos(sizes, i, hw)
+        hid = dui_hash_int(sid, 700 + i)
+        hot = ui.hot_id == hid or ui.active_id == hid
+        foc2 = ui.focus_id == hid
+        t = ui.px(1)
+        if t < 1:
+            t = 1
+        if _dct_style(ui, "splitter::handle", "", label, hid, _dct_st(ui, hid, False)):
+            # --- ONO-0453: the sheet paints the handle (hover, pressed, focus)
+            if horizontal:
+                dss_box_begin(ui, x + pos, y, hw, h)
+            else:
+                dss_box_begin(ui, x, y + pos, w, hw)
+            dss_box_end(ui)
+        elif horizontal:
+            _dct_rect(ui, x + pos + (hw - t) // 2, y, t, h, line)
+            if hot or foc2:
+                _dct_rrect(ui, x + pos + hw // 2 - t - 1, y, 2 * t + 2, h, t + 1, dui_color_with_alpha(acc_col, 160))
+        else:
+            _dct_rect(ui, x, y + pos + (hw - t) // 2, w, t, line)
+            if hot or foc2:
+                _dct_rrect(ui, x, y + pos + hw // 2 - t - 1, w, 2 * t + 2, t + 1, dui_color_with_alpha(acc_col, 160))
+        i += 1
+    old = _dct_bottom(ui)
+    rec: list[int] = [sid, 0, n, x, y, w, h, 0, old, hw]
+    if horizontal:
+        rec[1] = 1
+    for v in sizes:
+        rec.append(v)
+    _dct_push(ui, rec, _DCT_M_SPLIT)
+    return _dct_split_open(ui)
+
+def _dct_split_pos(sizes: list[int], i: int, hw: int) -> int:
+    """Offset of handle i (after pane i) from the splitter's start."""
+    p = 0
+    k = 0
+    while k <= i:
+        p += sizes[k]
+        if k < i:
+            p += hw
+        k += 1
+    return p
+
+def _dct_split_sizes(ui: Ui, sid: int, n: int, avail: int, mins: list[int]) -> list[int]:
+    """Pixel sizes from the kept proportions, least sizes honoured
+    (collapsed panes are 0)."""
+    sizes: list[int] = []
+    acc = 0
+    given = 0
+    i = 0
+    while i < n:
+        acc += ui.mem_get(sid, _DCT_K_PANE + i, 0)
+        upto = (avail * acc + _DCT_PPM // 2) // _DCT_PPM
+        if i == n - 1:
+            upto = avail
+        sizes.append(upto - given)
+        given = upto
+        i += 1
+    # raise panes under their least size, taking from the largest others
+    i = 0
+    while i < n:
+        collapsed = ui.mem_get(sid, _DCT_K_SAVED + i, 0) > 0
+        m = mins[i]
+        if not collapsed and sizes[i] < m:
+            need = m - sizes[i]
+            guard = 0
+            while need > 0 and guard < n * 4:
+                best = -1
+                room = 0
+                j = 0
+                while j < n:
+                    if j != i:
+                        r = sizes[j] - mins[j]
+                        if ui.mem_get(sid, _DCT_K_SAVED + j, 0) > 0:
+                            r = 0
+                        if r > room:
+                            room = r
+                            best = j
+                    j += 1
+                if best < 0:
+                    need = 0
+                else:
+                    take = need
+                    if take > room:
+                        take = room
+                    sizes[best] = sizes[best] - take
+                    sizes[i] = sizes[i] + take
+                    need -= take
+                guard += 1
+        i += 1
+    return sizes
+
+def _dct_split_store(ui: Ui, sid: int, sizes: list[int], avail: int):
+    """Keep the pixel sizes as proportions."""
+    if avail <= 0:
+        return
+    n = len(sizes)
+    acc = 0
+    given = 0
+    i = 0
+    while i < n:
+        acc += sizes[i]
+        upto = (acc * _DCT_PPM + avail // 2) // avail
+        if i == n - 1:
+            upto = _DCT_PPM
+        ui.mem_set(sid, _DCT_K_PANE + i, upto - given)
+        given = upto
+        i += 1
+
+def _dct_split_move(ui: Ui, sid: int, sizes: list[int], mins: list[int], i: int, target: int, hw: int, avail: int):
+    """Put handle i at offset `target`: panes i and i+1 share their sizes,
+    each kept at its least size."""
+    start = _dct_split_pos(sizes, i, hw) - sizes[i]
+    pair = sizes[i] + sizes[i + 1]
+    a = target - start
+    lo = mins[i]
+    hi = pair - mins[i + 1]
+    if hi < lo:
+        hi = lo
+    if a < lo:
+        a = lo
+    if a > hi:
+        a = hi
+    if a < 0:
+        a = 0
+    if a > pair:
+        a = pair
+    sizes[i] = a
+    sizes[i + 1] = pair - a
+    # dragging a collapsed pane open un-collapses it
+    ui.mem_set(sid, _DCT_K_SAVED + i, 0)
+    ui.mem_set(sid, _DCT_K_SAVED + i + 1, 0)
+    _dct_split_store(ui, sid, sizes, avail)
+
+def _dct_split_toggle(ui: Ui, sid: int, sizes: list[int], i: int, avail: int):
+    """Double click / Enter on handle i: restore a collapsed neighbour, or
+    collapse the smaller one."""
+    k = -1
+    restore = False
+    if ui.mem_get(sid, _DCT_K_SAVED + i, 0) > 0:
+        k = i
+        restore = True
+    elif ui.mem_get(sid, _DCT_K_SAVED + i + 1, 0) > 0:
+        k = i + 1
+        restore = True
+    elif sizes[i] < sizes[i + 1]:
+        k = i
+    else:
+        k = i + 1
+    o = i + 1
+    if k == i + 1:
+        o = i
+    pk = ui.mem_get(sid, _DCT_K_PANE + k, 0)
+    po = ui.mem_get(sid, _DCT_K_PANE + o, 0)
+    if restore:
+        saved = ui.mem_get(sid, _DCT_K_SAVED + k, 0)
+        if saved > po:
+            saved = po
+        ui.mem_set(sid, _DCT_K_PANE + k, saved)
+        ui.mem_set(sid, _DCT_K_PANE + o, po - saved)
+        ui.mem_set(sid, _DCT_K_SAVED + k, 0)
+    else:
+        saved = pk
+        if saved < 1:
+            saved = 1
+        ui.mem_set(sid, _DCT_K_SAVED + k, saved)
+        ui.mem_set(sid, _DCT_K_PANE + k, 0)
+        ui.mem_set(sid, _DCT_K_PANE + o, po + pk)
+    ui.request_repaint(0)
+
+def _dct_split_open(ui: Ui) -> bool:
+    sb = _dct_base(ui, _DCT_M_SPLIT)
+    sid = _dct_g(ui, sb)
+    horiz = _dct_g(ui, sb + 1)
+    x = _dct_g(ui, sb + 3)
+    y = _dct_g(ui, sb + 4)
+    w = _dct_g(ui, sb + 5)
+    h = _dct_g(ui, sb + 6)
+    cur = _dct_g(ui, sb + 7)
+    hw = _dct_g(ui, sb + 9)
+    off = 0
+    k = 0
+    while k < cur:
+        off += _dct_g(ui, sb + 10 + k) + hw
+        k += 1
+    size = _dct_g(ui, sb + 10 + cur)
+    px_ = x
+    py = y
+    pw = w
+    ph = h
+    if horiz != 0:
+        px_ = x + off
+        pw = size
+    else:
+        py = y + off
+        ph = size
+    ui.push_id_int(cur)
+    ui.push_clip(px_, py, pw, ph)
+    _dct_set_bottom(ui, py + ph)
+    ui.push_layout_at(DUI_DIR_VERTICAL, px_, py, px_ + pw)
+    return size > 0
+
+def _dct_split_close(ui: Ui):
+    sb = _dct_base(ui, _DCT_M_SPLIT)
+    old = _dct_g(ui, sb + 8)
+    ui.pop_layout_measure()
+    ui.pop_clip()
+    ui.pop_id()
+    _dct_set_bottom(ui, old)
+
+def dct_splitter_next(ui: Ui) -> bool:
+    """Close the current pane and open the next one; True when it is visible."""
+    _dct_split_close(ui)
+    sb = _dct_base(ui, _DCT_M_SPLIT)
+    n = _dct_g(ui, sb + 2)
+    cur = _dct_g(ui, sb + 7) + 1
+    assert cur < n, "dct_splitter_next: no pane left"
+    _dct_s(ui, sb + 7, cur)
+    return _dct_split_open(ui)
+
+def dct_splitter_end(ui: Ui):
+    """Close the last pane and the splitter; it occupies its whole size in
+    the layout. `ui.last` is the splitter's rectangle."""
+    _dct_split_close(ui)
+    sb = _dct_base(ui, _DCT_M_SPLIT)
+    sid = _dct_g(ui, sb)
+    x = _dct_g(ui, sb + 3)
+    y = _dct_g(ui, sb + 4)
+    w = _dct_g(ui, sb + 5)
+    h = _dct_g(ui, sb + 6)
+    _dct_drop(ui, _DCT_M_SPLIT)
+    _dct_scope_end()
+    ui.allocate(w, h)
+    ui.last.reset(sid, x, y, w, h)
+
+def dct_splitter_size(ui: Ui, label: str, i: int, avail: int) -> int:
+    """Pixel size pane `i` of splitter `label` has for `avail` pixels of
+    panes (proportion kept by id; 0 when collapsed)."""
+    sid = ui.make_id(label)
+    return (ui.mem_get(sid, _DCT_K_PANE + i, 0) * avail) // _DCT_PPM
+
+def dct_splitter_collapsed(ui: Ui, label: str, i: int) -> bool:
+    sid = ui.make_id(label)
+    return ui.mem_get(sid, _DCT_K_SAVED + i, 0) > 0

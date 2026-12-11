@@ -1,0 +1,84 @@
+
+
+# Standard buttons (a bit set).
+DDL_BTN_OK = 1
+
+DDL_BTN_CANCEL = 2
+
+DDL_BTN_YES = 4
+
+DDL_BTN_NO = 8
+
+DDL_BTN_RETRY = 16
+
+DDL_BTN_CLOSE = 32
+
+DDL_BTN_SAVE = 64
+
+DDL_BTN_DISCARD = 128
+
+DDL_BTN_BACK = 256
+
+DDL_BTN_NEXT = 512
+
+# Result of a dialog closed without a fitting button.
+DDL_RES_DISMISSED = 65536
+
+# Message kinds.
+DDL_KIND_INFO = 0
+
+DDL_KIND_WARNING = 1
+
+DDL_KIND_ERROR = 2
+
+DDL_KIND_QUESTION = 3
+
+# --- ONO-0479: the picker's width ---
+DDL_COLOR_PICKER_MIN_PT = 180     # the least `w_pt` of ddl_color_picker that it fits in
+
+# --------------------------------------------------------------- about box ---
+
+DDL_RES_LINK = 131072    # `ddl_about` returns DDL_RES_LINK + i when link i was clicked
+
+# ------------------------------------------------------------- file dialogs ---
+#
+# The file dialogs never touch the file system. The application owns the
+# folder: it gives the dialog the entries of the current folder
+# (`ddl_files_begin_entries` / `ddl_files_add` / `ddl_files_end_entries`) and
+# reads back the REQUESTS the dialog makes (`ddl_files_take_request`): "go to
+# this folder" (GO, `st.req_path`), "go up" (UP, `st.req_path` is the parent),
+# "refresh" (REFRESH) and "create this folder" (NEW_FOLDER, `st.req_path` the
+# full path, `st.req_name` the name). The final choice is `st.results`
+# (full paths) after the dialog returned OK. `DdlFakeFs` is a small
+# in-memory folder tree with `ddl_fakefs_serve`, which answers every request
+# the way an application would (used by the tests and the example).
+
+DDL_FMODE_OPEN = 0
+
+DDL_FMODE_SAVE = 1
+
+DDL_FMODE_FOLDER = 2
+
+DDL_FREQ_NONE = 0
+
+DDL_FREQ_GO = 1
+
+DDL_FREQ_UP = 2
+
+DDL_FREQ_REFRESH = 3
+
+DDL_FREQ_NEW_FOLDER = 4
+
+DDL_FVIEW_LIST = 0
+
+DDL_FVIEW_DETAILS = 1
+
+DDL_FCOL_NAME = 0
+
+DDL_FCOL_SIZE = 1
+
+DDL_FCOL_MODIFIED = 2
+
+# ------------------------------------------------- notification centre ---
+
+DDL_KIND_SUCCESS = 4

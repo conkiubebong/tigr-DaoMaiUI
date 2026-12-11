@@ -1,0 +1,15 @@
+from daomaiui.views.model import DvwView
+
+# ------------------------------------------------------- list section maths ---
+
+def _dvw_secs_upto(v: DvwView, item: int) -> int:
+    """Number of sections that start at or before `item`."""
+    lo = 0
+    hi = len(v.sec_starts)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if v.sec_starts[mid] <= item:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo

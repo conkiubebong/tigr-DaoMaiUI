@@ -1,0 +1,4 @@
+from daomaiui.text.labels import dui_hash_int
+
+def _dct_mpanel_id(mb: int, level: int) -> int:
+    return dui_hash_int(mb, 900 + level)

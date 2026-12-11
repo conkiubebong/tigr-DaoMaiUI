@@ -1,0 +1,37 @@
+from daomaiui.views._shared.col_editable import _dvw_col_editable
+from daomaiui.views._shared.edit_request import _dvw_edit_request
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.tree_open_all import _dvw_tree_open_all
+from daomaiui.views._shared.tree_set_open import _dvw_tree_set_open
+from daomaiui.views.constants import DVW_TYPEAHEAD_MS
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_PROPS
+from daomaiui.core.context import Ui
+
+def _dvw_text(ui: Ui, v: DvwView, s: str):
+    if len(s) == 0:
+        return
+    if ord(s[0:1]) < 32:
+        return
+    if _dvw_is_tree(v):
+        if s == "+" or s == "-" or s == "*":
+            if v.cur_row >= 0 and v.cur_row < len(v.t_vis):
+                n = v.t_vis[v.cur_row]
+                if s == "+":
+                    _dvw_tree_set_open(v, n, True)
+                elif s == "-":
+                    _dvw_tree_set_open(v, n, False)
+                else:
+                    _dvw_tree_open_all(v, n)
+            return
+    if s == " " and v.ta_buf == "":
+        return
+    if s != " " and v.cur_row >= 0 and _dvw_col_editable(v, v.cur_col) and v.kind != _DVW_PROPS:
+        _dvw_edit_request(v, v.cur_row, v.cur_col, s, True)
+        return
+    if ui.time_ms - v.ta_t > DVW_TYPEAHEAD_MS:
+        v.ta_buf = ""
+    v.ta_buf = v.ta_buf + s
+    v.ta_t = ui.time_ms
+    v.ta_pending = True
+    v.seek_left = -1

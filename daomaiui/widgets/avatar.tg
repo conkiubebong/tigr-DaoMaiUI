@@ -1,0 +1,109 @@
+from daomaiui.widgets.constants import DCL_PRESENCE_AWAY, DCL_PRESENCE_BUSY, DCL_PRESENCE_NONE, DCL_PRESENCE_ONLINE
+from daomaiui.theme.style_sheet import dss_bg_or, dss_box_begin, dss_box_end, dss_color_or, dss_widget
+from daomaiui.text.labels import dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ----------------------------------------------------------------- avatar ---
+
+def _dcl_upper(ch: str) -> str:
+    c = ord(ch)
+    if c >= 97 and c <= 122:
+        return chr(c - 32)
+    return ch
+
+def dcl_initials(name: str) -> str:
+    """The initials of a name: the first letter of the first and of the last
+    word, upper-cased when ASCII ("Ada Lovelace" gives "AL")."""
+    n = len(name)
+    first = ""
+    last = ""
+    in_word = False
+    i = 0
+    while i < n:
+        ch = name[i:i + 1]
+        if ch == " ":
+            in_word = False
+        elif not in_word:
+            in_word = True
+            if len(first) == 0:
+                first = _dcl_upper(ch)
+            last = _dcl_upper(ch)
+        i += 1
+    if len(first) == 0:
+        return "?"
+    if first == last:
+        return first
+    return first + last
+
+def _dcl_avatar_color(i: int) -> int:
+    if i == 0:
+        return 0xFF3B82F6
+    if i == 1:
+        return 0xFF10B981
+    if i == 2:
+        return 0xFFD97706
+    if i == 3:
+        return 0xFFEF4444
+    if i == 4:
+        return 0xFF8B5CF6
+    if i == 5:
+        return 0xFF0891B2
+    if i == 6:
+        return 0xFFEC4899
+    return 0xFF64748B
+
+def dcl_avatar(ui: Ui, name: str, size_pt: int, image: int, presence: int, cls: str = "") -> int:
+    """A round avatar `size_pt` across: the picture `image` (an id of the
+    application's UiImages; 0 for none), else the initials of `name` in white
+    on a colour derived from the name (the same name always gives the same
+    colour). `presence` DCL_PRESENCE_* adds a status dot at the lower right.
+    Returns the colour used for the background (0 with an image)."""
+    s = ui.px(size_pt)
+    ui.allocate(s, s)
+    x = ui.ax
+    y = ui.ay
+    cx = x * 256 + s * 128
+    cy = y * 256 + s * 128
+    bg = 0
+    # --- ONO-0451: type `avatar`; a sheet background replaces the colour from the name ---
+    ink = 0xFFFFFFFF
+    sheet_bg = 0
+    sty = dss_widget(ui, "avatar", cls, name, 0, 0)
+    if sty:
+        ink = dss_color_or(ink)
+        sheet_bg = dss_bg_or(0)
+        dss_box_begin(ui, x, y, s, s)
+    # --- end ONO-0451 ---
+    if image > 0:
+        ui.paint_image(image, x * 256, y * 256, s * 256, s * 256, s * 128, 0xFFFFFFFF, 1)
+    else:
+        idx = dui_hash_str(0, name) % 8
+        bg = _dcl_avatar_color(idx)
+        if sheet_bg != 0:
+            bg = sheet_bg
+        else:
+            ui.paint_circle(cx, cy, s * 128, bg)
+        ini = dcl_initials(name)
+        font = ui.font_of((size_pt * 4) // 10 + 1, True)
+        tw = dui_text_width(ini, font)
+        th = dui_text_height(font)
+        ui.paint_text(x + (s - tw) // 2, y + (s - th) // 2, ini, font, ink)
+    if presence != DCL_PRESENCE_NONE:
+        pr = (s * 15) // 100
+        if pr < ui.px(4):
+            pr = ui.px(4)
+        pc = ui.style.col_text_dim
+        if presence == DCL_PRESENCE_ONLINE:
+            pc = ui.style.col_ok
+        elif presence == DCL_PRESENCE_AWAY:
+            pc = ui.style.col_warn
+        elif presence == DCL_PRESENCE_BUSY:
+            pc = ui.style.col_danger
+        px_ = (x + s) * 256 - (s * 128 * 29) // 100 - 64
+        py_ = (y + s) * 256 - (s * 128 * 29) // 100 - 64
+        ui.paint_circle(px_, py_, pr * 256 + 384, ui.style.col_window)
+        ui.paint_circle(px_, py_, pr * 256, pc)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(0, x, y, s, s)
+    return bg

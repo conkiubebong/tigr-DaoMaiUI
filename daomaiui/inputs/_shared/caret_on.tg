@@ -1,0 +1,13 @@
+from daomaiui.core.context import Ui
+
+def _din_caret_on(ui: Ui) -> bool:
+    """Blink phase of the focused field's caret; asks for the frame that
+    toggles it (the one repaint a focused, idle field requests)."""
+    blink = ui.style.caret_blink_ms
+    if blink <= 0:
+        return True
+    el = ui.time_ms - ui.edit_t0
+    on = (el // blink) % 2 == 0
+    wait = blink - el % blink
+    ui.request_repaint(wait)
+    return on

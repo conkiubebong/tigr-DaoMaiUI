@@ -1,0 +1,169 @@
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_state, dss_widget
+from daomaiui.render.paint import dui_color_with_alpha
+from daomaiui.core.context import Ui
+
+# -------------------------------------------------------------------- LCD ---
+
+def _dcl_digit_mask(d: int) -> int:
+    if d == 0:
+        return 63
+    if d == 1:
+        return 6
+    if d == 2:
+        return 91
+    if d == 3:
+        return 79
+    if d == 4:
+        return 102
+    if d == 5:
+        return 109
+    if d == 6:
+        return 125
+    if d == 7:
+        return 7
+    if d == 8:
+        return 127
+    return 111
+
+def _dcl_lcd_mask(ch: str) -> int:
+    c = ord(ch)
+    if c >= 48 and c <= 57:
+        return _dcl_digit_mask(c - 48)
+    if ch == "-":
+        return 64
+    if ch == "A" or ch == "a":
+        return 119
+    if ch == "b" or ch == "B":
+        return 124
+    if ch == "C":
+        return 57
+    if ch == "c":
+        return 88
+    if ch == "d" or ch == "D":
+        return 94
+    if ch == "E" or ch == "e":
+        return 121
+    if ch == "F" or ch == "f":
+        return 113
+    if ch == "H" or ch == "h":
+        return 118
+    if ch == "L" or ch == "l":
+        return 56
+    if ch == "o" or ch == "O":
+        return 92
+    if ch == "r" or ch == "R":
+        return 80
+    if ch == "u" or ch == "U":
+        return 28
+    if ch == "P" or ch == "p":
+        return 115
+    return 0
+
+def _dcl_seg_h(ui: Ui, x0: int, x1: int, yc: int, t: int, color: int):
+    xs: list[int] = [x0, x0 + t // 2, x1 - t // 2, x1, x1 - t // 2, x0 + t // 2]
+    ys: list[int] = [yc, yc - t // 2, yc - t // 2, yc, yc + t // 2, yc + t // 2]
+    ui.paint_polygon(xs, ys, color)
+
+def _dcl_seg_v(ui: Ui, y0: int, y1: int, xc: int, t: int, color: int):
+    xs: list[int] = [xc, xc + t // 2, xc + t // 2, xc, xc - t // 2, xc - t // 2]
+    ys: list[int] = [y0, y0 + t // 2, y1 - t // 2, y1, y1 - t // 2, y0 + t // 2]
+    ui.paint_polygon(xs, ys, color)
+
+def dcl_lcd_number(ui: Ui, text: str, height_pt: int, color: int, cls: str = "") -> int:
+    """Seven-segment digits like an LCD, `height_pt` high. `text` may hold the
+    digits, `-` for a sign, `.` for a decimal point, `:` for a clock, a space
+    and the letters A b C d E F H L o P r u (as Qt's QLCDNumber); unlit
+    segments are shown faint. `color` 0 is the accent. Returns the width in
+    pixels."""
+    wid = ui.make_id(text + "##lcd")
+    hh = ui.px(height_pt)
+    wd = (hh * 55) // 100
+    t = hh // 9
+    if t < 2:
+        t = 2
+    g = t // 4
+    if g < 1:
+        g = 1
+    cg = t
+    n = len(text)
+    total = 0
+    i = 0
+    while i < n:
+        ch = text[i:i + 1]
+        if ch == "." or ch == ":":
+            total += 2 * t
+        else:
+            total += wd
+        if i < n - 1:
+            total += cg
+        i += 1
+    ui.allocate(total, hh)
+    x = ui.ax
+    y = ui.ay
+    col = color
+    if col == 0:
+        col = ui.style.col_accent
+    # --- ONO-0451: type `lcd-number` (its box; `color` lights the segments) ---
+    sty = dss_widget(ui, "lcd-number", cls, text, wid, dss_state(ui, wid, False))
+    if sty:
+        col = dss_color_or(col)
+        dss_box_begin(ui, x, y, total, hh)
+    # --- end ONO-0451 ---
+    off = dui_color_with_alpha(col, 34)
+    cx = x
+    k = 0
+    while k < n:
+        ch2 = text[k:k + 1]
+        if ch2 == ".":
+            ui.paint_circle((cx + t) * 256, (y + hh - t) * 256 + (t * 128), t * 160, col)
+            cx += 2 * t
+        elif ch2 == ":":
+            ui.paint_circle((cx + t) * 256, (y + hh // 3) * 256, t * 160, col)
+            ui.paint_circle((cx + t) * 256, (y + (hh * 2) // 3) * 256, t * 160, col)
+            cx += 2 * t
+        else:
+            mask = _dcl_lcd_mask(ch2)
+            x0 = (cx + t // 2 + g) * 256
+            x1 = (cx + wd - t // 2 - g) * 256
+            tt = t * 256
+            c = off
+            if (mask & 1) != 0:
+                c = col
+            _dcl_seg_h(ui, x0, x1, y * 256 + tt // 2, tt, c)
+            c = off
+            if (mask & 64) != 0:
+                c = col
+            _dcl_seg_h(ui, x0, x1, y * 256 + (hh * 128), tt, c)
+            c = off
+            if (mask & 8) != 0:
+                c = col
+            _dcl_seg_h(ui, x0, x1, (y + hh) * 256 - tt // 2, tt, c)
+            lxc = (cx * 256) + tt // 2
+            rxc = (cx + wd) * 256 - tt // 2
+            ya0 = y * 256 + tt // 2 + g * 256
+            ya1 = y * 256 + hh * 128 - g * 256
+            yb0 = y * 256 + hh * 128 + g * 256
+            yb1 = (y + hh) * 256 - tt // 2 - g * 256
+            c = off
+            if (mask & 32) != 0:
+                c = col
+            _dcl_seg_v(ui, ya0, ya1, lxc, tt, c)
+            c = off
+            if (mask & 2) != 0:
+                c = col
+            _dcl_seg_v(ui, ya0, ya1, rxc, tt, c)
+            c = off
+            if (mask & 16) != 0:
+                c = col
+            _dcl_seg_v(ui, yb0, yb1, lxc, tt, c)
+            c = off
+            if (mask & 4) != 0:
+                c = col
+            _dcl_seg_v(ui, yb0, yb1, rxc, tt, c)
+            cx += wd
+        cx += cg
+        k += 1
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(wid, x, y, total, hh)
+    return total

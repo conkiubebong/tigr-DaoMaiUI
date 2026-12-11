@@ -1,0 +1,6 @@
+
+
+def _din_lower_cp(cp: int) -> int:
+    if cp >= 65 and cp <= 90:
+        return cp + 32
+    return cp

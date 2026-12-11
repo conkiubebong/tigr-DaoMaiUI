@@ -1,0 +1,24 @@
+from daomaiui.views.constants import DVW_SELECT_COLUMNS, DVW_SELECT_ROWS
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_BIG, _DVW_TABLE
+
+def _dvw_op_add(v: DvwView, r0: int, c0: int, r1: int, c1: int, mode: int):
+    if r1 < r0:
+        t = r0
+        r0 = r1
+        r1 = t
+    if c1 < c0:
+        t2 = c0
+        c0 = c1
+        c1 = t2
+    if v.select_mode == DVW_SELECT_ROWS or v.kind != _DVW_TABLE:
+        c0 = 0
+        c1 = _DVW_BIG
+    elif v.select_mode == DVW_SELECT_COLUMNS:
+        r0 = 0
+        r1 = _DVW_BIG
+    v.sel_ops.append(r0)
+    v.sel_ops.append(c0)
+    v.sel_ops.append(r1)
+    v.sel_ops.append(c1)
+    v.sel_ops.append(mode)

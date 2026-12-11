@@ -1,0 +1,9 @@
+from daomaiui.views._shared.secs_upto import _dvw_secs_upto
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_LIST
+
+def _dvw_flat_of(v: DvwView, row: int) -> int:
+    """Laid-out row of navigable row `row`."""
+    if v.kind != _DVW_LIST or len(v.sec_starts) == 0:
+        return row
+    return row + _dvw_secs_upto(v, row)

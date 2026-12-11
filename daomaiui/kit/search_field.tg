@@ -1,0 +1,16 @@
+from daomaiui.kit.constants import DK_ICON_SEARCH
+from daomaiui.kit.icon import dk_icon
+from daomaiui.core.context import Ui
+
+def dk_search_field(ui: Ui, label: str, text: str, hint: str) -> str:
+    """`dk_text_field` with a leading magnifier."""
+    lead = 22
+    v = ui.text_edit_ex(label, text, hint, lead)
+    x = ui.last.x
+    y = ui.last.y
+    h = ui.last.h
+    pad = ui.px(ui.style.pad_x_pt)
+    isz = ui.px(15)
+    cx = (x + pad + ui.px(lead) // 2 - ui.px(4)) * 256
+    dk_icon(ui, DK_ICON_SEARCH, cx, y * 256 + h * 128, isz * 256, ui.style.col_text_dim)
+    return v

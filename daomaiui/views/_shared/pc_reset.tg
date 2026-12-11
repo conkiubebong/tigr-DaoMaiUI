@@ -1,0 +1,16 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_PC_N
+
+def _dvw_pc_reset(v: DvwView):
+    """Forget the parts resolved last frame (the sheet or the scopes may
+    have changed since)."""
+    if len(v.pc) != _DVW_PC_N:
+        pc: list[int] = []
+        while len(pc) < _DVW_PC_N:
+            pc.append(-1)
+        v.pc = pc
+        return
+    i = 0
+    while i < _DVW_PC_N:
+        v.pc[i] = -1
+        i += 1

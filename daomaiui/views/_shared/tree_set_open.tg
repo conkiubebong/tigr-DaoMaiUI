@@ -1,0 +1,26 @@
+from daomaiui.views._shared.is_under import _dvw_is_under
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_ALL, _DVW_ASKED, _DVW_KIDS, _DVW_OPEN
+
+def _dvw_tree_set_open(v: DvwView, n: int, is_open: bool):
+    if n < 0 or n >= len(v.t_flags):
+        return
+    f = v.t_flags[n]
+    if is_open:
+        if (f & _DVW_KIDS) == 0 or (f & _DVW_OPEN) != 0:
+            return
+        v.t_flags[n] = f | _DVW_OPEN
+        if (f & _DVW_ASKED) == 0:
+            v.t_queue.append(n)
+    else:
+        if (f & _DVW_OPEN) == 0:
+            return
+        nf = f - _DVW_OPEN
+        if (nf & _DVW_ALL) != 0:
+            nf = nf - _DVW_ALL
+        v.t_flags[n] = nf
+        if v.cur_node >= 0 and v.cur_node != n and _dvw_is_under(v, v.cur_node, n):
+            v.cur_node = n
+            v.cur_changed = True
+    v.t_dirty = True
+    v.open_changed = True

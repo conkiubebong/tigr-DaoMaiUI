@@ -1,0 +1,100 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.cbox_begin import _dct_cbox_begin
+from daomaiui.containers._shared.cbox_end import _dct_cbox_end
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.fit_w import _dct_fit_w
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_K_C, _DCT_K_CH, _DCT_M_STACK
+from daomaiui.core.context import Ui
+
+# --------------------------------------------------------------- stack ---
+
+def dct_stack_begin(ui: Ui, label: str, current: int, cls: str):
+    """One page of several shown (QStackedWidget): call `dct_stack_page(ui,
+    i)` for each page; it returns True for the current one only, whose
+    content goes until `dct_stack_page_end`. Sizing: as large as the shown
+    page (exact). Transition hook: `dct_stack_transition` gives how far a
+    page change has gone and `dct_stack_previous` the page it came from,
+    for a cross-fade or slide painted by the caller (or by the effects
+    module later); nothing moves and nothing is asked for unless they are
+    called."""
+    sid = ui.make_id(label)
+    last = ui.mem_get(sid, _DCT_K_A, -1)
+    if last != current:
+        if last >= 0:
+            ui.mem_set(sid, _DCT_K_B, last)
+            ui.mem_set(sid, _DCT_K_C, ui.time_ms)
+        ui.mem_set(sid, _DCT_K_A, current)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    if _dct_style(ui, "stack", cls, label, sid, _dct_st(ui, sid, False)):
+        # --- ONO-0453: the sheet's box round the page that is shown
+        sw = _dct_fit_w(ui, ui.available_width())
+        sh = _dct_cbox_begin(ui, x, y, sw, ui.mem_get(sid, _DCT_K_CH, 0), 0)
+        _dct_scope_begin("stack", cls, label)
+        srec: list[int] = [sid, current, x, y, 0, 1, sh, sw]
+        _dct_push(ui, srec, _DCT_M_STACK)
+        return
+    _dct_scope_begin("stack", cls, label)
+    rec: list[int] = [sid, current, x, y, 0, 0, 0, 0]
+    _dct_push(ui, rec, _DCT_M_STACK)
+
+def dct_stack_page(ui: Ui, index: int) -> bool:
+    sb = _dct_base(ui, _DCT_M_STACK)
+    cur = _dct_g(ui, sb + 1)
+    if index != cur:
+        return False
+    ui.push_id_int(index)
+    ui.begin_column()
+    return True
+
+def dct_stack_page_end(ui: Ui):
+    ui.end_column()
+    ui.pop_id()
+    sb = _dct_base(ui, _DCT_M_STACK)
+    _dct_s(ui, sb + 4, 1)
+
+def dct_stack_end(ui: Ui):
+    sb = _dct_base(ui, _DCT_M_STACK)
+    sid = _dct_g(ui, sb)
+    x = _dct_g(ui, sb + 2)
+    y = _dct_g(ui, sb + 3)
+    shown = _dct_g(ui, sb + 4)
+    ssty = _dct_g(ui, sb + 5)
+    sh = _dct_g(ui, sb + 6)
+    sw = _dct_g(ui, sb + 7)
+    _dct_drop(ui, _DCT_M_STACK)
+    _dct_scope_end()
+    if ssty != 0:
+        _dct_cbox_end(ui, sid, x, y, sw, sh)
+        return
+    if shown != 0:
+        ui.last.reset(sid, ui.ax, ui.ay, ui.aw, ui.ah)
+    else:
+        ui.last.reset(sid, x, y, 0, 0)
+
+def dct_stack_transition(ui: Ui, label: str, duration_ms: int) -> int:
+    """Progress, permille, of the last page change of stack `label` over
+    `duration_ms` (1000 when none is under way); while it is below 1000 a
+    frame is asked for."""
+    sid = ui.make_id(label)
+    t0 = ui.mem_get(sid, _DCT_K_C, -1)
+    if t0 < 0 or duration_ms <= 0:
+        return 1000
+    el = ui.time_ms - t0
+    if el >= duration_ms:
+        return 1000
+    ui.request_repaint(ui.style.anim_frame_ms)
+    return (el * 1000) // duration_ms
+
+def dct_stack_previous(ui: Ui, label: str) -> int:
+    """The page shown before the last change (-1: none)."""
+    sid = ui.make_id(label)
+    return ui.mem_get(sid, _DCT_K_B, -1)

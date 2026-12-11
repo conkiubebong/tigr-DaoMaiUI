@@ -1,0 +1,7 @@
+from daomaiui.dialogs._shared.take_fresh import _ddl_take_fresh
+from daomaiui.core.context import Ui
+
+def _ddl_focus_widget(ui: Ui, id: str, wid: int):
+    """Before the widget `wid`: ask for the focus while it is wanted."""
+    if _ddl_take_fresh(ui, id):
+        ui.request_focus(wid)

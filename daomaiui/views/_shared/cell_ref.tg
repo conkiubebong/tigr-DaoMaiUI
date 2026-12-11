@@ -1,0 +1,7 @@
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views.model import DvwView
+
+def _dvw_cell_ref(v: DvwView) -> int:
+    if _dvw_is_tree(v):
+        return v.it_node
+    return v.row

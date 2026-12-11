@@ -1,0 +1,159 @@
+
+
+_DK_PRESS_MS = 90        # press darkening: quicker than hover
+
+# --------------------------------------------------------------- containers ---
+
+_DK_CARDS: list[int] = []     # ONO-0451: per open kit card, 1 = drawn by the sheet
+
+# --- ONO-0451: the kit's style sheet ---
+# The palette every sheet of the core group starts with (dk_sheet, dcl_sheet,
+# dui_sheet): one `:root` of variables, light or dark. Variables must be
+# defined before they are used, so each sheet repeats it at its top.
+_DK_VARS_LIGHT = """
+:root {
+  --page: #f4f6fb; --surface: #ffffff; --surface-2: #eef1f7; --sunken: #e6e9f1;
+  --border: #d5dae5; --border-strong: #b9c0d0; --ink: #1c2333; --muted: #677089;
+  --accent: #4f6bff; --accent-strong: #3b55e6; --accent-soft: #e4e9ff; --on-accent: #ffffff;
+  --danger: #e5484d; --danger-soft: #fde7e8; --ok: #23a55a; --ok-soft: #dcf5e6; --warn: #e5930f;
+  --hover: #eceff7; --press: #dfe4f0; --focus: rgba(79, 107, 255, 0.55);
+  --shadow: rgba(22, 32, 64, 0.10); --shadow-2: rgba(22, 32, 64, 0.18);
+  --disabled-bg: #eceef3; --disabled-ink: #a3aabb; --track: #dde1ea;
+}
+"""
+
+_DK_VARS_DARK = """
+:root {
+  --page: #14171e; --surface: #1d212a; --surface-2: #252a35; --sunken: #111419;
+  --border: #343a48; --border-strong: #4a5263; --ink: #e7eaf1; --muted: #9aa3b6;
+  --accent: #6f84ff; --accent-strong: #8a9bff; --accent-soft: #283058; --on-accent: #ffffff;
+  --danger: #ff6b6f; --danger-soft: #3b2227; --ok: #3ccf7f; --ok-soft: #1d3a2b; --warn: #f5b342;
+  --hover: #2a303c; --press: #333a48; --focus: rgba(138, 155, 255, 0.65);
+  --shadow: rgba(0, 0, 0, 0.35); --shadow-2: rgba(0, 0, 0, 0.55);
+  --disabled-bg: #22262f; --disabled-ink: #5b6274; --track: #343a48;
+}
+"""
+
+_DK_RULES = """
+/* text */
+label        { color: var(--ink); }
+caption      { color: var(--ink); font-size: 15px; font-weight: bold;
+               border-left: 3px solid var(--accent); padding: 0 0 0 8px; }
+row-title    { color: var(--ink); font-size: 14px; font-weight: bold; }
+row-title::desc { color: var(--muted); font-size: 12px; }
+
+/* buttons */
+button, icon-button {
+  background: var(--accent-soft); color: var(--accent); border-radius: 7px; padding: 6px 14px;
+  box-shadow: 0 1px 2px var(--shadow);
+  transition: background 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out, color 150ms ease-out;
+}
+button:hover, icon-button:hover { background: var(--hover); box-shadow: 0 3px 8px var(--shadow-2); }
+button:pressed, icon-button:pressed { background: var(--press); box-shadow: 0 1px 2px var(--shadow); transform: scale(0.97); }
+button:focus, icon-button:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+button.primary         { background: var(--accent); color: var(--on-accent); }
+button.primary:hover   { background: var(--accent-strong); }
+button.primary:pressed { background: var(--accent-strong); }
+button.danger          { background: var(--danger-soft); color: var(--danger); }
+button.danger:hover    { background: var(--danger); color: #ffffff; }
+button.plain           { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+button.plain:hover     { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+button.ghost           { background: transparent; box-shadow: none; }
+button.ghost:hover     { background: var(--hover); box-shadow: none; }
+button.on-accent       { background: rgba(255, 255, 255, 0.16); color: #ffffff; box-shadow: none; }
+icon-button            { padding: 6px; background: transparent; color: var(--muted); box-shadow: none; }
+icon-button:hover      { color: var(--accent); background: var(--hover); box-shadow: none; }
+button:disabled, icon-button:disabled {
+  background: var(--disabled-bg); color: var(--disabled-ink); box-shadow: none; border-color: var(--disabled-bg); transform: none;
+}
+
+stepper { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 7px; padding: 0 6px; }
+stepper:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* toggles */
+switch { width: 42px; height: 24px; border-radius: 12px; padding: 3px; background: var(--track);
+         color: var(--ink); transition: background 160ms ease-out; }
+switch:hover    { background: var(--border-strong); }
+switch:checked  { background: var(--accent); }
+switch:checked:hover { background: var(--accent-strong); }
+switch:focus    { outline: 2px solid var(--focus); outline-offset: 2px; }
+switch::knob    { background: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.30); }
+switch:disabled { background: var(--track); color: var(--disabled-ink); }
+switch::knob:disabled { background: var(--surface); box-shadow: none; }
+switch.small    { width: 32px; height: 18px; border-radius: 9px; padding: 2px; }
+
+checkbox, radio, check3 { color: var(--ink); padding: 2px; border-radius: 6px; }
+checkbox:focus, radio:focus, check3:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+checkbox::indicator, check3::indicator {
+  width: 18px; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 5px;
+  color: var(--on-accent); transition: background 140ms ease-out, border-color 140ms ease-out;
+}
+radio::indicator {
+  width: 18px; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 50%;
+  color: var(--on-accent); transition: background 140ms ease-out, border-color 140ms ease-out;
+}
+checkbox::indicator:hover, radio::indicator:hover, check3::indicator:hover { border-color: var(--accent); }
+checkbox::indicator:checked, radio::indicator:checked, check3::indicator:checked { background: var(--accent); border-color: var(--accent); }
+checkbox:disabled, radio:disabled, check3:disabled { color: var(--disabled-ink); }
+checkbox::indicator:disabled, radio::indicator:disabled, check3::indicator:disabled {
+  background: var(--disabled-bg); border-color: var(--border); color: var(--disabled-ink);
+}
+
+/* choosers */
+segmented { background: var(--sunken); border-radius: 8px; padding: 3px; }
+segmented::segment { color: var(--muted); border-radius: 6px; padding: 4px 12px;
+                     transition: background 150ms ease-out, color 150ms ease-out; }
+segmented::segment:hover   { color: var(--ink); }
+segmented::segment:checked { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px var(--shadow-2); }
+segmented::segment:focus   { outline: 2px solid var(--focus); outline-offset: 0px; }
+tabs { border-bottom: 1px solid var(--border); }
+tabs::tab { color: var(--muted); padding: 6px 12px; border-bottom: 2px solid transparent;
+            transition: color 150ms ease-out, border-color 150ms ease-out; }
+tabs::tab:hover   { color: var(--ink); }
+tabs::tab:checked { color: var(--accent); border-bottom: 2px solid var(--accent); }
+tabs::tab:focus   { outline: 2px solid var(--focus); outline-offset: -2px; }
+chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); border-radius: 14px;
+       padding: 4px 12px; transition: background 150ms ease-out, border-color 150ms ease-out; }
+chip:hover   { border-color: var(--accent); }
+chip:checked { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+chip:focus   { outline: 2px solid var(--focus); outline-offset: 2px; }
+badge { background: var(--accent); color: var(--on-accent); border-radius: 9px; padding: 1px 7px; font-size: 11px; font-weight: bold; }
+
+/* range */
+step-slider { color: var(--ink); }
+step-slider::groove { height: 4px; background: var(--track); border-radius: 2px; }
+step-slider::fill   { height: 4px; background: var(--accent); border-radius: 2px; }
+step-slider::handle { width: 18px; height: 18px; background: #ffffff; border: 2px solid var(--accent); border-radius: 50%;
+                      box-shadow: 0 1px 3px var(--shadow-2); transition: transform 140ms ease-out; }
+step-slider::handle:hover   { transform: scale(1.12); }
+step-slider::handle:pressed { transform: scale(1.18); background: var(--accent-soft); }
+step-slider:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+progress { height: 8px; background: var(--track); border-radius: 4px; }
+progress::chunk { background: linear-gradient(90deg, var(--accent), var(--accent-strong)); border-radius: 4px; }
+spinner { width: 22px; height: 22px; color: var(--accent); }
+
+/* containers and overlays */
+card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+       box-shadow: 0 1px 3px var(--shadow); transition: box-shadow 180ms ease-out, border-color 180ms ease-out; }
+card:hover { box-shadow: 0 6px 16px var(--shadow-2); }
+modal { background: var(--surface); border-radius: 8px; box-shadow: 0 18px 40px var(--shadow-2), 0 2px 6px var(--shadow); }
+modal::header { color: var(--ink); font-size: 16px; font-weight: bold; padding: 4px 20px; }
+modal::close  { color: var(--muted); border-radius: 6px; transition: background 140ms ease-out; }
+modal::close:hover { background: var(--hover); color: var(--ink); }
+menu-title { color: var(--muted); font-size: 11px; font-weight: bold; padding: 6px 10px 2px 10px; }
+menu-row { color: var(--ink); border-radius: 6px; padding: 6px 10px; transition: background 120ms ease-out; }
+menu-row:hover   { background: var(--hover); }
+menu-row:pressed { background: var(--press); }
+menu-row::hint   { color: var(--muted); font-size: 12px; }
+menu-row.danger  { color: var(--danger); }
+menu-row.danger:hover { background: var(--danger-soft); }
+menu-separator { height: 1px; background: var(--border); margin: 4px 8px; }
+toast { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
+        padding: 10px 14px; box-shadow: 0 8px 24px var(--shadow-2); }
+tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--ink);
+       box-shadow: 0 1px 3px var(--shadow); transition: box-shadow 160ms ease-out, transform 160ms ease-out, border-color 160ms ease-out; }
+tile:hover   { box-shadow: 0 8px 18px var(--shadow-2); transform: translateY(-2px); }
+tile:checked { border: 2px solid var(--accent); }
+tile.offline { color: var(--muted); background: var(--surface-2); }
+tile.running { border-color: var(--ok); }
+"""

@@ -1,0 +1,139 @@
+from daomaiui.widgets._shared.arrow_glyph import _dcl_arrow_glyph
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.widgets._shared.clear import _dcl_clear
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets._shared.text_in import _dcl_text_in
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_part, dss_state, dss_widget
+from daomaiui.render.paint import DUI_STROKE_INSIDE, dui_color_mix
+from daomaiui.text.labels import dui_hash_int
+from daomaiui.core.types import DUI_KEY_LEFT, DUI_KEY_RIGHT
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# -------------------------------------------------------------- pagination ---
+
+def _dcl_page_btn(ui: Ui, wid: int, x: int, y: int, s: int, text: str, kind: int, current: bool, font: int, sty: bool, cls: str, label: str) -> bool:
+    """One pagination button; `kind` 0 = number, 1 = first, 2 = previous,
+    3 = next, 4 = last. True when clicked. [ONO-0451] With `sty`, part
+    `pagination::page` (`:checked` for the current page)."""
+    part = sty and dss_part(ui, "pagination::page", cls, label, wid, dss_state(ui, wid, current), x, y, s, s)
+    ui.interact(wid, x, y, s, s, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hov = ui.last.hovered or ui.last.pressed
+    t1 = _dcl_hover_t(ui, wid, hov)
+    r = ui.px(ui.style.radius_pt) * 256
+    fg = ui.style.col_text
+    if part:
+        fg = dss_color_or(fg)        # ONO-0451
+    elif current:
+        ui.paint_rrect(x * 256, y * 256, s * 256, s * 256, r, ui.style.col_accent)
+        fg = ui.style.col_on_accent
+    else:
+        ui.paint_rrect(x * 256, y * 256, s * 256, s * 256, r, dui_color_mix(_dcl_clear(ui.style.col_hover), ui.style.col_hover, t1))
+        ui.paint_stroke(x * 256, y * 256, s * 256, s * 256, r, 256, DUI_STROKE_INSIDE, dui_color_mix(ui.style.col_line, ui.style.col_accent, t1))
+        fg = dui_color_mix(ui.style.col_text, ui.style.col_accent, t1)
+    cx = x * 256 + s * 128
+    cy = y * 256 + s * 128
+    g = ui.px(3) * 256
+    if kind == 0:
+        _dcl_text_in(ui, x, y, s, s, text, font, fg, 1)
+    elif kind == 2:
+        _dcl_arrow_glyph(ui, 2, cx, cy, g, 288, fg)
+    elif kind == 3:
+        _dcl_arrow_glyph(ui, 0, cx, cy, g, 288, fg)
+    elif kind == 1:
+        _dcl_arrow_glyph(ui, 2, cx - g // 2, cy, g, 288, fg)
+        _dcl_arrow_glyph(ui, 2, cx + g, cy, g, 288, fg)
+    else:
+        _dcl_arrow_glyph(ui, 0, cx - g, cy, g, 288, fg)
+        _dcl_arrow_glyph(ui, 0, cx + g // 2, cy, g, 288, fg)
+    if part:
+        dss_box_end(ui)              # ONO-0451
+    else:
+        ui.focus_ring()
+    return ui.last.clicked
+
+def dcl_pagination(ui: Ui, label: str, page: int, pages: int, cls: str = "") -> int:
+    """Page navigation for `pages` pages (1-based `page`): first and previous
+    buttons, the page numbers (the first, the last, and the current one with
+    one on each side; "..." stands for a gap longer than one page), next and
+    last. The buttons that cannot act are disabled. Left / Right while a page
+    button has focus change the page and keep the focus on it. Returns the
+    page (clamped to 1..pages)."""
+    wid = ui.make_id(label)
+    font = ui.font_of(ui.style.font_button_pt, False)
+    s = ui.px(30)
+    gap = ui.px(4)
+    last_page = pages
+    if last_page < 1:
+        last_page = 1
+    v = _dcl_clamp(page, 1, last_page)
+    # the arrow keys, while the focus is on the page button shown last frame
+    fp = ui.mem_get(wid, 9, 0)
+    if fp > 0 and ui.focus_id == dui_hash_int(wid, fp):
+        dv = ui.key_count(DUI_KEY_RIGHT) - ui.key_count(DUI_KEY_LEFT)
+        if dv != 0:
+            nv = _dcl_clamp(v + dv, 1, last_page)
+            if nv != v:
+                v = nv
+                ui.request_focus(dui_hash_int(wid, nv))
+    # which numbers are shown: 0 stands for a gap
+    shown: list[int] = []
+    p = 1
+    prev = 0
+    while p <= last_page:
+        keep = p == 1 or p == last_page or (p >= v - 1 and p <= v + 1)
+        if keep:
+            gapn = p - prev
+            if prev != 0 and gapn == 2:
+                shown.append(p - 1)
+            elif prev != 0 and gapn > 2:
+                shown.append(0)
+            shown.append(p)
+            prev = p
+        p += 1
+    cnt = len(shown) + 4
+    total = cnt * s + (cnt - 1) * gap
+    ui.allocate(total, s)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `pagination`, part `pagination::page` ---
+    sty = dss_widget(ui, "pagination", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        dss_box_begin(ui, x, y, total, s)
+    # --- end ONO-0451 ---
+    cx = x
+    res = v
+    at_start = v <= 1
+    at_end = v >= last_page
+    ui.begin_disabled(at_start)
+    if _dcl_page_btn(ui, dui_hash_int(wid, -1), cx, y, s, "", 1, False, font, sty, cls, label):
+        res = 1
+    cx += s + gap
+    if _dcl_page_btn(ui, dui_hash_int(wid, -2), cx, y, s, "", 2, False, font, sty, cls, label):
+        res = v - 1
+    cx += s + gap
+    ui.end_disabled()
+    focus_page = 0
+    for q in shown:
+        if q == 0:
+            _dcl_text_in(ui, cx, y, s, s, "...", font, ui.style.col_text_dim, 1)
+        else:
+            if _dcl_page_btn(ui, dui_hash_int(wid, q), cx, y, s, str(q), 0, q == v, font, sty, cls, label):
+                res = q
+            if ui.last.focused:
+                focus_page = q
+        cx += s + gap
+    ui.mem_set(wid, 9, focus_page)
+    ui.begin_disabled(at_end)
+    if _dcl_page_btn(ui, dui_hash_int(wid, -3), cx, y, s, "", 3, False, font, sty, cls, label):
+        res = v + 1
+    cx += s + gap
+    if _dcl_page_btn(ui, dui_hash_int(wid, -4), cx, y, s, "", 4, False, font, sty, cls, label):
+        res = last_page
+    ui.end_disabled()
+    res = _dcl_clamp(res, 1, last_page)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(wid, x, y, total, s)
+    chg = res != page
+    ui.last.set_changed(chg)
+    return res

@@ -1,0 +1,87 @@
+from daomaiui.kit._shared.text_in import _dk_text_in
+from daomaiui.kit.button import dk_button_at
+from daomaiui.kit.constants import DK_BTN_PLAIN, DK_ICON_MINUS, DK_ICON_PLUS
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_text, dss_font_or, dss_state, dss_widget
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+def dk_stepper(ui: Ui, label: str, value: int, lo: int, hi: int, step: int, cls: str = "") -> int:
+    """Numeric input: minus button, the value in a field, plus button.
+    Click the buttons, use Up/Down (or the wheel) while it is hovered or
+    focused. Returns the new value (clamped to lo..hi); `ui.last.changed`
+    says whether it moved; `ui.last` is the whole control. [ONO-0451] Sheet
+    type `stepper` is the value field; the two buttons are kit buttons
+    (`button.plain`, or class `cls`)."""
+    wid = ui.make_id(label)
+    h = ui.px(ui.style.control_h_pt)
+    gap = ui.px(4)
+    w = ui.take_width(ui.px(150))
+    fw = w - 2 * h - 2 * gap
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    v = value
+    mid = dui_hash_str(wid, "-")
+    pid = dui_hash_str(wid, "+")
+    fid = dui_hash_str(wid, "value")
+    if dk_button_at(ui, mid, x, y, h, h, "", DK_BTN_PLAIN, DK_ICON_MINUS, cls):
+        v = v - step
+    if dk_button_at(ui, pid, x + w - h, y, h, h, "", DK_BTN_PLAIN, DK_ICON_PLUS, cls):
+        v = v + step
+    fx = x + h + gap
+    # --- ONO-0451 ---
+    sty = dss_widget(ui, "stepper", cls, label, fid, dss_state(ui, fid, False))
+    if sty:
+        dss_box_begin(ui, fx, y, fw, h)
+    # --- end ONO-0451 ---
+    ui.interact(fid, fx, y, fw, h, DUI_SENSE_HOVER | DUI_SENSE_FOCUS)
+    focused = ui.last.focused
+    hov = ui.last.hovered
+    if focused:
+        up = ui.key_count(DUI_KEY_UP) + ui.key_count(DUI_KEY_RIGHT)
+        dn = ui.key_count(DUI_KEY_DOWN) + ui.key_count(DUI_KEY_LEFT)
+        v = v + step * (up - dn)
+        if ui.key_count(DUI_KEY_HOME) > 0:
+            v = lo
+        if ui.key_count(DUI_KEY_END) > 0:
+            v = hi
+    if hov:
+        wy = ui.take_wheel_y()
+        if wy > 0:
+            v = v + step
+        elif wy < 0:
+            v = v - step
+    if v < lo:
+        v = lo
+    if v > hi:
+        v = hi
+    # --- ONO-0451 ---
+    if sty:
+        sf = ui.font_of(ui.style.font_button_pt, False)
+        sf = dss_font_or(ui, sf)
+        sv = str(v)
+        dss_content_text(ui, sv, sf, dss_color_or(ui.style.col_text), 1)
+        dss_box_end(ui)
+    else:
+        # --- end ONO-0451 ---
+        r = ui.px(ui.style.radius_pt) * 256
+        bc = ui.style.col_border
+        if focused:
+            bc = ui.style.col_accent
+        elif hov:
+            bc = ui.style.col_field_border_hover
+        ui.paint_rrect(fx * 256, y * 256, fw * 256, h * 256, r, ui.style.col_field)
+        ui.paint_stroke(fx * 256, y * 256, fw * 256, h * 256, r, 256, DUI_STROKE_INSIDE, bc)
+        font = ui.font_of(ui.style.font_button_pt, False)
+        s = str(v)
+        _dk_text_in(ui, fx, y, fw, h, s, font, ui.style.col_text, 1)
+        ui.focus_ring()
+    if v != value:
+        # The buttons were painted before the value changed: once more.
+        ui.request_repaint(0)
+    ui.last.reset(wid, x, y, w, h)
+    chg = v != value
+    ui.last.set_changed(chg)
+    return v

@@ -1,0 +1,510 @@
+from daomaiui.views._shared.abs import _dvw_abs
+from daomaiui.views._shared.head_bg import _dvw_head_bg
+from daomaiui.views._shared.line_col import _dvw_line_col
+from daomaiui.views._shared.pt import _dvw_pt
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views._shared.tint import _dvw_tint
+from daomaiui.views.constants import DVW_CELL_CHECK, DVW_CELL_NUMBER, DVW_SORT_ASC, DVW_SORT_DESC, DVW_SORT_NONE
+from daomaiui.theme.style_sheet import DSS_BG, DSS_CHECKED, DSS_HOVER, DSS_PADDING, DSS_PRESSED, dss_begin, dss_box_begin, dss_box_end, dss_color, dss_font, dss_get, dss_is_set, dss_px, dss_rule_count, dss_styled
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.text.layout import DUI_ALIGN_CENTER, DUI_ALIGN_LEFT, DUI_ALIGN_RIGHT, dui_text_ellipsis
+from daomaiui.core.types import DUI_CURSOR_MOVE, DUI_CURSOR_RESIZE_H
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_DRAG, DUI_SENSE_HOVER, Ui
+
+    # --- end ONO-0477 ---
+
+
+def _dvw_hdr_names(h: DvwHeader, name: str):
+    t = name
+    if t == "":
+        t = "table"
+    if h.tname == t and h.n_head != "":
+        return
+    h.tname = t
+    h.n_head = t + "::header"
+    h.n_hcell = t + "::header-cell"
+
+# =================================================================== header ===
+
+class DvwHeader:
+    """Columns of a table or tree, by LOGICAL index (the order they were
+    added); `order` maps visual position -> logical index. Widths are points.
+    Create once, add columns, pass every frame."""
+    titles: list[str]
+    width_pt: list[int]
+    min_pt: list[int]
+    hidden: list[int]
+    order: list[int]
+    align: list[int]
+    kind: list[int]
+    editable: list[int]
+    sort_col: int            # logical column with the sort indicator, -1 none
+    sort_dir: int            # DVW_SORT_*
+    stretch_last: bool       # the last visible column takes the room left
+    movable: bool            # drag a title to reorder
+    resizable: bool          # drag an edge; double-click an edge to fit
+    sortable: bool           # click a title to cycle ascending / descending / none
+    visible: bool            # shown above a view
+    cls: str
+    tname: str               # ONO-0452: selector type of the owner (table, tree ...)
+    n_head: str
+    n_hcell: str
+    wid: int
+    sty: bool                # the sheet styles the header strip this frame
+    hbg: int
+    # Layout of the frame, pixels: visible columns in visual order.
+    vis: list[int]
+    vx: list[int]
+    vw: list[int]
+    total_w: int
+    # Events of the frame.
+    sort_changed: bool
+    resized: bool
+    moved: bool
+    clicked_col: int
+    # Gesture in progress.
+    mode: int                # 0 none, 1 resizing m_col, 2 pressed on m_col (click or reorder), 3 done
+    m_col: int
+    m_w0: int
+    m_drop: int              # visual insertion position while reordering, -1 none
+    hover_col: int
+
+    def __init__(self):
+        self.titles = []
+        self.width_pt = []
+        self.min_pt = []
+        self.hidden = []
+        self.order = []
+        self.align = []
+        self.kind = []
+        self.editable = []
+        self.sort_col = -1
+        self.sort_dir = 0
+        self.stretch_last = True
+        self.movable = True
+        self.resizable = True
+        self.sortable = True
+        self.visible = True
+        self.cls = ""
+        self.tname = ""
+        self.n_head = ""
+        self.n_hcell = ""
+        self.wid = 0
+        self.sty = False
+        self.hbg = 0
+        self.vis = []
+        self.vx = []
+        self.vw = []
+        self.total_w = 0
+        self.sort_changed = False
+        self.resized = False
+        self.moved = False
+        self.clicked_col = -1
+        self.mode = 0
+        self.m_col = -1
+        self.m_w0 = 0
+        self.m_drop = -1
+        self.hover_col = -1
+
+def dvw_header_add(h: DvwHeader, title: str, width_pt: int, kind: int) -> int:
+    """Add a column; returns its logical index. Numbers are right-aligned,
+    check boxes centred, everything else left-aligned."""
+    h.titles.append(title)
+    h.width_pt.append(width_pt)
+    h.min_pt.append(24)
+    h.hidden.append(0)
+    h.order.append(len(h.order))
+    al = DUI_ALIGN_LEFT
+    if kind == DVW_CELL_NUMBER:
+        al = DUI_ALIGN_RIGHT
+    elif kind == DVW_CELL_CHECK:
+        al = DUI_ALIGN_CENTER
+    h.align.append(al)
+    h.kind.append(kind)
+    h.editable.append(0)
+    return len(h.titles) - 1
+
+def dvw_header_count(h: DvwHeader) -> int:
+    return len(h.titles)
+
+def dvw_header_set_width(h: DvwHeader, col: int, width_pt: int):
+    h.width_pt[col] = width_pt
+
+def dvw_header_set_min_width(h: DvwHeader, col: int, min_pt: int):
+    h.min_pt[col] = min_pt
+
+def dvw_header_set_hidden(h: DvwHeader, col: int, hidden: bool):
+    v = 0
+    if hidden:
+        v = 1
+    h.hidden[col] = v
+
+def dvw_header_set_align(h: DvwHeader, col: int, align: int):
+    h.align[col] = align
+
+def dvw_header_set_editable(h: DvwHeader, col: int, editable: bool):
+    v = 0
+    if editable:
+        v = 1
+    h.editable[col] = v
+
+def dvw_header_set_sort(h: DvwHeader, col: int, direction: int):
+    """Show the sort indicator on `col` (-1 / DVW_SORT_NONE: none). Does not
+    set `sort_changed` (that reports the user's clicks)."""
+    if col < 0 or direction == DVW_SORT_NONE:
+        h.sort_col = -1
+        h.sort_dir = DVW_SORT_NONE
+        return
+    h.sort_col = col
+    h.sort_dir = direction
+
+def dvw_header_visual(h: DvwHeader, col: int) -> int:
+    """Visual position of logical column `col` (hidden columns included)."""
+    i = 0
+    n = len(h.order)
+    while i < n:
+        if h.order[i] == col:
+            return i
+        i += 1
+    return -1
+
+def dvw_header_move(h: DvwHeader, src: int, dst: int):
+    """Move the column at visual position `src` so that it ends at visual
+    position `dst` (both over all columns, hidden ones included)."""
+    n = len(h.order)
+    if src < 0 or src >= n or dst < 0 or dst >= n or src == dst:
+        return
+    c = h.order[src]
+    rest: list[int] = []
+    i = 0
+    while i < n:
+        if i != src:
+            rest.append(h.order[i])
+        i += 1
+    out: list[int] = []
+    i = 0
+    while i < n - 1:
+        if i == dst:
+            out.append(c)
+        out.append(rest[i])
+        i += 1
+    if dst == n - 1:
+        out.append(c)
+    h.order = out
+
+def dvw_header_layout(ui: Ui, h: DvwHeader, view_w: int):
+    """Pixel layout of the visible columns for a view `view_w` pixels wide:
+    `h.vis` (logical index per visual slot), `h.vx` (left edge from the
+    start of the content), `h.vw` (width), `h.total_w`."""
+    vis: list[int] = []
+    vx: list[int] = []
+    vw: list[int] = []
+    x = 0
+    n = len(h.order)
+    k = 0
+    while k < n:
+        c = h.order[k]
+        if h.hidden[c] == 0:
+            w = ui.px(h.width_pt[c])
+            mn = ui.px(h.min_pt[c])
+            if w < mn:
+                w = mn
+            vis.append(c)
+            vx.append(x)
+            vw.append(w)
+            x += w
+        k += 1
+    m = len(vis)
+    if h.stretch_last and m > 0 and x < view_w:
+        vw[m - 1] = vw[m - 1] + view_w - x
+        x = view_w
+    h.vis = vis
+    h.vx = vx
+    h.vw = vw
+    h.total_w = x
+
+def _dvw_hcol_x(h: DvwHeader, k: int, x0: int, scroll_x: int, sticky: bool) -> int:
+    if sticky and k == 0:
+        return x0 + h.vx[0]
+    return x0 + h.vx[k] - scroll_x
+
+def _dvw_hcol_at(h: DvwHeader, px: int, x0: int, scroll_x: int, sticky: bool, view_w: int) -> int:
+    """Visual slot under screen x `px`, -1 none."""
+    n = len(h.vis)
+    if px < x0 or px >= x0 + view_w:
+        return -1
+    if sticky and n > 0 and px < x0 + h.vw[0]:
+        return 0
+    k = 0
+    while k < n:
+        if not (sticky and k == 0):
+            sx = x0 + h.vx[k] - scroll_x
+            if px >= sx and px < sx + h.vw[k]:
+                return k
+        k += 1
+    return -1
+
+def _dvw_hedge_at(ui: Ui, h: DvwHeader, px: int, x0: int, scroll_x: int, sticky: bool, view_w: int) -> int:
+    """Visual slot whose right edge is within the grip of `px`, -1 none."""
+    grip = ui.px(4)
+    n = len(h.vis)
+    best = -1
+    bestd = grip + 1
+    k = 0
+    while k < n:
+        last = k == n - 1
+        if not (last and h.stretch_last):
+            ex = _dvw_hcol_x(h, k, x0, scroll_x, sticky) + h.vw[k]
+            covered = sticky and k > 0 and ex < x0 + h.vw[0]
+            if not covered and ex <= x0 + view_w + grip:
+                d = _dvw_abs(px - ex)
+                if d <= grip and d < bestd:
+                    best = k
+                    bestd = d
+        k += 1
+    return best
+
+def _dvw_header_fit_w(ui: Ui, h: DvwHeader, c: int, fit: list[int]) -> int:
+    """Width that shows the title and the widest content seen last frame."""
+    pad = ui.px(8)
+    tw = dui_text_width(h.titles[c], ui.font) + 2 * pad + ui.px(12)
+    if c < len(fit):
+        cw = fit[c] + 2 * pad
+        if cw > tw:
+            tw = cw
+    return tw
+
+def _dvw_header_run(ui: Ui, h: DvwHeader, hid: int, x: int, y: int, w: int, hh: int, scroll_x: int, sticky: bool, view_w: int, fit: list[int]):
+    """Interaction of a header at (x, y, w, hh): resize, fit, reorder, sort.
+    Changes widths / order / sort; the caller lays out again when
+    `h.resized` or `h.moved`."""
+    h.wid = hid
+    h.sort_changed = False
+    h.resized = False
+    h.moved = False
+    h.clicked_col = -1
+    ui.interact(hid, x, y, w, hh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_DRAG)
+    hovered = ui.last.hovered
+    pressed = ui.last.pressed
+    began = ui.last.press_began
+    dbl = ui.last.double_clicked
+    dragged = ui.last.dragged
+    drel = ui.last.drag_released
+    clicked = ui.last.clicked
+    h.hover_col = -1
+    if hovered:
+        h.hover_col = _dvw_hcol_at(h, ui.pointer_x, x, scroll_x, sticky, view_w)
+        if h.resizable and _dvw_hedge_at(ui, h, ui.pointer_x, x, scroll_x, sticky, view_w) >= 0:
+            ui.set_cursor(DUI_CURSOR_RESIZE_H)
+    if began:
+        h.mode = 0
+        h.m_drop = -1
+        e = -1
+        if h.resizable:
+            e = _dvw_hedge_at(ui, h, ui.press_x, x, scroll_x, sticky, view_w)
+        if e >= 0:
+            h.mode = 1
+            h.m_col = h.vis[e]
+            h.m_w0 = h.vw[e]
+        else:
+            k = _dvw_hcol_at(h, ui.press_x, x, scroll_x, sticky, view_w)
+            if k >= 0:
+                h.mode = 2
+                h.m_col = h.vis[k]
+    if dbl and h.mode == 1:
+        c = h.m_col
+        fw = _dvw_header_fit_w(ui, h, c, fit)
+        h.width_pt[c] = _dvw_pt(ui, fw)
+        h.resized = True
+        h.mode = 3
+    if pressed and h.mode == 1:
+        c = h.m_col
+        nw = h.m_w0 + ui.pointer_x - ui.press_x
+        mn = ui.px(h.min_pt[c])
+        if nw < mn:
+            nw = mn
+        npt = _dvw_pt(ui, nw)
+        if npt != h.width_pt[c]:
+            h.width_pt[c] = npt
+            h.resized = True
+        ui.set_cursor(DUI_CURSOR_RESIZE_H)
+    if h.mode == 2 and dragged and h.movable:
+        n = len(h.vis)
+        drop = n
+        k = 0
+        while k < n:
+            sx = _dvw_hcol_x(h, k, x, scroll_x, sticky)
+            if ui.pointer_x < sx + h.vw[k] // 2 and drop == n:
+                drop = k
+            k += 1
+        h.m_drop = drop
+        ui.set_cursor(DUI_CURSOR_MOVE)
+    if h.mode == 2 and drel and h.movable and h.m_drop >= 0:
+        src = dvw_header_visual(h, h.m_col)
+        n = len(h.vis)
+        dst_o = len(h.order)
+        if h.m_drop < n:
+            dst_o = dvw_header_visual(h, h.vis[h.m_drop])
+        if dst_o > src:
+            dst_o -= 1
+        if dst_o != src:
+            dvw_header_move(h, src, dst_o)
+            h.moved = True
+        h.m_drop = -1
+    if h.mode == 2 and clicked:
+        c = h.m_col
+        h.clicked_col = c
+        if h.sortable:
+            if h.sort_col != c:
+                h.sort_col = c
+                h.sort_dir = DVW_SORT_ASC
+            elif h.sort_dir == DVW_SORT_ASC:
+                h.sort_dir = DVW_SORT_DESC
+            elif h.sort_dir == DVW_SORT_DESC:
+                h.sort_dir = DVW_SORT_NONE
+                h.sort_col = -1
+            else:
+                h.sort_dir = DVW_SORT_ASC
+            h.sort_changed = True
+    if not pressed:
+        h.mode = 0
+        h.m_drop = -1
+    if h.sort_changed or h.resized or h.moved:
+        ui.request_repaint(0)
+
+def _dvw_head_cell(ui: Ui, h: DvwHeader, k: int, cx: int, y: int, cw: int, hh: int):
+    c = h.vis[k]
+    pad = ui.px(8)
+    sorted = h.sort_col == c and h.sort_dir != DVW_SORT_NONE
+    # --- ONO-0452: `<type>::header-cell` (:hover, :pressed, :checked = the sorted column) ---
+    hsty = False
+    if h.sty:
+        hst = 0
+        if h.mode == 2 and h.m_col == c and ui.pointer_down:
+            hst = DSS_PRESSED | DSS_HOVER
+        elif h.hover_col == k and h.sortable and h.mode == 0:
+            hst = DSS_HOVER
+        if sorted:
+            hst = hst | DSS_CHECKED
+        dss_begin(ui, h.n_hcell, h.cls, "", ui.anim_id(h.wid, 100 + c), hst | _dvw_sheet_state(ui))
+        hsty = dss_styled()
+    if hsty:
+        dss_box_begin(ui, cx, y, cw, hh)
+    elif h.mode == 2 and h.m_col == c and ui.pointer_down:
+        ui.draw.rect(cx, y, cw, hh, ui.style.col_widget_active, 0)
+    elif h.hover_col == k and h.sortable and h.mode == 0:
+        hc = _dvw_tint(ui.style.col_text, 18)
+        ui.draw.rect(cx, y, cw, hh, hc, 0)
+    aw = 0
+    if sorted:
+        aw = ui.px(12)
+    if hsty and dss_is_set(DSS_PADDING + 3):
+        pad = dss_px(ui, DSS_PADDING + 3)
+    avail = cw - 2 * pad - aw
+    font = ui.font
+    ink = ui.style.col_text
+    if ui.style.kit_look:
+        ink = ui.style.col_label
+    dim = ui.style.col_text_dim
+    if hsty:
+        font = dss_font(ui)
+        ink = dss_color(ui)
+        dim = ink
+    th = dui_text_height(font)
+    s = dui_text_ellipsis(h.titles[c], font, avail)
+    tw = dui_text_width(s, font)
+    tx = cx + pad
+    al = h.align[c]
+    if al == DUI_ALIGN_RIGHT:
+        tx = cx + cw - pad - aw - tw
+    elif al == DUI_ALIGN_CENTER:
+        tx = cx + (cw - aw - tw) // 2
+    ty = y + (hh - th) // 2
+    if tw > 0:
+        ui.paint_text(tx, ty, s, font, ink)
+    if sorted:
+        ax = (cx + cw - pad - aw // 2) * 256
+        ay = (y + hh // 2) * 256
+        r = ui.px(4) * 256
+        xs: list[int] = [ax - r, ax + r, ax]
+        ys: list[int] = [ay + r // 2, ay + r // 2, ay - r // 2]
+        if h.sort_dir == DVW_SORT_DESC:
+            ys = [ay - r // 2, ay - r // 2, ay + r // 2]
+        ui.paint_polygon(xs, ys, dim)
+    if hsty:
+        dss_box_end(ui)
+        return
+    lc = _dvw_line_col(ui)
+    inset = ui.px(5)
+    ui.draw.rect(cx + cw - 1, y + inset, 1, hh - 2 * inset, lc, 0)
+
+def _dvw_header_paint(ui: Ui, h: DvwHeader, x: int, y: int, w: int, hh: int, scroll_x: int, sticky: bool, view_w: int):
+    bg = _dvw_head_bg(ui)
+    # --- ONO-0452: `<type>::header` is the strip behind the titles ---
+    h.sty = False
+    if dss_rule_count() > 0:
+        _dvw_hdr_names(h, h.tname)
+        dss_begin(ui, h.n_head, h.cls, "", ui.anim_id(h.wid, 1), _dvw_sheet_state(ui))
+        h.sty = dss_styled()
+    if h.sty:
+        h.hbg = dss_get(DSS_BG)
+        dss_box_begin(ui, x, y, w, hh)
+        dss_box_end(ui)
+    else:
+        ui.draw.rect(x, y, w, hh, bg, 0)
+    n = len(h.vis)
+    k0 = 0
+    if sticky and n > 1:
+        k0 = 1
+        ui.push_clip(x + h.vw[0], y, view_w - h.vw[0], hh)
+    else:
+        ui.push_clip(x, y, view_w, hh)
+    k = k0
+    while k < n:
+        sx = x + h.vx[k] - scroll_x
+        if sx + h.vw[k] > x and sx < x + view_w:
+            _dvw_head_cell(ui, h, k, sx, y, h.vw[k], hh)
+        k += 1
+    ui.pop_clip()
+    if k0 == 1:
+        ui.push_clip(x, y, view_w, hh)
+        if h.sty:
+            bg = _dvw_head_bg(ui)
+            ui.draw.rect(x, y, h.vw[0], hh, bg, 0)
+            if ((h.hbg >> 24) & 255) != 0:
+                ui.draw.rect(x, y, h.vw[0], hh, h.hbg, 0)
+        else:
+            ui.draw.rect(x, y, h.vw[0], hh, bg, 0)
+        _dvw_head_cell(ui, h, 0, x, y, h.vw[0], hh)
+        ui.pop_clip()
+    if not h.sty:
+        lc = _dvw_line_col(ui)
+        ui.draw.rect(x, y + hh - 1, w, 1, lc, 0)
+    if h.mode == 2 and h.m_drop >= 0:
+        lx = x + h.total_w - scroll_x
+        if h.m_drop < n:
+            lx = _dvw_hcol_x(h, h.m_drop, x, scroll_x, sticky)
+        lw = ui.px(2)
+        ui.draw.rect(lx - lw // 2, y, lw, hh, ui.style.col_accent, 0)
+
+def dvw_header(ui: Ui, h: DvwHeader, label: str, cls: str) -> bool:
+    """A header on its own, as wide as the layout allows: resize, fit,
+    reorder and sort as in a view. Returns `h.sort_changed`. Lay out the
+    columns under it with `h.vis / vx / vw` (pixels from its left edge)."""
+    h.cls = cls
+    hid = ui.make_id(label)
+    w = ui.available_width()
+    th = dui_text_height(ui.font)
+    hh = th + 2 * ui.px(ui.style.pad_y_pt)
+    ui.allocate(w, hh)
+    x = ui.ax
+    y = ui.ay
+    dvw_header_layout(ui, h, w)
+    empty: list[int] = []
+    _dvw_header_run(ui, h, hid, x, y, w, hh, 0, False, w, empty)
+    if h.resized or h.moved:
+        dvw_header_layout(ui, h, w)
+    _dvw_header_paint(ui, h, x, y, w, hh, 0, False, w)
+    ui.last.reset(hid, x, y, w, hh)
+    ui.last.set_changed(h.sort_changed or h.resized or h.moved)
+    return h.sort_changed

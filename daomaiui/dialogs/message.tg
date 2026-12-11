@@ -1,0 +1,123 @@
+from daomaiui.dialogs._shared.begin import _ddl_begin
+from daomaiui.dialogs._shared.deco import _ddl_deco
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.escape_code import _ddl_escape_code
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.footer import _ddl_footer
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs._shared.msg_kind import _ddl_msg_kind
+from daomaiui.dialogs._shared.take_fresh import _ddl_take_fresh
+from daomaiui.dialogs.constants import DDL_BTN_CLOSE, DDL_BTN_NO, DDL_BTN_OK, DDL_BTN_YES, DDL_KIND_ERROR, DDL_KIND_INFO, DDL_KIND_QUESTION, DDL_KIND_WARNING
+from daomaiui.dialogs.modal import ddl_icon, ddl_open
+from daomaiui.dialogs.shared_state import _DDL_K_CHECK, _DDL_K_DETAILS
+from daomaiui.kit.constants import DK_BTN_GHOST
+from daomaiui.kit.button import dk_button
+from daomaiui.text.layout import DUI_ALIGN_LEFT
+from daomaiui.core.types import DUI_KEY_ENTER
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------- message box ---
+
+def ddl_message_open(ui: Ui, id: str):
+    """Open the message box `id`."""
+    ddl_open(ui, id)
+
+def ddl_message_set_details(ui: Ui, id: str, shown: bool):
+    """Expand or collapse the details area of the message `id`."""
+    k = _ddl_key(ui, id)
+    if shown:
+        ui.mem_set(k, _DDL_K_DETAILS, 1)
+    else:
+        ui.mem_set(k, _DDL_K_DETAILS, 0)
+
+def ddl_message_set_checked(ui: Ui, id: str, ticked: bool):
+    """Set the check box of the message `id` (before it is shown)."""
+    k = _ddl_key(ui, id)
+    if ticked:
+        ui.mem_set(k, _DDL_K_CHECK, 1)
+    else:
+        ui.mem_set(k, _DDL_K_CHECK, 0)
+
+def ddl_message_checked(ui: Ui, id: str) -> bool:
+    """The "do not show again" box of the message `id` as it was when the
+    dialog closed (valid until it is opened again)."""
+    k = _ddl_key(ui, id)
+    return ui.mem_get(k, _DDL_K_CHECK, 0) == 1
+
+def ddl_message(ui: Ui, id: str, kind: int, title: str, text: str, details: str, buttons: int, default_btn: int, check_label: str, cls: str = "") -> int:
+    """A message box: icon of `kind`, `title` in the header, `text` wrapped,
+    an optional `details` area ("" for none) that expands under a "Show
+    details" button, an optional check box `check_label` ("" for none; read
+    it with `ddl_message_checked`) and the standard `buttons` (a DDL_BTN_*
+    set) with `default_btn` the one Enter activates. Escape is the cancel
+    button. Returns the code of the button that closed it (0 while open)."""
+    st = _ddl_begin(ui, id, title, 400, _ddl_msg_kind(kind), cls)
+    if st == 0:
+        return 0
+    if st == 2:
+        return _ddl_escape_code(buttons)
+    k = _ddl_key(ui, id)
+    fresh = _ddl_take_fresh(ui, id)
+    ui.begin_row()
+    isz = ui.px(40)
+    ui.allocate(isz, isz)
+    ddl_icon(ui, kind, ui.ax, ui.ay, isz)
+    ui.begin_column()
+    ui.label_wrap(text, DUI_ALIGN_LEFT)
+    ui.end_column()
+    ui.end_row()
+    if details != "":
+        shown = ui.mem_get(k, _DDL_K_DETAILS, 0) == 1
+        lab = "Show details###details"
+        if shown:
+            lab = "Hide details###details"
+        if dk_button(ui, lab, DK_BTN_GHOST):
+            if shown:
+                ui.mem_set(k, _DDL_K_DETAILS, 0)
+            else:
+                ui.mem_set(k, _DDL_K_DETAILS, 1)
+            ui.request_repaint(0)
+        if shown:
+            ui.begin_scroll("details_scroll", 0, 96)
+            bx = ui.ax
+            by = ui.ay
+            bw = ui.aw
+            bh = ui.ah
+            if not _ddl_deco(ui, "dialog::list", "details", ui.make_id("##details"), 0, bx, by, bw, bh):
+                ui.paint_rrect(bx * 256, by * 256, bw * 256, bh * 256, ui.px(ui.style.radius_pt) * 256, ui.style.col_field)
+            ui.add_space_px(ui.px(4))
+            ui.indent_by(8)
+            ui.label_wrap(details, DUI_ALIGN_LEFT)
+            ui.end_scroll()
+    if check_label != "":
+        v = ui.mem_get(k, _DDL_K_CHECK, 0) == 1
+        v2 = ui.checkbox(check_label, v)
+        if v2 != v and ui.key_count(DUI_KEY_ENTER) > 0:
+            # Enter on the box is "default button", not a toggle (Space is).
+            v2 = v
+        if v2 != v:
+            if v2:
+                ui.mem_set(k, _DDL_K_CHECK, 1)
+            else:
+                ui.mem_set(k, _DDL_K_CHECK, 0)
+    res = _ddl_footer(ui, id, buttons, default_btn, 0, fresh, cls)
+    _ddl_end(ui)
+    if res != 0:
+        return _ddl_finish(ui, id, res)
+    return 0
+
+def ddl_info(ui: Ui, id: str, title: str, text: str) -> int:
+    """An information message with an OK button."""
+    return ddl_message(ui, id, DDL_KIND_INFO, title, text, "", DDL_BTN_OK, DDL_BTN_OK, "", "")
+
+def ddl_warning(ui: Ui, id: str, title: str, text: str) -> int:
+    """A warning with an OK button."""
+    return ddl_message(ui, id, DDL_KIND_WARNING, title, text, "", DDL_BTN_OK, DDL_BTN_OK, "", "")
+
+def ddl_error(ui: Ui, id: str, title: str, text: str) -> int:
+    """An error with a Close button."""
+    return ddl_message(ui, id, DDL_KIND_ERROR, title, text, "", DDL_BTN_CLOSE, DDL_BTN_CLOSE, "", "")
+
+def ddl_question(ui: Ui, id: str, title: str, text: str) -> int:
+    """A question with Yes and No buttons (No is the default)."""
+    return ddl_message(ui, id, DDL_KIND_QUESTION, title, text, "", DDL_BTN_YES | DDL_BTN_NO, DDL_BTN_NO, "", "")

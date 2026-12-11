@@ -1,0 +1,6 @@
+
+
+def dct_track_stretch(weight: int) -> int:
+    """A grid track that shares the room left with the other stretch
+    tracks in proportion to `weight`."""
+    return 0 - weight

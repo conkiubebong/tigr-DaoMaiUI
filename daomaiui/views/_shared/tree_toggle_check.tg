@@ -1,0 +1,8 @@
+from daomaiui.views._shared.tree_check_set import _dvw_tree_check_set
+from daomaiui.views.model import DvwView
+
+def _dvw_tree_toggle_check(v: DvwView, n: int):
+    st = 2
+    if v.t_check[n] == 2:
+        st = 0
+    _dvw_tree_check_set(v, n, st)

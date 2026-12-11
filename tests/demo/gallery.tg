@@ -1,0 +1,1794 @@
+# DaomaiUI gallery (ONO-0469): every widget family of the toolkit on seven
+# pages, with all the shipped style sheets loaded together. The library part
+# of the gallery: shared by the interactive program (demo_gallery_win32.tg),
+# the headless renderer (example_gallery.tg) and the test (test_gallery.tg).
+#
+#   app = GalApp()
+#   gal_setup(app)                         # once: demo data
+#   gal_apply_theme(ui, app)               # ui.style + every sheet, light or dark
+#   every frame:
+#       inp.scale_permille = gal_scale_permille(app)
+#       ui.begin_frame(inp); gal_frame(ui, app); ui.end_frame(); inp.frame_done()
+#       gal_after_frame(ui, app)           # applies a theme switched this frame
+#
+# It uses only the public API of the toolkit modules, as an application
+# would; what the API made awkward is listed in docs/gallery_findings.md.
+# Every top-level name starts with `gal_` / `GAL_` / `Gal`. Importing this
+# module runs nothing.
+
+from daomaiui.core.types import UiInput, DUI_KEY_UP, DUI_KEY_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_PAGE_DOWN
+from daomaiui.core.context import Ui, DUI_SENSE_HOVER, DUI_SENSE_CLICK, DUI_MEM_OPEN
+from daomaiui.theme.viewphone import dui_viewphone_light, dui_viewphone_dark
+from daomaiui.theme.style_sheet import DSS_MATCHED, dss_clear, dss_load, dss_error_count, dss_computed, dss_value, dss_var, dss_style_from_sheet
+from daomaiui.theme.style_sheet import dss_button, dss_toggle, dss_card_begin, dss_card_end, dss_label
+from daomaiui.render.effects import DFX_ONE, DFX_LINEAR, DFX_EASE_IN_OUT, DFX_OUT_CUBIC, DFX_OUT_BACK, DFX_OUT_ELASTIC, DFX_OUT_BOUNCE, DFX_IN_OUT_EXPO
+from daomaiui.render.effects import dfx_ease, dfx_transform_begin, dfx_transform_end, dfx_rotate_begin, dfx_opacity_begin, dfx_opacity_end
+from daomaiui.render.effects import dfx_colorize_begin, dfx_colorize_end, dfx_drop_shadow, dfx_glow, dfx_pulse_begin, dfx_pulse_end, dfx_shimmer, dfx_spring
+from daomaiui.theme.widgets import dsh_label, dsh_button, dsh_small_button, dsh_text_button, dsh_checkbox, dsh_radio, dsh_slider, dsh_progress, dsh_separator, dsh_selectable, dsh_collapsing, dui_all_sheets
+from daomaiui.kit.constants import DK_BTN_DEFAULT, DK_BTN_PRIMARY, DK_BTN_DANGER, DK_BTN_PLAIN, DK_BTN_GHOST, DK_ICON_NONE, DK_ICON_GEAR, DK_ICON_INFO, DK_ICON_COPY, DK_ICON_TRASH, DK_ICON_PLUS, DK_ICON_SEARCH, DK_ICON_CHECK
+from daomaiui.kit.constants import DK_TILE_LIVE, DK_TILE_OFFLINE, DK_TILE_RUNNING
+from daomaiui.kit.labels import dk_label, dk_caption, dk_row_title
+from daomaiui.kit.button import dk_button, dk_button_icon, dk_icon_button
+from daomaiui.kit.text_field import dk_text_field
+from daomaiui.kit.search_field import dk_search_field
+from daomaiui.kit.stepper import dk_stepper
+from daomaiui.kit.switch import dk_switch, dk_switch_small
+from daomaiui.kit.check import dk_check3
+from daomaiui.kit.segmented import dk_segmented
+from daomaiui.kit.slider import dk_step_slider
+from daomaiui.kit.progress import dk_progress
+from daomaiui.kit.spinner import dk_spinner
+from daomaiui.kit.chip import dk_chip
+from daomaiui.kit.badge import dk_badge
+from daomaiui.kit.tabs import dk_tabs
+from daomaiui.kit.card import dk_card_begin, dk_card_end
+from daomaiui.kit.modal import dk_begin_modal, dk_end_modal
+from daomaiui.kit.footer import dk_footer_begin, dk_footer_end
+from daomaiui.kit.menu import dk_menu_title, dk_menu_row, dk_menu_separator
+from daomaiui.kit.toast import dk_toast, dk_toast_overlay
+from daomaiui.kit.tile import dk_tile
+from daomaiui.widgets.constants import DCL_BTN_CHECKABLE, DCL_BTN_PRIMARY, DCL_BTN_FLAT, DCL_BTN_DEFAULT, DCL_TB_TEXT_BESIDE, DCL_TB_MENU, DCL_TB_AUTORAISE, DCL_TB_CHECKABLE
+from daomaiui.widgets.constants import DCL_ICON_STAR, DCL_ICON_HEART, DCL_ICON_HEART_OUTLINE, DCL_ICON_PLAY
+from daomaiui.widgets.constants import DCL_BB_OK, DCL_BB_CANCEL, DCL_BB_HELP, DCL_ORDER_WINDOWS, DCL_ELIDE_MIDDLE, DCL_ELIDE_RIGHT, DCL_LIGHT_OK, DCL_LIGHT_WARN, DCL_LIGHT_ERROR, DCL_LIGHT_OFF
+from daomaiui.widgets.constants import DCL_PRESENCE_ONLINE, DCL_PRESENCE_AWAY, DCL_PRESENCE_BUSY, DCL_SPARK_AREA, DCL_SPARK_BARS, DCL_ALIGN_CENTER, DCL_PG_TEXT, DCL_PG_SEGMENTED, DCL_PG_THRESHOLD
+from daomaiui.widgets.constants import DCL_SB_ARROWS, DCL_DIAL_VALUE, DCL_SL_TICKS, DCL_SL_LABELS
+from daomaiui.widgets.push_button import dcl_push_button
+from daomaiui.widgets.tool_button import dcl_tool_button
+from daomaiui.widgets.split_button import dcl_split_button
+from daomaiui.widgets.command_link import dcl_command_link
+from daomaiui.widgets.icon_toggle import dcl_icon_toggle
+from daomaiui.widgets.fab import dcl_fab
+from daomaiui.widgets.button_group import dcl_button_group_row
+from daomaiui.widgets.button_box import dcl_button_box
+from daomaiui.widgets.slider import dcl_slider_ex
+from daomaiui.widgets.range import dcl_range_slider, dcl_range_pack
+from daomaiui.widgets.dial import dcl_dial
+from daomaiui.widgets.scroll_bar import dcl_scroll_bar
+from daomaiui.widgets.rating import dcl_rating
+from daomaiui.widgets.elide import dcl_label_elide
+from daomaiui.widgets.link import dcl_link
+from daomaiui.widgets.rich_label import dcl_rich_label
+from daomaiui.widgets.progress_ex import dcl_progress_ex
+from daomaiui.widgets.progress_ring import dcl_progress_ring
+from daomaiui.widgets.lcd_number import dcl_lcd_number
+from daomaiui.widgets.gauge import dcl_gauge
+from daomaiui.widgets.sparkline import dcl_sparkline
+from daomaiui.widgets.status_light import dcl_status_light
+from daomaiui.widgets.avatar import dcl_avatar
+from daomaiui.widgets.color_swatch import dcl_color_swatch
+from daomaiui.widgets.key_cap import dcl_key_cap
+from daomaiui.widgets.breadcrumb import dcl_breadcrumb
+from daomaiui.widgets.pagination import dcl_pagination
+from daomaiui.widgets.skeleton import dcl_skeleton, dcl_skeleton_text
+from daomaiui.widgets.divider_label import dcl_divider_label
+from daomaiui.inputs.line_edit import DinLineOpts
+from daomaiui.inputs.spin import DinSpinOpts
+from daomaiui.inputs.calendar import DinCalOpts
+from daomaiui.inputs.date_edit import DinDateOpts
+from daomaiui.inputs.completer import DinCompleterOpts
+from daomaiui.inputs.tag_input import DinTagOpts
+from daomaiui.inputs.text_area import DinTextDoc, DinAreaOpts
+from daomaiui.inputs.constants import DIN_ECHO_PASSWORD, DIN_VALID_INT
+from daomaiui.inputs.line_edit import din_line_edit
+from daomaiui.inputs.text_area import din_text_area
+from daomaiui.inputs.spin import din_spin_int, din_spin_float
+from daomaiui.inputs.calendar import din_calendar
+from daomaiui.inputs.date_edit import din_date_edit, din_time_edit, din_datetime_edit
+from daomaiui.inputs.combo_edit import din_combo_edit
+from daomaiui.inputs.font_combo import din_font_combo
+from daomaiui.inputs.key_sequence import din_key_sequence
+from daomaiui.inputs.tag_input import din_tag_input
+from daomaiui.inputs.pin_input import din_pin_input
+from daomaiui.inputs.date_time import din_datetime
+from daomaiui.views.columns import DvwColumns
+from daomaiui.views.model import DvwView
+from daomaiui.views.header import DvwHeader
+from daomaiui.views.order import DvwOrder
+from daomaiui.views.columns import dvw_columns_begin, dvw_columns_level, dvw_columns_count, dvw_columns_next, dvw_columns_item, dvw_columns_end
+from daomaiui.views.cells import dvw_cell_icon
+from daomaiui.views.header import dvw_header_add, dvw_header_set_editable, dvw_header_set_sort
+from daomaiui.views.table import dvw_table_begin, dvw_table_next, dvw_table_end
+from daomaiui.views.tree import dvw_tree_begin, dvw_tree_ask, dvw_tree_child, dvw_tree_next, dvw_tree_end, dvw_tree_expand_keys, dvw_tree_set_check
+from daomaiui.views.columns import dvw_columns_select
+from daomaiui.views.list import dvw_list_sections, dvw_list_begin, dvw_list_next, dvw_list_section, dvw_list_end
+from daomaiui.views.property_grid import dvw_property_grid_begin, dvw_property_grid_next, dvw_property_grid_end, dvw_prop_text, dvw_prop_int, dvw_prop_bool, dvw_prop_choice, dvw_prop_color
+from daomaiui.views.cells import dvw_cell_text, dvw_cell_number, dvw_cell_check, dvw_cell_progress
+from daomaiui.views.order import dvw_order_reset, dvw_order_count, dvw_order_model, dvw_order_sort_int, dvw_order_unsort
+from daomaiui.views.constants import DVW_CELL_TEXT, DVW_CELL_NUMBER, DVW_CELL_CHECK, DVW_CELL_PROGRESS, DVW_SELECT_ROWS, DVW_SORT_DESC, DVW_SORT_NONE, DVW_ROOT
+from daomaiui.containers.constants import DCT_FILL, DCT_TRACK_CONTENT, DCT_ALIGN_FILL, DCT_FRAME_PANEL, DCT_FRAME_BOX, DCT_LOOK_RAISED, DCT_LOOK_SUNKEN, DCT_TABS_CLOSABLE, DCT_TABS_ADD, DCT_TAB_MODIFIED, DCT_TAB_TOP
+from daomaiui.containers.constants import DCT_SIDE_LEFT, DCT_SIDE_BOTTOM, DCT_SIDE_RIGHT
+from daomaiui.containers.grid import dct_grid_begin, dct_grid_cell, dct_grid_cell_end, dct_grid_end
+from daomaiui.containers.form import dct_form_begin, dct_form_row, dct_form_row_end, dct_form_end
+from daomaiui.containers.flow import dct_flow_begin, dct_flow_end
+from daomaiui.containers.column import dct_column_begin, dct_column_end
+from daomaiui.containers.splitter import dct_splitter_begin, dct_splitter_next, dct_splitter_end
+from daomaiui.containers.tabs import dct_tab_bar, dct_tab_widget_begin, dct_tab_widget_end
+from daomaiui.containers.group_box import dct_group_box_begin, dct_group_box_end
+from daomaiui.containers.frame import dct_frame_begin, dct_frame_end
+from daomaiui.containers.lines import dct_hline, dct_vline
+from daomaiui.containers.tool_box import dct_tool_box_begin, dct_tool_box_page, dct_tool_box_page_end, dct_tool_box_end
+from daomaiui.containers.stack import dct_stack_begin, dct_stack_page, dct_stack_page_end, dct_stack_end
+from daomaiui.containers.menu_bar import dct_menu_bar_begin, dct_menu_bar_end
+from daomaiui.containers.menu import dct_menu_begin, dct_menu_end, dct_menu_item, dct_menu_check, dct_menu_radio, dct_menu_separator, dct_submenu_begin, dct_submenu_end
+from daomaiui.containers.tool_bar import dct_tool_bar_begin, dct_tool_button, dct_tool_separator, dct_tool_stretch, dct_tool_bar_end
+from daomaiui.containers.status_bar import dct_status_bar_begin, dct_status_section, dct_status_bar_end
+from daomaiui.containers.dock import dct_dock_area_begin, dct_dock_area_end, dct_dock_begin, dct_dock_end, dct_dock_center_begin, dct_dock_center_end
+from daomaiui.containers.drawer import dct_drawer_open, dct_drawer_begin, dct_drawer_end
+from daomaiui.containers.nav_rail import dct_nav_rail
+from daomaiui.containers.carousel import dct_carousel_begin, dct_carousel_page, dct_carousel_page_end, dct_carousel_end
+from daomaiui.dialogs.input import DdlInput
+from daomaiui.dialogs.color import DdlColor
+from daomaiui.dialogs.error_log import DdlErrorLog
+from daomaiui.dialogs.font import DdlFont
+from daomaiui.dialogs.files import DdlFakeFs, DdlFiles
+from daomaiui.dialogs.wizard import DdlWizard
+from daomaiui.dialogs.palette import DdlPalette
+from daomaiui.dialogs.notifications import DdlNotes
+from daomaiui.dialogs.constants import DDL_KIND_INFO, DDL_KIND_WARNING, DDL_KIND_QUESTION, DDL_KIND_SUCCESS, DDL_KIND_ERROR, DDL_BTN_OK, DDL_BTN_YES, DDL_BTN_NO, DDL_BTN_CANCEL, DDL_BTN_RETRY, DDL_BTN_DISCARD, DDL_FMODE_OPEN, DDL_FMODE_SAVE, DDL_FMODE_FOLDER
+from daomaiui.dialogs.modal import ddl_open, ddl_is_open
+from daomaiui.dialogs.message import ddl_message, ddl_message_set_details
+from daomaiui.dialogs.input import ddl_input_text, ddl_input_text_open, ddl_input_int, ddl_input_int_open, ddl_input_float, ddl_input_float_open
+from daomaiui.dialogs.input import ddl_input_item, ddl_input_item_open
+from daomaiui.dialogs.progress import ddl_progress, ddl_progress_open
+from daomaiui.dialogs.error_log import ddl_error_log, ddl_error_log_post
+from daomaiui.dialogs.color import ddl_color, ddl_color_open, ddl_color_picker, ddl_color_set
+from daomaiui.dialogs.font import ddl_font, ddl_font_open, ddl_font_clear, ddl_font_add_family
+from daomaiui.dialogs.about import ddl_about, ddl_about_open
+from daomaiui.dialogs.files import ddl_file_open, ddl_file_save, ddl_folder, ddl_files_open, ddl_files_demo_setup, ddl_fakefs_demo, ddl_fakefs_serve
+from daomaiui.dialogs.wizard import ddl_wizard_clear, ddl_wizard_add_page, ddl_wizard_open, ddl_wizard_go, ddl_wizard_begin, ddl_wizard_end
+from daomaiui.dialogs.palette import ddl_palette_clear, ddl_palette_add, ddl_palette_open, ddl_command_palette
+from daomaiui.dialogs.notifications import ddl_notify, ddl_notify_clear, ddl_notifications
+
+# ------------------------------------------------------------------ pages ---
+
+GAL_PAGE_BUTTONS = 0
+GAL_PAGE_INPUTS = 1
+GAL_PAGE_DISPLAY = 2
+GAL_PAGE_CONTAINERS = 3
+GAL_PAGE_VIEWS = 4
+GAL_PAGE_DIALOGS = 5
+GAL_PAGE_STYLE = 6
+GAL_PAGES = 7
+
+# The gallery window (points). The headless pictures use the same size.
+GAL_W_PT = 1280
+GAL_H_PT = 860
+GAL_NAV_PT = 212
+GAL_COL_PT = 316         # one column card of a page
+
+# Dialogs offered on the dialogs page (GalApp.dlg is one of these, -1 none).
+GAL_DLG_NAMES: list[str] = ["Information", "Question", "Warning + details", "Rename (text)", "Password", "Number", "Scale (real)", "Choose an item", "Progress", "Busy", "Error log", "Colour", "Font", "About", "Open files", "Save as", "Folder", "Wizard", "Command palette", "Kit dialog"]
+GAL_DLGS = 20
+GAL_DLG_QUESTION = 1
+
+
+def gal_page_title(page: int) -> str:
+    names: list[str] = ["Buttons and basic controls", "Inputs", "Display", "Containers and layout", "Item views", "Dialogs and notifications", "Style and motion"]
+    return names[page]
+
+
+def gal_page_blurb(page: int) -> str:
+    texts: list[str] = [
+        "Stock widgets (dsh_), the kit (dk_) and the controls (dcl_): kinds, states, toggles and ranges.",
+        "dui_inputs (din_): line edits with validators, spin boxes, dates and times, completion, tags, PIN, calendar, text area.",
+        "Labels, links, rich text, progress in five forms, gauges, sparklines, status lights, avatars, key caps, skeletons.",
+        "dui_containers (dct_): menu and tool bars, tabs, group boxes, frames, splitter, tool box, stack, carousel, docks.",
+        "dui_views (dvw_): table, tree, property grid, sectioned list, column view and icon list.",
+        "dui_dialogs (ddl_): every standard dialog, an inline colour picker, notifications and toasts.",
+        "dui_css + dui_fx: rules with transitions and keyframes, transforms, opacity, colourise, shadows, easing curves, a spring."]
+    return texts[page]
+
+
+# --------------------------------------------------------------- the app ---
+
+class GalApp:
+    page: int
+    dark: bool
+    theme_changed: bool
+    scale_ix: int             # 0: 100 %, 1: 125 %, 2: 150 %
+    showcase: bool            # pictures and tests: a focused widget, a dialog open
+    font_id: int
+    bold_id: int
+    hot_x: int                # where the page wants the pointer for its hover example
+    hot_y: int
+    nav_rects: list[int]      # x, y, w, h of each page's navigation row
+    switch_rect: list[int]    # the theme switch
+    samples: list[int]        # x, y, w, h of sample widgets (theme check)
+    frames: int
+    sheet_errors: int
+    c_ink: int                # colours an application paints with, read from the sheet
+    c_muted: int
+    c_accent: int
+    c_field: int
+    c_card: int
+    tree_checked: bool        # the demo check marks were set (once the nodes are known)
+    # page 0
+    adv_opened: bool
+    wifi: bool
+    bt: bool
+    size: int
+    volume: int
+    sel: int
+    auto_on: bool
+    tri: int
+    seg: int
+    count: int
+    level: int
+    chip: int
+    grp: int
+    pressed_on: bool
+    fav: bool
+    slider: int
+    range_v: int
+    dial: int
+    rate: int
+    scroll: int
+    # page 1
+    name: str
+    o_name: DinLineOpts
+    search: str
+    o_search: DinLineOpts
+    bad: str
+    o_bad: DinLineOpts
+    ro: str
+    o_ro: DinLineOpts
+    dis: str
+    o_dis: DinLineOpts
+    pw: str
+    o_pw: DinLineOpts
+    n: int
+    os_n: DinSpinOpts
+    f: float
+    os_f: DinSpinOpts
+    date: int
+    time: int
+    dt: int
+    od: DinDateOpts
+    combo: str
+    o_combo: DinLineOpts
+    co: DinCompleterOpts
+    font: int
+    font_names: list[str]
+    font_ids: list[int]
+    seq: str
+    tags: list[str]
+    ot: DinTagOpts
+    pin: str
+    cal: int
+    oc: DinCalOpts
+    doc: DinTextDoc
+    oa: DinAreaOpts
+    kit_text: str
+    kit_search: str
+    stock_text: str
+    stock_combo: int
+    # page 2
+    page_no: int
+    swatch: int
+    # page 3
+    tab: int
+    tab2: int
+    group_on: bool
+    stack_ix: int
+    carousel: int
+    rail: int
+    menu_wrap: bool
+    menu_zoom: int
+    kit_tab: int
+    # page 4
+    cv: DvwColumns
+    icons: DvwView
+    tbl: DvwView
+    hdr: DvwHeader
+    order: DvwOrder
+    files: list[str]
+    sizes: list[int]
+    done: list[int]
+    tree: DvwView
+    thdr: DvwHeader
+    lst: DvwView
+    people: list[str]
+    starts: list[int]
+    titles: list[str]
+    pg: DvwView
+    phdr: DvwHeader
+    p_name: str
+    p_size: int
+    p_vis: bool
+    p_mode: int
+    p_color: int
+    modes: list[str]
+    # page 5
+    dlg: int
+    dlg_result: int
+    st: DdlInput
+    col: DdlColor
+    inline_col: DdlColor
+    elog: DdlErrorLog
+    ft: DdlFont
+    links: list[str]
+    fs: DdlFakeFs
+    dfiles: DdlFiles
+    wz: DdlWizard
+    pal: DdlPalette
+    notes: DdlNotes
+    wname: str
+    toast_on: bool
+    toast_t0: int
+    # page 6
+    toggle_on: bool
+    spring_on: bool
+    motion_clicks: int
+
+    def __init__(self):
+        self.page = 0
+        self.dark = False
+        self.theme_changed = False
+        self.scale_ix = 0
+        self.showcase = False
+        self.font_id = 0
+        self.bold_id = 0
+        self.hot_x = -100
+        self.hot_y = -100
+        self.nav_rects = []
+        self.switch_rect = [0, 0, 0, 0]
+        self.samples = []
+        self.frames = 0
+        self.sheet_errors = 0
+        self.c_ink = 0xFF1C2333
+        self.c_muted = 0xFF667089
+        self.c_accent = 0xFF4F6BFF
+        self.c_field = 0xFFE9ECF4
+        self.c_card = 0xFFFFFFFF
+        self.tree_checked = False
+        self.adv_opened = False
+        self.wifi = True
+        self.bt = False
+        self.size = 1
+        self.volume = 62
+        self.sel = 1
+        self.auto_on = True
+        self.tri = 1
+        self.seg = 1
+        self.count = 3
+        self.level = 2
+        self.chip = 0
+        self.grp = 1
+        self.pressed_on = True
+        self.fav = True
+        self.slider = 35
+        self.range_v = dcl_range_pack(25, 70)
+        self.dial = 65
+        self.rate = 4
+        self.scroll = 200
+        self.name = "Ada Lovelace"
+        self.o_name = DinLineOpts()
+        self.search = ""
+        self.o_search = DinLineOpts()
+        self.bad = "500"
+        self.o_bad = DinLineOpts()
+        self.ro = "read only value"
+        self.o_ro = DinLineOpts()
+        self.dis = "disabled field"
+        self.o_dis = DinLineOpts()
+        self.pw = "hunter2"
+        self.o_pw = DinLineOpts()
+        self.n = 42
+        self.os_n = DinSpinOpts()
+        self.f = 2.5
+        self.os_f = DinSpinOpts()
+        self.date = 20261203
+        self.time = 45296
+        self.dt = din_datetime(20261203, 45296)
+        self.od = DinDateOpts()
+        self.combo = ""
+        self.o_combo = DinLineOpts()
+        self.co = DinCompleterOpts()
+        self.font = 1
+        self.font_names = ["Inter", "Roboto Mono", "Source Serif"]
+        self.font_ids = [0, 0, 0]
+        self.seq = "Ctrl+Shift+K"
+        self.tags = ["design", "tigr", "ui"]
+        self.ot = DinTagOpts()
+        self.pin = "314"
+        self.cal = 20261203
+        self.oc = DinCalOpts()
+        self.doc = DinTextDoc()
+        self.oa = DinAreaOpts()
+        self.kit_text = "Pixel 7 Pro"
+        self.kit_search = ""
+        self.stock_text = "stock text edit"
+        self.stock_combo = 1
+        self.page_no = 3
+        self.swatch = 0
+        self.tab = 0
+        self.tab2 = 1
+        self.group_on = True
+        self.stack_ix = 1
+        self.carousel = 1
+        self.rail = 0
+        self.menu_wrap = True
+        self.menu_zoom = 1
+        self.kit_tab = 0
+        self.cv = DvwColumns()
+        self.icons = DvwView()
+        self.tbl = DvwView()
+        self.hdr = DvwHeader()
+        self.order = DvwOrder()
+        self.files = []
+        self.sizes = []
+        self.done = []
+        self.tree = DvwView()
+        self.thdr = DvwHeader()
+        self.lst = DvwView()
+        self.people = []
+        self.starts = []
+        self.titles = []
+        self.pg = DvwView()
+        self.phdr = DvwHeader()
+        self.p_name = "Main window"
+        self.p_size = 14
+        self.p_vis = True
+        self.p_mode = 1
+        self.p_color = 0xFF2F80ED
+        self.modes = ["Compact", "Comfortable", "Spacious"]
+        self.dlg = -1
+        self.dlg_result = 0
+        self.st = DdlInput()
+        self.col = DdlColor()
+        self.inline_col = DdlColor()
+        self.elog = DdlErrorLog()
+        self.ft = DdlFont()
+        self.links = ["Website", "Licence"]
+        self.fs = ddl_fakefs_demo()
+        self.dfiles = DdlFiles()
+        self.wz = DdlWizard()
+        self.pal = DdlPalette()
+        self.notes = DdlNotes()
+        self.wname = "Living room phone"
+        self.toast_on = False
+        self.toast_t0 = 0
+        self.toggle_on = True
+        self.spring_on = True
+        self.motion_clicks = 0
+
+
+def gal_setup(app: GalApp):
+    """The demo data of every page (call once)."""
+    i = 0
+    while i < GAL_PAGES * 4:
+        app.nav_rects.append(0)
+        i += 1
+    i = 0
+    while i < 16 * 4:
+        app.samples.append(0)
+        i += 1
+    dvw_columns_select(app.cv, 0, 1)   # a selection: the column view shows the next column
+    # trees open two levels deep in their first frame (pending expansions)
+    tkeys: list[int] = [1, 2, 13]
+    dvw_tree_expand_keys(app.tree, tkeys)
+    pkeys: list[int] = [1, 2]
+    dvw_tree_expand_keys(app.pg, pkeys)
+    # inputs
+    app.o_name.clear_button = True
+    app.o_search.placeholder = "Search the docs"
+    app.o_search.lead_icon = DK_ICON_SEARCH
+    app.o_bad.validator = DIN_VALID_INT
+    app.o_bad.int_lo = 10
+    app.o_bad.int_hi = 99
+    app.o_ro.read_only = True
+    app.o_pw.echo = DIN_ECHO_PASSWORD
+    app.o_pw.reveal_button = True
+    app.os_n.lo = 0
+    app.os_n.hi = 100
+    app.os_n.suffix = " px"
+    app.os_f.flo = 0.0
+    app.os_f.fhi = 10.0
+    app.os_f.fstep = 0.5
+    app.os_f.decimals = 1
+    app.os_f.prefix = "x "
+    app.od.cal.today = 20261205
+    app.co.items = ["Alan Turing", "Ada Lovelace", "Annie Easley", "Barbara Liskov", "Grace Hopper"]
+    app.o_combo.placeholder = "Pick a person"
+    app.ot.placeholder = "Add a tag"
+    app.oc.today = 20261205
+    app.oc.disabled = [20261210, 20261211]
+    app.oa.width_pt = 284
+    app.oa.height_pt = 110
+    app.oa.line_numbers = True
+    app.doc.set_text("def greet(name):\n    return \"Xin chao, \" + name\n\nprint(greet(\"Tigr\"))")
+    # views
+    names: list[str] = ["main.tg", "parser.tg", "lexer.tg", "types.tg", "codegen.tg", "views.tg", "a file with a rather long name.tg", "ui.tg", "paint.tg", "raster.tg", "fonts.tg", "layers.tg", "anim.tg", "kit.tg", "image.tg", "damage.tg"]
+    for nm in names:
+        app.files.append(nm)
+        app.sizes.append((len(app.sizes) * 389 + 17) % 900 + 12)
+        app.done.append(len(app.done) % 3 % 2)
+    dvw_header_add(app.hdr, "Name", 170, DVW_CELL_TEXT)
+    dvw_header_add(app.hdr, "Size", 90, DVW_CELL_NUMBER)
+    dvw_header_add(app.hdr, "Done", 60, DVW_CELL_CHECK)
+    dvw_header_add(app.hdr, "Progress", 150, DVW_CELL_PROGRESS)
+    dvw_header_set_editable(app.hdr, 0, True)
+    app.tbl.select_mode = DVW_SELECT_ROWS
+    app.tbl.alternate = True
+    app.tbl.grid_lines = True
+    dvw_order_reset(app.order, len(app.files))
+    dvw_header_set_sort(app.hdr, 1, DVW_SORT_DESC)
+    dvw_order_sort_int(app.order, app.sizes, True)
+    dvw_header_add(app.thdr, "Name", 220, DVW_CELL_TEXT)
+    dvw_header_add(app.thdr, "Size", 80, DVW_CELL_NUMBER)
+    app.tree.checkable = True
+    people: list[str] = ["Ada", "Alan", "Anh", "Barbara", "Bjarne", "Brian", "Dennis", "Donald", "Edsger", "Grace", "Guido", "Ken", "Linus", "Niklaus"]
+    for q in people:
+        app.people.append(q)
+    app.starts = [0, 3, 6, 8, 9, 11, 12]
+    app.titles = ["A", "B", "D", "E", "G", "K", "L"]
+    dvw_header_add(app.phdr, "Property", 170, DVW_CELL_TEXT)
+    dvw_header_add(app.phdr, "Value", 200, DVW_CELL_TEXT)
+    app.icons.icon_mode = True
+    # dialogs
+    ddl_color_set(app.inline_col, 0xFF2E8B57)
+    ddl_notify_clear(app.notes)
+
+
+def gal_scale_permille(app: GalApp) -> int:
+    if app.scale_ix == 1:
+        return 1250
+    if app.scale_ix == 2:
+        return 1500
+    return 1000
+
+
+# ----------------------------------------------------------------- sheets ---
+
+def gal_sheet(dark: bool) -> str:
+    """The gallery's own small sheet: page titles and the classes of the
+    style-and-motion page (what an application adds over the toolkit's
+    sheets). Loaded after them, it uses their palette (`--ink`, `--muted`,
+    `--accent`: DESIGN.md 3.13), so it has no colours of its own for light
+    and dark."""
+    s = ""
+    s = s + "label.gal-h1 { color: var(--ink); font-size: 22px; font-weight: bold; }\n"
+    s = s + "label.gal-sub { color: var(--muted); font-size: 13px; padding: 0 0 6px 0; }\n"
+    s = s + "label.gal-brand { color: var(--accent); font-size: 17px; font-weight: bold; }\n"
+    s = s + "label.gal-small { color: var(--muted); font-size: 12px; }\n"
+    s = s + "card.gal-nav { padding: 10px; }\n"
+    s = s + "button.lift { transition: transform 180ms out-back, box-shadow 180ms ease-out; }\n"
+    s = s + "button.lift:hover { transform: translateY(-4px); box-shadow: 0 10px 18px rgba(40,60,140,0.30); }\n"
+    s = s + "button.pulse { background: #ff8a3d; color: #ffffff; animation: gal-pulse 700ms ease-in-out infinite alternate; }\n"
+    s = s + "button.tilt { background: #7a5cff; color: #ffffff; transform: rotate(-7deg); transition: transform 260ms out-back; }\n"
+    s = s + "button.tilt:hover { transform: rotate(0deg) scale(1.08); }\n"
+    s = s + "button.glow { background: #10172b; color: #8ff3ff; animation: gal-glow 900ms ease-in-out infinite alternate; }\n"
+    s = s + "button.ripple { background: #008f86; color: #ffffff; ripple: rgba(255,255,255,0.45) 620ms; }\n"
+    s = s + "button.neon { background: #0b1020; color: #40f0ff; border: 1px solid #40f0ff; box-shadow: 0 0 10px rgba(64,240,255,0.75), 0 0 22px rgba(255,64,200,0.45); }\n"
+    s = s + "button.hue { color: #ffffff; animation: gal-hue 2400ms linear infinite; }\n"
+    s = s + "button.skew { background: #f0a020; color: #ffffff; transform: skewX(-14deg); border-radius: 3px; }\n"
+
+    s = s + "card.gal-demo { transition: transform 200ms out-cubic, box-shadow 200ms out-cubic; }\n"
+    s = s + "card.gal-demo:hover { transform: translateY(-6px); box-shadow: 0 14px 26px rgba(40,60,140,0.26); }\n"
+    s = s + "card.gal-demo .title { color: var(--ink); font-size: 15px; font-weight: bold; }\n"
+    s = s + "card.gal-demo .body { color: var(--muted); font-size: 12px; }\n"
+    s = s + "@keyframes gal-pulse { from { transform: scale(1) } to { transform: scale(1.10) } }\n"
+    s = s + "@keyframes gal-glow { from { box-shadow: 0 0 2px rgba(64,240,255,0.25) } to { box-shadow: 0 0 16px rgba(64,240,255,0.95) } }\n"
+    s = s + "@keyframes gal-hue { 0% { background: #e5484d } 25% { background: #f0a020 } 50% { background: #2fb86a } 75% { background: #3d7bff } 100% { background: #e5484d } }\n"
+    return s
+
+
+def gal_load_sheets(dark: bool) -> int:
+    """Forget every rule and load all the toolkit's sheets together
+    (`dui_all_sheets`), light or dark, then the gallery's own. Returns the
+    number of sheet errors."""
+    dss_clear()
+    dss_load(dui_all_sheets(dark))
+    dss_load(gal_sheet(dark))
+    return dss_error_count()
+
+
+def gal_apply_theme(ui: Ui, app: GalApp):
+    """The style (`ui.style`) and every sheet for `app.dark`; then the
+    style's colours from the sheet's palette (`dss_style_from_sheet`), so
+    that what the sheets do not reach is painted in the same colours."""
+    if app.dark:
+        ui.style = dui_viewphone_dark()
+    else:
+        ui.style = dui_viewphone_light()
+    if app.font_id > 0:
+        ui.style.set_fonts_px(app.font_id, app.bold_id, 14)
+    ui.style.margin_pt = 14
+    app.sheet_errors = gal_load_sheets(app.dark)
+    dss_style_from_sheet(ui)
+    # the colours of the gallery's own drawings (page 6), from the palette
+    app.c_ink = dss_var("--ink")
+    app.c_muted = dss_var("--muted")
+    app.c_accent = dss_var("--accent")
+    app.c_field = dss_var("--sunken")
+    app.c_card = dss_var("--surface")
+    app.theme_changed = False
+    ui.request_repaint(0)
+
+
+def gal_after_frame(ui: Ui, app: GalApp):
+    """After `ui.end_frame()`: a theme switched during the frame takes
+    effect for the next one."""
+    if app.theme_changed:
+        gal_apply_theme(ui, app)
+
+
+# ------------------------------------------------------------ small parts ---
+
+def _gal_rec(app: GalApp, ui: Ui, slot: int):
+    b = slot * 4
+    app.samples[b] = ui.last.x
+    app.samples[b + 1] = ui.last.y
+    app.samples[b + 2] = ui.last.w
+    app.samples[b + 3] = ui.last.h
+
+
+def _gal_hot(app: GalApp, ui: Ui):
+    app.hot_x = ui.last.x + ui.last.w // 2
+    app.hot_y = ui.last.y + ui.last.h // 2
+
+
+def _gal_focus(app: GalApp, ui: Ui, label: str):
+    """Showcase: give the focus to the widget of `label` (before it)."""
+    if app.showcase:
+        ui.request_focus(ui.make_id(label))
+
+
+def gal_nav(ui: Ui, app: GalApp):
+    """The navigation column: brand, the pages, the theme switch, the scale."""
+    dk_card_begin(ui, "gal-nav", GAL_NAV_PT, "gal-nav")
+    dsh_label(ui, "DaomaiUI", "gal-brand")
+    dsh_label(ui, "Widget gallery", "gal-small")
+    ui.add_space(6)
+    i = 0
+    while i < GAL_PAGES:
+        if dsh_selectable(ui, gal_page_title(i) + "##gal-nav-" + str(i), app.page == i, "gal-nav"):
+            app.page = i
+            ui.request_repaint(0)
+        b = i * 4
+        app.nav_rects[b] = ui.last.x
+        app.nav_rects[b + 1] = ui.last.y
+        app.nav_rects[b + 2] = ui.last.w
+        app.nav_rects[b + 3] = ui.last.h
+        i += 1
+    ui.add_space(6)
+    dsh_separator(ui, "")
+    dsh_label(ui, "Theme", "gal-small")
+    on = dk_switch(ui, "Dark##gal-theme", app.dark)
+    app.switch_rect[0] = ui.last.x
+    app.switch_rect[1] = ui.last.y
+    app.switch_rect[2] = ui.last.w
+    app.switch_rect[3] = ui.last.h
+    if on != app.dark:
+        app.dark = on
+        app.theme_changed = True
+    dsh_label(ui, "Scale", "gal-small")
+    scales: list[str] = ["100%", "125%", "150%"]
+    app.scale_ix = dk_segmented(ui, "gal-scale", app.scale_ix, scales)
+    ui.add_space(6)
+    dsh_label(ui, "Ctrl+PgUp / PgDn, or Up / Down", "gal-small")
+    dsh_label(ui, "with nothing focused: pages", "gal-small")
+    dk_card_end(ui)
+
+
+def gal_keys(ui: Ui, app: GalApp):
+    """Keyboard navigation between pages: Ctrl+PageDown / Ctrl+PageUp
+    always, Down / Up while no widget has the keyboard focus."""
+    fwd = 0
+    back = 0
+    if ui.mod_ctrl():
+        fwd += ui.raw_key_downs(DUI_KEY_PAGE_DOWN)
+        back += ui.raw_key_downs(DUI_KEY_PAGE_UP)
+    if ui.focus_id == 0 and ui.popup_id == 0:
+        fwd += ui.raw_key_downs(DUI_KEY_DOWN)
+        back += ui.raw_key_downs(DUI_KEY_UP)
+    if fwd != back:
+        p = (app.page + fwd - back) % GAL_PAGES
+        if p < 0:
+            p += GAL_PAGES
+        app.page = p
+        ui.request_repaint(0)
+
+
+def gal_frame(ui: Ui, app: GalApp):
+    """One frame of the whole gallery window."""
+    app.frames += 1
+    app.hot_x = -100
+    app.hot_y = -100
+    gal_keys(ui, app)
+    ui.begin_row()
+    gal_nav(ui, app)
+    ui.begin_scroll("gal-page-" + str(app.page), 0, 0)
+    dsh_label(ui, gal_page_title(app.page), "gal-h1")
+    dsh_label(ui, gal_page_blurb(app.page), "gal-sub")
+    gal_page(ui, app, app.page)
+    ui.end_scroll()
+    ui.end_row()
+    gal_overlays(ui, app)
+
+
+def gal_page(ui: Ui, app: GalApp, page: int):
+    """The content of `page` (inside the page's scroll area)."""
+    if page == GAL_PAGE_BUTTONS:
+        gal_page_buttons(ui, app)
+    elif page == GAL_PAGE_INPUTS:
+        gal_page_inputs(ui, app)
+    elif page == GAL_PAGE_DISPLAY:
+        gal_page_display(ui, app)
+    elif page == GAL_PAGE_CONTAINERS:
+        gal_page_containers(ui, app)
+    elif page == GAL_PAGE_VIEWS:
+        gal_page_views(ui, app)
+    elif page == GAL_PAGE_DIALOGS:
+        gal_page_dialogs(ui, app)
+    else:
+        gal_page_style(ui, app)
+
+
+# -------------------------------------------------- page 0: buttons ---
+
+def gal_page_buttons(ui: Ui, app: GalApp):
+    ui.begin_row()
+    # stock widgets
+    dk_card_begin(ui, "gal-b-stock", GAL_COL_PT, "")
+    dk_caption(ui, "Stock widgets (dsh_)")
+    ui.begin_row()
+    dsh_button(ui, "Save##b1", "primary")
+    _gal_rec(app, ui, 0)
+    dsh_button(ui, "Button##b2", "")
+    dsh_small_button(ui, "Small##b3", "")
+    ui.end_row()
+    ui.begin_row()
+    dsh_button(ui, "Delete##b4", "danger")
+    dsh_text_button(ui, "Text button##b5", "")
+    ui.begin_disabled(True)
+    dsh_button(ui, "Disabled##b6", "")
+    ui.end_disabled()
+    ui.end_row()
+    _gal_focus(app, ui, "Focused check box##b7")
+    dsh_checkbox(ui, "Focused check box##b7", True, "")
+    ui.begin_row()
+    app.wifi = dsh_checkbox(ui, "Wi-Fi##b8", app.wifi, "")
+    app.bt = dsh_checkbox(ui, "Bluetooth##b9", app.bt, "")
+    ui.begin_disabled(True)
+    dsh_checkbox(ui, "Locked##b10", True, "")
+    ui.end_disabled()
+    ui.end_row()
+    ui.begin_row()
+    app.size = dsh_radio(ui, "Small##r0", app.size, 0, "")
+    app.size = dsh_radio(ui, "Medium##r1", app.size, 1, "")
+    app.size = dsh_radio(ui, "Large##r2", app.size, 2, "")
+    ui.end_row()
+    ui.set_next_width(180)
+    app.volume = dsh_slider(ui, "Volume##b11", app.volume, 0, 100, "")
+    ui.begin_disabled(True)
+    ui.set_next_width(180)
+    dsh_slider(ui, "Locked##b12", 30, 0, 100, "")
+    ui.end_disabled()
+    if dsh_selectable(ui, "Inbox##s0", app.sel == 0, ""):
+        app.sel = 0
+    if dsh_selectable(ui, "Drafts (selected)##s1", app.sel == 1, ""):
+        app.sel = 1
+    if dsh_selectable(ui, "Archive##s2", app.sel == 2, ""):
+        app.sel = 2
+    if not app.adv_opened:
+        app.adv_opened = True
+        ui.mem_set(ui.make_id("Advanced##b13"), DUI_MEM_OPEN, 1)
+    if dsh_collapsing(ui, "Advanced##b13", ""):
+        dsh_label(ui, "Inside the open section", "")
+    dsh_collapsing(ui, "Closed section##b14", "")
+    dk_card_end(ui)
+    # kit
+    names: list[str] = ["Day", "Week", "Month"]
+    dk_card_begin(ui, "gal-b-kit", GAL_COL_PT, "")
+    dk_caption(ui, "Kit (dk_)")
+    ui.begin_row()
+    dk_button(ui, "Primary##k1", DK_BTN_PRIMARY)
+    dk_button(ui, "Hovered##k2", DK_BTN_DEFAULT)
+    _gal_hot(app, ui)
+    dk_button(ui, "Danger##k3", DK_BTN_DANGER)
+    ui.end_row()
+    ui.begin_row()
+    dk_button(ui, "Plain##k4", DK_BTN_PLAIN)
+    dk_button(ui, "Ghost##k5", DK_BTN_GHOST)
+    dk_icon_button(ui, "gear##k6", DK_ICON_GEAR)
+    ui.begin_disabled(True)
+    dk_button(ui, "Off##k7", DK_BTN_DEFAULT)
+    ui.end_disabled()
+    ui.end_row()
+    ui.begin_row()
+    dk_button_icon(ui, "Add##k8", DK_BTN_PRIMARY, DK_ICON_PLUS)
+    dk_button_icon(ui, "Remove##k9", DK_BTN_DANGER, DK_ICON_TRASH)
+    ui.end_row()
+    ui.begin_row()
+    app.auto_on = dk_switch(ui, "Auto##k10", app.auto_on)
+    _gal_rec(app, ui, 1)
+    dk_switch(ui, "Off##k11", False)
+    ui.begin_disabled(True)
+    dk_switch(ui, "Disabled##k12", True)
+    ui.end_disabled()
+    ui.end_row()
+    dk_switch_small(ui, "Small switch##k13", True)
+    ui.begin_row()
+    dk_check3(ui, "All##k14", 2)
+    app.tri = dk_check3(ui, "Some##k15", app.tri)
+    dk_check3(ui, "None##k16", 0)
+    ui.end_row()
+    app.seg = dk_segmented(ui, "range##k17", app.seg, names)
+    ui.begin_row()
+    app.count = dk_stepper(ui, "copies##k18", app.count, 1, 9, 1)
+    dk_chip(ui, "Selected##k19", True, 0)
+    dk_chip(ui, "Chip##k20", False, 0)
+    ui.end_row()
+    ui.set_next_width(220)
+    app.level = dk_step_slider(ui, "quality##k21", app.level, 5)
+    dk_card_end(ui)
+    # controls
+    grp: list[str] = ["Left", "Center", "Right"]
+    dk_card_begin(ui, "gal-b-ctl", GAL_COL_PT, "")
+    dk_caption(ui, "Controls (dcl_)")
+    ui.begin_row()
+    dcl_push_button(ui, "Push##c1", 0, False)
+    dcl_push_button(ui, "Default##c2", DCL_BTN_DEFAULT, False)
+    dcl_push_button(ui, "Flat##c3", DCL_BTN_FLAT, False)
+    ui.end_row()
+    ui.begin_row()
+    r = dcl_push_button(ui, "Checked##c4", DCL_BTN_CHECKABLE, app.pressed_on)
+    if r != 0:
+        app.pressed_on = (r & 4) != 0
+    ui.begin_disabled(True)
+    dcl_push_button(ui, "Disabled##c5", 0, False)
+    ui.end_disabled()
+    app.fav = dcl_icon_toggle(ui, "fav##c6", DCL_ICON_HEART_OUTLINE, DCL_ICON_HEART, app.fav)
+    ui.end_row()
+    ui.begin_row()
+    dcl_tool_button(ui, "Tool##c7", DCL_ICON_STAR, DCL_TB_TEXT_BESIDE | DCL_TB_MENU, False)
+    dcl_split_button(ui, "Split##c8", DCL_ICON_PLAY, False)
+    dcl_fab(ui, "##fab-c9", DCL_ICON_STAR)
+    ui.end_row()
+    ui.set_next_width(280)
+    dcl_command_link(ui, "Command link##c10", "Opens the next step of the wizard")
+    app.grp = dcl_button_group_row(ui, "grp##c11", app.grp, grp)
+    ui.set_next_width(280)
+    dcl_button_box(ui, "bbox##c12", DCL_BB_OK | DCL_BB_CANCEL | DCL_BB_HELP, DCL_BB_OK, DCL_ORDER_WINDOWS)
+    ui.set_next_width(260)
+    app.slider = dcl_slider_ex(ui, "Slider##c13", app.slider, 0, 100, 1, 10, DCL_SL_TICKS, 10)
+    ui.set_next_width(260)
+    app.range_v = dcl_range_slider(ui, "Range##c14", app.range_v, 0, 100, 5, 1, 0, 0)
+    ui.begin_row()
+    app.dial = dcl_dial(ui, "dial##c15", app.dial, 0, 100, 1, DCL_DIAL_VALUE, 0, 60)
+    app.rate = dcl_rating(ui, "rate##c16", app.rate, 5, False)
+    ui.end_row()
+    ui.set_next_width(260)
+    app.scroll = dcl_scroll_bar(ui, "sb##c17", app.scroll, 1000, 300, 20, DCL_SB_ARROWS)
+    dk_card_end(ui)
+    ui.end_row()
+
+
+# -------------------------------------------------- page 1: inputs ---
+
+def gal_page_inputs(ui: Ui, app: GalApp):
+    items: list[str] = ["Low", "Medium", "High"]
+    ui.begin_row()
+    dk_card_begin(ui, "gal-i-line", GAL_COL_PT, "")
+    dk_caption(ui, "Line edits")
+    ui.set_next_width(190)
+    _gal_focus(app, ui, "Name")
+    app.name = din_line_edit(ui, "Name", app.name, app.o_name)
+    _gal_rec(app, ui, 2)
+    ui.set_next_width(190)
+    app.search = din_line_edit(ui, "##search", app.search, app.o_search)
+    _gal_hot(app, ui)
+    ui.set_next_width(190)
+    app.bad = din_line_edit(ui, "Invalid", app.bad, app.o_bad)
+    ui.set_next_width(190)
+    app.ro = din_line_edit(ui, "Read only", app.ro, app.o_ro)
+    ui.begin_disabled(True)
+    ui.set_next_width(190)
+    app.dis = din_line_edit(ui, "Disabled", app.dis, app.o_dis)
+    ui.end_disabled()
+    ui.set_next_width(190)
+    app.pw = din_line_edit(ui, "Password", app.pw, app.o_pw)
+    ui.add_space(4)
+    dk_caption(ui, "Kit and stock fields")
+    ui.set_next_width(270)
+    app.kit_text = dk_text_field(ui, "##kit-text", app.kit_text, "Device name")
+    ui.set_next_width(270)
+    app.kit_search = dk_search_field(ui, "##kit-search", app.kit_search, "Search devices")
+    ui.set_next_width(270)
+    app.stock_text = ui.text_edit("##stock-text", app.stock_text)
+    ui.set_next_width(190)
+    app.stock_combo = ui.combo("Stock combo", app.stock_combo, items)
+    dk_card_end(ui)
+    dk_card_begin(ui, "gal-i-num", GAL_COL_PT, "")
+    dk_caption(ui, "Numbers, dates, times")
+    ui.begin_row()
+    ui.set_next_width(90)
+    app.n = din_spin_int(ui, "Width", app.n, app.os_n)
+    ui.set_next_width(90)
+    app.f = din_spin_float(ui, "Scale", app.f, app.os_f)
+    ui.end_row()
+    ui.set_next_width(150)
+    app.date = din_date_edit(ui, "Date", app.date, app.od)
+    ui.set_next_width(100)
+    app.time = din_time_edit(ui, "Time", app.time, app.od)
+    ui.set_next_width(190)
+    app.dt = din_datetime_edit(ui, "Both", app.dt, app.od)
+    app.cal = din_calendar(ui, "calendar", app.cal, app.oc)
+    dk_card_end(ui)
+    dk_card_begin(ui, "gal-i-text", GAL_COL_PT, "")
+    dk_caption(ui, "Choice, shortcuts, text")
+    ui.set_next_width(190)
+    app.combo = din_combo_edit(ui, "Person", app.combo, app.o_combo, app.co)
+    ui.set_next_width(190)
+    app.font = din_font_combo(ui, "Font", app.font, app.font_names, app.font_ids)
+    ui.set_next_width(190)
+    app.seq = din_key_sequence(ui, "Shortcut", app.seq)
+    ui.set_next_width(190)
+    app.tags = din_tag_input(ui, "Tags", app.tags, app.ot)
+    app.pin = din_pin_input(ui, "PIN", app.pin, 5, False)
+    ui.add_space(4)
+    din_text_area(ui, "code", app.doc, app.oa)
+    dk_card_end(ui)
+    ui.end_row()
+
+
+# -------------------------------------------------- page 2: display ---
+
+def gal_page_display(ui: Ui, app: GalApp):
+    path: list[str] = ["Home", "Projects", "Tigr", "DaomaiUI"]
+    zones: list[int] = [0, 60, 0xFF23A55A, 60, 85, 0xFFE5930F, 85, 100, 0xFFE5484D]
+    spark: list[int] = [3, 5, 4, 8, 6, 9, 7, 11, 9, 12, 10, 14]
+    bars: list[int] = [4, 7, 3, 9, 6, 8, 5, 10]
+    ui.begin_row()
+    dk_card_begin(ui, "gal-d-text", GAL_COL_PT, "")
+    dk_caption(ui, "Text")
+    dsh_label(ui, "A label from dui_sheet()", "")
+    dk_label(ui, "A kit label, 16 pt bold", 16, True, ui.style.col_text)
+    dk_row_title(ui, "Row title", "and its description under it")
+    ui.set_next_width(270)
+    dcl_label_elide(ui, "C:/Users/someone/Documents/projects/a-rather-long-name.tg", DCL_ELIDE_MIDDLE, 0)
+    ui.set_next_width(270)
+    dcl_label_elide(ui, "Elided at the right end because it is far too long", DCL_ELIDE_RIGHT, 0)
+    ui.begin_row()
+    dcl_link(ui, "A link##l1", False)
+    dcl_link(ui, "Visited link##l2", True)
+    ui.end_row()
+    ui.set_next_width(280)
+    dcl_rich_label(ui, "Rich text: <b>bold</b>, <i>italic</i>, <c=E5484D>red</c> and <a>a link</a>.")
+    dsh_label(ui, "Tiếng Việt: chữ có dấu hiển thị đúng", "")
+    dsh_separator(ui, "")
+    ui.begin_row()
+    dcl_key_cap(ui, "Ctrl + Shift + P")
+    dcl_key_cap(ui, "Esc")
+    ui.end_row()
+    ui.set_next_width(280)
+    dcl_breadcrumb(ui, "crumbs", path)
+    app.page_no = dcl_pagination(ui, "pages", app.page_no, 4)
+    ui.set_next_width(270)
+    dcl_divider_label(ui, "Loading", DCL_ALIGN_CENTER)
+    dcl_skeleton(ui, 270, 14, 4)
+    dcl_skeleton_text(ui, 2, 270)
+    dk_card_end(ui)
+    dk_card_begin(ui, "gal-d-prog", GAL_COL_PT, "")
+    dk_caption(ui, "Progress and measures")
+    ui.set_next_width(270)
+    dsh_progress(ui, 45, 100, "")
+    ui.set_next_width(270)
+    dk_progress(ui, "kp", 640)
+    _gal_rec(app, ui, 6)
+    ui.set_next_width(270)
+    dcl_progress_ex(ui, "pex", 720, DCL_PG_TEXT, "", 800, 950)
+    ui.set_next_width(270)
+    dcl_progress_ex(ui, "pex2", 880, DCL_PG_THRESHOLD, "", 800, 950)
+    ui.set_next_width(270)
+    dcl_progress_ex(ui, "pex3", 500, DCL_PG_SEGMENTED, "", 800, 950)
+    ui.begin_row()
+    dcl_progress_ring(ui, "ring", 650, 52, False)
+    dcl_gauge(ui, "gauge", 72, 0, 100, 96, zones, "%")
+    dk_spinner(ui, "busy", 24)
+    ui.end_row()
+    ui.begin_row()
+    dcl_lcd_number(ui, "12:34", 30, 0)
+    dcl_lcd_number(ui, "-7.5", 30, 0)
+    ui.end_row()
+    dcl_sparkline(ui, spark, 270, 40, DCL_SPARK_AREA, 0)
+    dcl_sparkline(ui, bars, 270, 30, DCL_SPARK_BARS, 0)
+    dk_card_end(ui)
+    dk_card_begin(ui, "gal-d-status", GAL_COL_PT, "")
+    dk_caption(ui, "Status, people, colour")
+    ui.begin_row()
+    dcl_status_light(ui, DCL_LIGHT_OK, "Online")
+    dcl_status_light(ui, DCL_LIGHT_WARN, "Degraded")
+    ui.end_row()
+    ui.begin_row()
+    dcl_status_light(ui, DCL_LIGHT_ERROR, "Failed")
+    dcl_status_light(ui, DCL_LIGHT_OFF, "Off")
+    ui.end_row()
+    ui.begin_row()
+    dcl_avatar(ui, "Ada Lovelace", 40, 0, DCL_PRESENCE_ONLINE)
+    dcl_avatar(ui, "Grace Hopper", 40, 0, DCL_PRESENCE_AWAY)
+    dcl_avatar(ui, "Nguyen Van An", 40, 0, DCL_PRESENCE_BUSY)
+    ui.end_row()
+    ui.begin_row()
+    cols: list[int] = [0xFF4F6BFF, 0xFF23A55A, 0xFFE5930F, 0x80E5484D]
+    i = 0
+    while i < 4:
+        c = cols[i]
+        if dcl_color_swatch(ui, "sw" + str(i), c, 30, app.swatch == i):
+            app.swatch = i
+        i += 1
+    ui.end_row()
+    ui.begin_row()
+    dk_badge(ui, "Online 125", ui.style.col_ok)
+    dk_badge(ui, "Offline 3", ui.style.col_warn)
+    dk_badge(ui, "Failed 1", ui.style.col_danger)
+    ui.end_row()
+    ui.set_next_width(270)
+    dk_toast(ui, "toast", "Settings saved", ui.style.col_ok, DK_ICON_CHECK)
+    ui.begin_row()
+    dk_tile(ui, "t1", ui.px(128), ui.px(84), DK_TILE_LIVE, "041", "Galaxy S23", True)
+    dk_tile(ui, "t2", ui.px(128), ui.px(84), DK_TILE_OFFLINE, "042", "Offline", False, "offline")
+    ui.end_row()
+    dk_button(ui, "Hover me: a tooltip##tip", DK_BTN_PLAIN)
+    _gal_hot(app, ui)
+    ui.tooltip("Stock tooltip (ui.tooltip): not styled by the sheet")
+    dk_card_end(ui)
+    ui.end_row()
+
+
+# ----------------------------------------------- page 3: containers ---
+
+def gal_page_containers(ui: Ui, app: GalApp):
+    c = ""
+    dct_menu_bar_begin(ui, "gal-mbar", c)
+    if dct_menu_begin(ui, "&File"):
+        dct_menu_item(ui, "&New", "Ctrl+N", DK_ICON_PLUS, True)
+        dct_menu_item(ui, "&Open...", "Ctrl+O", DK_ICON_NONE, True)
+        if dct_submenu_begin(ui, "Open &recent", DK_ICON_NONE, True):
+            dct_menu_item(ui, "gallery_scenes.tg", "", DK_ICON_NONE, True)
+            dct_menu_item(ui, "DESIGN.md", "", DK_ICON_NONE, True)
+            dct_submenu_end(ui)
+        dct_menu_separator(ui)
+        if dct_menu_check(ui, "&Wrap lines", "", app.menu_wrap, True):
+            app.menu_wrap = not app.menu_wrap
+        dct_menu_item(ui, "Disabled item", "", DK_ICON_NONE, False)
+        dct_menu_end(ui)
+    if dct_menu_begin(ui, "&View"):
+        if dct_menu_radio(ui, "Small", app.menu_zoom == 0, True):
+            app.menu_zoom = 0
+        if dct_menu_radio(ui, "Normal", app.menu_zoom == 1, True):
+            app.menu_zoom = 1
+        if dct_menu_radio(ui, "Large", app.menu_zoom == 2, True):
+            app.menu_zoom = 2
+        dct_menu_end(ui)
+    if dct_menu_begin(ui, "&Help"):
+        dct_menu_item(ui, "About", "", DK_ICON_INFO, True)
+        dct_menu_end(ui)
+    dct_menu_bar_end(ui)
+    dct_tool_bar_begin(ui, "gal-tbar", c)
+    dct_tool_button(ui, "New", DK_ICON_PLUS, True, True)
+    _gal_hot(app, ui)
+    dct_tool_button(ui, "Copy", DK_ICON_COPY, True, True)
+    dct_tool_button(ui, "Settings", DK_ICON_GEAR, False, True)
+    dct_tool_separator(ui)
+    dct_tool_button(ui, "Delete", DK_ICON_TRASH, True, False)
+    dct_tool_stretch(ui)
+    dct_tool_button(ui, "Help", DK_ICON_INFO, True, True)
+    dct_tool_bar_end(ui)
+    titles: list[str] = ["Overview", "Details", "Log"]
+    icons0: list[int] = []
+    marks: list[int] = [0, DCT_TAB_MODIFIED, 0]
+    icons1: list[int] = [DK_ICON_GEAR]
+    marks1: list[int] = []
+    ui.begin_row()
+    # column A: a fixed-width group (the containers take the width they get)
+    ui.begin_group("gal-c-a", ui.px(450), 0)
+    app.tab = dct_tab_widget_begin(ui, "gal-tw", titles, icons1, marks1, app.tab, 0, DCT_TAB_TOP, 450, 136, c)
+    dsh_label(ui, "The page of the current tab (tab-widget::pane).", "")
+    dk_button(ui, "A button on the pane##tw-b", DK_BTN_PLAIN)
+    dct_tab_widget_end(ui)
+    app.tab2 = dct_tab_bar(ui, "gal-tabs", titles, icons0, marks, app.tab2, DCT_TABS_CLOSABLE | DCT_TABS_ADD, c)
+    _gal_rec(app, ui, 5)
+    app.group_on = dct_group_box_begin(ui, "gal-gb", "Sync (checkable group box)", True, app.group_on, False, c)
+    ui.begin_row()
+    dsh_checkbox(ui, "Photos##gb1", True, "")
+    dsh_checkbox(ui, "Contacts##gb2", False, "")
+    ui.end_row()
+    dct_group_box_end(ui)
+    ui.begin_row()
+    dct_group_box_begin(ui, "gal-gb2", "Flat group", False, True, True, c, 215)
+    dsh_label(ui, "flat: no box", "")
+    dsh_radio(ui, "Option##gbr", 0, 0, "")
+    dct_group_box_end(ui)
+    dct_frame_begin(ui, "gal-fr", DCT_FRAME_PANEL, DCT_LOOK_RAISED, c, 225)
+    dsh_label(ui, "Raised panel", "")
+    dct_hline(ui, c)
+    dsh_label(ui, "below a line", "")
+    dct_frame_end(ui)
+    ui.end_row()
+    # form + grid
+    ui.begin_row()
+    dct_form_begin(ui, "gal-form", 0, c)
+    dct_form_row(ui, "Device", True)
+    ui.set_next_width(150)
+    dk_text_field(ui, "##form-dev", "Pixel 7", "Name")
+    dct_form_row_end(ui, "", "")
+    dct_form_row(ui, "Port", False)
+    ui.set_next_width(150)
+    dk_text_field(ui, "##form-port", "70000", "Port")
+    dct_form_row_end(ui, "", "Must be 1 to 65535")
+    dct_form_end(ui)
+    ui.end_row()
+    ui.begin_row()
+    dct_vline(ui, 60, c)
+    gcols: list[int] = [70, 70]
+    grows: list[int] = [DCT_TRACK_CONTENT, DCT_TRACK_CONTENT]
+    dct_grid_begin(ui, "gal-grid", gcols, grows, 6, 150, 0, c)
+    dct_grid_cell(ui, 0, 0, 1, 2, DCT_ALIGN_FILL)
+    dk_button(ui, "Spans two##g1", DK_BTN_DEFAULT)
+    dct_grid_cell_end(ui)
+    dct_grid_cell(ui, 1, 0, 1, 1, DCT_ALIGN_FILL)
+    dsh_label(ui, "cell", "")
+    dct_grid_cell_end(ui)
+    dct_grid_cell(ui, 1, 1, 1, 1, DCT_ALIGN_FILL)
+    dsh_label(ui, "cell", "")
+    dct_grid_cell_end(ui)
+    dct_grid_end(ui)
+    ui.end_row()
+    ui.end_group()
+    # column B: the rest of the width
+    ui.begin_group("gal-c-b", 0, 0)
+    shares: list[int] = [1, 1]
+    mins: list[int] = [60, 60]
+    dct_splitter_begin(ui, "gal-sp", True, shares, mins, DCT_FILL, 56, c)
+    dsh_label(ui, "left pane", "")
+    dct_splitter_next(ui)
+    dsh_label(ui, "right pane: drag the handle", "")
+    dct_splitter_end(ui)
+    ui.begin_row()
+    ui.begin_group("gal-tbox-col", ui.px(230), 0)
+    dct_tool_box_begin(ui, "gal-tbox", False, c)
+    pn: list[str] = ["Network", "Display", "Sound"]
+    i = 0
+    while i < 3:
+        if dct_tool_box_page(ui, pn[i], DK_ICON_GEAR):
+            dsh_label(ui, "content of " + pn[i], "")
+            dct_tool_box_page_end(ui)
+        i += 1
+    dct_tool_box_end(ui)
+    ui.end_group()
+    ui.begin_group("gal-stack-col", 0, 0)
+    stabs: list[str] = ["One", "Two", "Three"]
+    app.stack_ix = dk_tabs(ui, "gal-stack-tabs", app.stack_ix, stabs)
+    dct_stack_begin(ui, "gal-stack", app.stack_ix, c)
+    k = 0
+    while k < 3:
+        if dct_stack_page(ui, k):
+            dsh_label(ui, "stack page " + str(k + 1), "")
+            dct_stack_page_end(ui)
+        k += 1
+    dct_stack_end(ui)
+    ui.end_group()
+    ui.end_row()
+    ui.begin_row()
+    ricons: list[int] = [DK_ICON_GEAR, DK_ICON_INFO, DK_ICON_PLUS]
+    rnames: list[str] = ["Settings", "Info", "Add"]
+    app.rail = dct_nav_rail(ui, "gal-rail", ricons, rnames, app.rail, c, 184)
+    app.carousel = dct_carousel_begin(ui, "gal-car", 3, app.carousel, 300, 130, c)
+    k2 = 0
+    while k2 < 3:
+        if dct_carousel_page(ui, k2):
+            dsh_label(ui, "carousel page " + str(k2 + 1), "")
+            dct_carousel_page_end(ui)
+        k2 += 1
+    dct_carousel_end(ui)
+    ui.end_row()
+    # a small "window": the status bar sits at the bottom of its region, so
+    # the column is that region; the dock area fills the room above the bar
+    dct_column_begin(ui, "gal-dock-col", 180, c)
+    dct_status_bar_begin(ui, "gal-sb", "Ready", c)
+    dct_status_section(ui, "Ln 12", 60)
+    dct_status_section(ui, "UTF-8", 60)
+    dct_status_bar_end(ui, False)
+    dct_dock_area_begin(ui, "gal-dock", c)
+    if dct_dock_begin(ui, "gal-dock-l", "Project", DCT_SIDE_LEFT, 130, c):
+        dsh_label(ui, "tree", "")
+        dct_dock_end(ui)
+    if dct_dock_begin(ui, "gal-dock-b", "Output", DCT_SIDE_BOTTOM, 56, c):
+        dsh_label(ui, "log line", "")
+        dct_dock_end(ui)
+    dct_dock_center_begin(ui)
+    dsh_label(ui, "centre", "")
+    if dk_button(ui, "Open the drawer##dr", DK_BTN_PLAIN):
+        dct_drawer_open(ui, "gal-drawer")
+    dct_dock_center_end(ui)
+    dct_dock_area_end(ui)
+    dct_column_end(ui)
+    ui.end_group()
+    ui.end_row()
+    if dct_drawer_begin(ui, "gal-drawer", DCT_SIDE_LEFT, 240, c):
+        dsh_label(ui, "Drawer content", "")
+        dct_drawer_end(ui)
+
+
+# -------------------------------------------------- page 4: views ---
+
+def _gal_tree_name(key: int) -> str:
+    if key == 1:
+        return "src"
+    if key == 2:
+        return "docs"
+    if key == 3:
+        return "tests"
+    if key == 11:
+        return "dui_ui.tg"
+    if key == 12:
+        return "dui_views.tg"
+    if key == 13:
+        return "widgets"
+    if key == 131:
+        return "button.tg"
+    if key == 132:
+        return "slider.tg"
+    if key == 21:
+        return "DESIGN.md"
+    if key == 22:
+        return "views.png"
+    return "test_" + str(key) + ".tg"
+
+
+def _gal_table(ui: Ui, app: GalApp):
+    t = app.tbl
+    dvw_table_begin(ui, t, app.hdr, "gal-files", dvw_order_count(app.order), 500, 220, 0, "")
+    if app.hdr.sort_changed:
+        if app.hdr.sort_dir == DVW_SORT_NONE:
+            dvw_order_unsort(app.order)
+        else:
+            dvw_order_sort_int(app.order, app.sizes, app.hdr.sort_dir == DVW_SORT_DESC)
+    while dvw_table_next(ui, t):
+        m = dvw_order_model(app.order, t.row)
+        if t.col == 0:
+            app.files[m] = dvw_cell_text(ui, t, app.files[m])
+        elif t.col == 1:
+            dvw_cell_number(ui, t, str(app.sizes[m]) + " KB")
+        elif t.col == 2:
+            on = dvw_cell_check(ui, t, app.done[m] != 0)
+            if on:
+                app.done[m] = 1
+            else:
+                app.done[m] = 0
+        else:
+            dvw_cell_progress(ui, t, (m * 137) % 1001)
+    dvw_table_end(ui, t)
+
+
+def _gal_tree(ui: Ui, app: GalApp):
+    t = app.tree
+    dvw_tree_begin(ui, t, app.thdr, "gal-tree", 400, 220, 0, "")
+    while dvw_tree_ask(t):
+        k = t.ask_key
+        if k == DVW_ROOT:
+            dvw_tree_child(t, 1, True)
+            dvw_tree_child(t, 2, True)
+            dvw_tree_child(t, 3, True)
+        elif k == 1:
+            dvw_tree_child(t, 11, False)
+            dvw_tree_child(t, 12, False)
+            dvw_tree_child(t, 13, True)
+        elif k == 13:
+            dvw_tree_child(t, 131, False)
+            dvw_tree_child(t, 132, False)
+        elif k == 2:
+            dvw_tree_child(t, 21, False)
+            dvw_tree_child(t, 22, False)
+        elif k == 3:
+            i = 0
+            while i < 6:
+                dvw_tree_child(t, 300 + i, False)
+                i += 1
+    if not app.tree_checked:
+        # the nodes opened by gal_setup's pending expansions are known now
+        app.tree_checked = True
+        dvw_tree_set_check(t, 13, 2)
+        dvw_tree_set_check(t, 21, 2)
+    while dvw_tree_next(ui, t):
+        if t.col == 0:
+            dvw_cell_text(ui, t, _gal_tree_name(t.key))
+        else:
+            dvw_cell_number(ui, t, str((t.key * 53) % 97) + " KB")
+    dvw_tree_end(ui, t)
+
+
+def _gal_props(ui: Ui, app: GalApp):
+    pg = app.pg
+    dvw_property_grid_begin(ui, pg, app.phdr, "gal-props", 500, 190, "")
+    while dvw_tree_ask(pg):
+        if pg.ask_key == DVW_ROOT:
+            dvw_tree_child(pg, 1, True)
+            dvw_tree_child(pg, 2, True)
+        elif pg.ask_key == 1:
+            dvw_tree_child(pg, 11, False)
+            dvw_tree_child(pg, 12, False)
+            dvw_tree_child(pg, 13, False)
+        elif pg.ask_key == 2:
+            dvw_tree_child(pg, 21, False)
+            dvw_tree_child(pg, 22, False)
+    while dvw_property_grid_next(ui, pg):
+        k = pg.key
+        if pg.col == 0:
+            nm = "Window"
+            if k == 2:
+                nm = "Appearance"
+            elif k == 11:
+                nm = "Title"
+            elif k == 12:
+                nm = "Font size"
+            elif k == 13:
+                nm = "Visible"
+            elif k == 21:
+                nm = "Density"
+            elif k == 22:
+                nm = "Accent colour"
+            dvw_cell_text(ui, pg, nm)
+        elif k == 11:
+            app.p_name = dvw_prop_text(ui, pg, app.p_name)
+        elif k == 12:
+            app.p_size = dvw_prop_int(ui, pg, app.p_size)
+        elif k == 13:
+            app.p_vis = dvw_prop_bool(ui, pg, app.p_vis)
+        elif k == 21:
+            app.p_mode = dvw_prop_choice(ui, pg, app.p_mode, app.modes)
+        elif k == 22:
+            app.p_color = dvw_prop_color(ui, pg, app.p_color)
+    dvw_property_grid_end(ui, pg)
+
+
+def _gal_list(ui: Ui, app: GalApp):
+    t = app.lst
+    dvw_list_sections(t, app.starts)
+    dvw_list_begin(ui, t, "gal-people", len(app.people), 400, 190, 0, "")
+    while dvw_list_next(ui, t):
+        if t.is_section:
+            dvw_list_section(ui, t, app.titles[t.section])
+        else:
+            dvw_cell_text(ui, t, app.people[t.item])
+    dvw_list_end(ui, t)
+
+
+def _gal_columns(ui: Ui, app: GalApp):
+    cv = app.cv
+    dvw_columns_begin(ui, cv, "gal-browser", 500, 150, 140, 0, "")
+    while dvw_columns_level(ui, cv):
+        n = 5
+        if cv.level == 1:
+            n = 4
+        elif cv.level == 2:
+            n = 3
+        elif cv.level > 2:
+            n = 0
+        dvw_columns_count(ui, cv, n)
+        while dvw_columns_next(ui, cv):
+            dvw_columns_item(ui, cv, "Item " + str(cv.level) + "." + str(cv.item), cv.level < 2)
+    dvw_columns_end(ui, cv)
+
+
+def _gal_icons(ui: Ui, app: GalApp):
+    t = app.icons
+    dvw_list_begin(ui, t, "gal-icons", 12, 400, 150, 0, "")
+    while dvw_list_next(ui, t):
+        dvw_cell_icon(ui, t, "file " + str(t.item), 0xFF4C9AFF, 0)
+    dvw_list_end(ui, t)
+
+
+def gal_page_views(ui: Ui, app: GalApp):
+    ui.begin_row()
+    _gal_table(ui, app)
+    _gal_rec(app, ui, 3)
+    t = app.tbl
+    app.hot_x = t.bx + 60
+    app.hot_y = t.by + 5 * t.row_h + t.row_h // 2
+    _gal_tree(ui, app)
+    ui.end_row()
+    ui.begin_row()
+    _gal_props(ui, app)
+    _gal_list(ui, app)
+    ui.end_row()
+    ui.begin_row()
+    _gal_columns(ui, app)
+    _gal_icons(ui, app)
+    ui.end_row()
+
+
+# ----------------------------------------------- page 5: dialogs ---
+
+def gal_open_dialog(ui: Ui, app: GalApp, w: int):
+    """Open dialog `w` of GAL_DLG_NAMES (the way an application does)."""
+    app.dlg = w
+    if w < 3:
+        ddl_open(ui, "gal-dlg")
+    if w == 2:
+        ddl_message_set_details(ui, "gal-dlg", True)
+    if w == 3:
+        ddl_input_text_open(ui, "gal-dlg", app.st, "Living room phone")
+    if w == 4:
+        ddl_input_text_open(ui, "gal-dlg", app.st, "hunter2")
+    if w == 5:
+        ddl_input_int_open(ui, "gal-dlg", app.st, 30)
+    if w == 6:
+        ddl_input_float_open(ui, "gal-dlg", app.st, 150, 2)
+    if w == 7:
+        ddl_input_item_open(ui, "gal-dlg", app.st, 2)
+    if w == 8 or w == 9:
+        ddl_progress_open(ui, "gal-dlg", 0)
+    if w == 10:
+        ddl_error_log_post(ui, "gal-dlg", app.elog, "The device 'Phone 02' disconnected while the file was being sent.")
+    if w == 11:
+        app.col.recent = [0xFF3B82F6, 0xFFEF4444, 0x80FACC15]
+        ddl_color_open(ui, "gal-dlg", app.col, 0xFF2E8B57)
+    if w == 12:
+        ddl_font_clear(app.ft)
+        ddl_font_add_family(app.ft, "Built-in", 0, -1, -1)
+        if app.font_id > 0:
+            ddl_font_add_family(app.ft, "Segoe UI", app.font_id, app.bold_id, -1)
+        ddl_font_open(ui, "gal-dlg", app.ft, 0, 0, 16)
+    if w == 13:
+        ddl_about_open(ui, "gal-dlg")
+    if w >= 14 and w <= 16:
+        app.dfiles = DdlFiles()
+        ddl_files_demo_setup(app.dfiles)
+        if w == 14:
+            ddl_files_open(ui, "gal-dlg", app.dfiles, DDL_FMODE_OPEN, "/home/user", "", True)
+        if w == 15:
+            ddl_files_open(ui, "gal-dlg", app.dfiles, DDL_FMODE_SAVE, "/home/user/Documents", "untitled", False)
+        if w == 16:
+            ddl_files_open(ui, "gal-dlg", app.dfiles, DDL_FMODE_FOLDER, "/home/user", "", False)
+    if w == 17:
+        ddl_wizard_clear(app.wz)
+        ddl_wizard_add_page(app.wz, "Device", "Choose a device", "Pick the phone to add.")
+        ddl_wizard_add_page(app.wz, "Name", "Name the device", "Give it a name you will recognise.")
+        ddl_wizard_add_page(app.wz, "Network", "Connection", "How the device is reached.")
+        ddl_wizard_add_page(app.wz, "Done", "All set", "Review and finish.")
+        ddl_wizard_open(ui, "gal-dlg", app.wz)
+        ddl_wizard_go(app.wz, 1)
+    if w == 18:
+        ddl_palette_clear(app.pal)
+        ddl_palette_add(app.pal, 1, "Open file", "Ctrl+O")
+        ddl_palette_add(app.pal, 2, "Save file", "Ctrl+S")
+        ddl_palette_add(app.pal, 3, "Save all", "Ctrl+Shift+S")
+        ddl_palette_add(app.pal, 4, "Show devices", "Ctrl+D")
+        ddl_palette_add(app.pal, 5, "Toggle dark mode", "")
+        ddl_palette_open(ui, "gal-dlg", app.pal)
+    if w == 19:
+        ui.open_modal("gal-kit-modal")
+
+
+def gal_notify_demo(app: GalApp):
+    ddl_notify_clear(app.notes)
+    ddl_notify(app.notes, DDL_KIND_INFO, "Phone 02 is online.", "", 600000)
+    ddl_notify(app.notes, DDL_KIND_SUCCESS, "12 files copied to the phone.", "Open", 600000)
+    ddl_notify(app.notes, DDL_KIND_WARNING, "Battery of Tablet is low (9%).", "", 600000)
+    ddl_notify(app.notes, DDL_KIND_ERROR, "Could not reach Router: timed out.", "Retry", 600000)
+
+
+def gal_page_dialogs(ui: Ui, app: GalApp):
+    ui.begin_row()
+    dk_card_begin(ui, "gal-dl-open", 440, "")
+    dk_caption(ui, "Open a dialog")
+    dct_flow_begin(ui, "gal-dl-flow", "")
+    i = 0
+    while i < GAL_DLGS:
+        if dk_button(ui, GAL_DLG_NAMES[i] + "##dlg" + str(i), DK_BTN_PLAIN):
+            gal_open_dialog(ui, app, i)
+        if i == 0:
+            _gal_rec(app, ui, 4)
+        i += 1
+    dct_flow_end(ui)
+    ui.add_space(6)
+    dk_caption(ui, "Notifications and toasts")
+    ui.begin_row()
+    if dk_button(ui, "Show notifications##nt", DK_BTN_PRIMARY):
+        gal_notify_demo(app)
+    if dk_button(ui, "Show a toast##ts", DK_BTN_DEFAULT):
+        app.toast_on = True
+        app.toast_t0 = ui.time_ms
+    ui.end_row()
+    if app.dlg_result != 0:
+        dsh_label(ui, "Last dialog result: " + str(app.dlg_result), "")
+    dk_card_end(ui)
+    dk_card_begin(ui, "gal-dl-color", 470, "")
+    dk_caption(ui, "Inline colour picker (ddl_color_picker)")
+    ddl_color_picker(ui, "gal-picker", app.inline_col, True, "", ui.available_width() * 1000 // ui.scale_permille)
+    dk_card_end(ui)
+    ui.end_row()
+
+
+def _gal_dialog(ui: Ui, app: GalApp) -> int:
+    """The open dialog's call of this frame; its result when it closes."""
+    w = app.dlg
+    r = 0
+    if w == 0:
+        r = ddl_message(ui, "gal-dlg", DDL_KIND_INFO, "Information", "The device list was refreshed. 12 devices are online.", "", DDL_BTN_OK, DDL_BTN_OK, "")
+    elif w == 1:
+        r = ddl_message(ui, "gal-dlg", DDL_KIND_QUESTION, "Delete devices", "Delete the 3 selected devices? This cannot be undone.", "", DDL_BTN_YES | DDL_BTN_NO | DDL_BTN_CANCEL, DDL_BTN_NO, "")
+    elif w == 2:
+        r = ddl_message(ui, "gal-dlg", DDL_KIND_WARNING, "Could not save", "The settings file could not be written.", "write: access denied (os error 5)\nC:\\Users\\Admin\\settings.toml", DDL_BTN_RETRY | DDL_BTN_DISCARD | DDL_BTN_CANCEL, DDL_BTN_RETRY, "Do not show this again")
+    elif w == 3:
+        r = ddl_input_text(ui, "gal-dlg", app.st, "Rename device", "New name for the device:", "Device name", False, True, 24)
+    elif w == 4:
+        r = ddl_input_text(ui, "gal-dlg", app.st, "Sign in", "Password for the router:", "Password", True, True, 0)
+    elif w == 5:
+        r = ddl_input_int(ui, "gal-dlg", app.st, "Frame rate", "Frames per second (1 to 60):", 1, 60, 5)
+    elif w == 6:
+        r = ddl_input_float(ui, "gal-dlg", app.st, "Scale", "Scale factor:", 25, 400, 25, 2)
+    elif w == 7:
+        names: list[str] = ["Phone 01", "Phone 02", "Tablet", "Router", "Camera", "Printer", "Laptop", "Watch"]
+        r = ddl_input_item(ui, "gal-dlg", app.st, "Choose a device", "Send the file to:", names)
+    elif w == 8:
+        r = ddl_progress(ui, "gal-dlg", "Copying", "Copying 128 files to the phone...", 420, True, False)
+    elif w == 9:
+        r = ddl_progress(ui, "gal-dlg", "Connecting", "Looking for devices...", 0, True, True)
+    elif w == 10:
+        r = ddl_error_log(ui, "gal-dlg", app.elog, "Error")
+    elif w == 11:
+        r = ddl_color(ui, "gal-dlg", app.col, "Choose a colour", True)
+    elif w == 12:
+        r = ddl_font(ui, "gal-dlg", app.ft, "Choose a font", "The quick brown fox jumps")
+    elif w == 13:
+        r = ddl_about(ui, "gal-dlg", "Tigr Viewer", "Version 1.2.3 (build 481)", "Shows and controls the screens of your phones from one window.", app.links, 0)
+    elif w == 14:
+        r = ddl_file_open(ui, "gal-dlg", app.dfiles, "Open files")
+    elif w == 15:
+        r = ddl_file_save(ui, "gal-dlg", app.dfiles, "Save as")
+    elif w == 16:
+        r = ddl_folder(ui, "gal-dlg", app.dfiles, "Choose a folder")
+    elif w == 17:
+        q = ddl_wizard_begin(ui, "gal-dlg", app.wz, "Add a device", 90)
+        if q == 1:
+            ui.set_next_width_fill()
+            app.wname = dk_text_field(ui, "##wname", app.wname, "Device name")
+            dsh_label(ui, "The name is shown on the device tile.", "")
+            r = ddl_wizard_end(ui, "gal-dlg", app.wz, len(app.wname) > 0)
+    elif w == 18:
+        r = ddl_command_palette(ui, "gal-dlg", app.pal, "Type a command...")
+    elif w == 19:
+        if dk_begin_modal(ui, "gal-kit-modal", "Rename device", 420):
+            dk_label(ui, "The kit's own dialog (dk_begin_modal).", 14, False, ui.style.col_text)
+            ui.set_next_width_fill()
+            app.wname = dk_text_field(ui, "##kname", app.wname, "Device name")
+            dk_footer_begin(ui, 2, 96)
+            ui.set_next_width(96)
+            if dk_button(ui, "Cancel##km", DK_BTN_PLAIN):
+                ui.close_modal()
+                r = DDL_BTN_CANCEL
+            ui.set_next_width(96)
+            if dk_button(ui, "Save##km", DK_BTN_PRIMARY):
+                ui.close_modal()
+                r = DDL_BTN_OK
+            dk_footer_end(ui)
+            dk_end_modal(ui)
+        elif app.dlg == 19 and not ui.modal_is_open("gal-kit-modal"):
+            r = -1
+    if w >= 14 and w <= 16:
+        if ddl_fakefs_serve(app.fs, app.dfiles) != 0:
+            ui.request_repaint(0)
+    return r
+
+
+def gal_overlays(ui: Ui, app: GalApp):
+    """Dialogs, notifications and toasts (outside the page's scroll area)."""
+    if app.dlg >= 0:
+        r = _gal_dialog(ui, app)
+        if r != 0:
+            app.dlg_result = r
+            app.dlg = -1
+    ddl_notifications(ui, app.notes)
+    if app.toast_on:
+        app.toast_on = dk_toast_overlay(ui, "gal-toast", "Copied 12 files to the phone", ui.style.col_ok, DK_ICON_CHECK, app.toast_t0, ui.style.toast_ms)
+
+
+# ----------------------------------------------- page 6: style and motion ---
+
+def _gal_curve(ui: Ui, app: GalApp, label: str, kind: int, w: int, h: int):
+    """An easing curve drawn from dfx_ease, with its name under it."""
+    ui.area(label, w, h + ui.px(16), DUI_SENSE_HOVER)
+    x = ui.last.x
+    y = ui.last.y
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, ui.px(6) * 256, app.c_field)
+    pad = ui.px(8)
+    gw = w - 2 * pad
+    gh = h - 2 * pad
+    xs: list[int] = []
+    ys: list[int] = []
+    i = 0
+    while i <= 24:
+        t = (i * DFX_ONE) // 24
+        e = dfx_ease(kind, t)
+        xs.append((x + pad) * 256 + (gw * 256 * i) // 24)
+        ys.append((y + pad + gh) * 256 - ((gh * 256 * e) >> 16))
+        i += 1
+    ui.paint_polyline(xs, ys, 512, False, app.c_accent)
+    ui.paint_text(x, y + h + ui.px(2), _gal_label_name(label), ui.font_of(11, False), app.c_muted)
+
+
+def _gal_label_name(label: str) -> str:
+    i = label.find("##")
+    if i < 0:
+        return label
+    return label[0:i]
+
+
+def gal_page_style(ui: Ui, app: GalApp):
+    ui.begin_row()
+    dk_card_begin(ui, "gal-s-sheet", 420, "")
+    dk_caption(ui, "Rules with transitions and keyframes (gallery sheet)")
+    ui.begin_row()
+    dss_button(ui, "Lift##m1", "lift")
+    _gal_hot(app, ui)
+    dss_button(ui, "Pulse##m2", "pulse")
+    dss_button(ui, "Tilt##m3", "tilt")
+    dss_button(ui, "Glow##m4", "glow")
+    ui.end_row()
+    ui.begin_row()
+    if dss_button(ui, "Ripple##m5", "ripple"):
+        app.motion_clicks += 1
+    dss_button(ui, "Neon##m6", "neon")
+    dss_button(ui, "Hue##m7", "hue")
+    dss_button(ui, "Skew##m8", "skew")
+    ui.end_row()
+    app.toggle_on = dss_toggle(ui, "Toggle on a spring##m9", "", app.toggle_on)
+    dss_card_begin(ui, "gal-s-card", "gal-demo", 300)
+    dss_label(ui, "A card that lifts on hover", "title")
+    dss_label(ui, "card .title and card .body are descendant rules", "body")
+    dss_card_end(ui)
+    dk_card_end(ui)
+    dk_card_begin(ui, "gal-s-fx", 470, "")
+    dk_caption(ui, "Transforms and effects in code (dfx_)")
+    ui.begin_row()
+    ui.area("rot##fx1", ui.px(110), ui.px(56), DUI_SENSE_HOVER)
+    bx = ui.last.x
+    by = ui.last.y
+    dfx_rotate_begin(ui, (bx + ui.px(55)) * 256, (by + ui.px(28)) * 256, 12 * 256)
+    ui.paint_rrect((bx + ui.px(10)) * 256, (by + ui.px(12)) * 256, ui.px(90) * 256, ui.px(32) * 256, ui.px(7) * 256, app.c_accent)
+    ui.paint_text(bx + ui.px(24), by + ui.px(20), "rotate 12", ui.font, 0xFFFFFFFF)
+    dfx_transform_end(ui)
+    ui.area("skew##fx2", ui.px(110), ui.px(56), DUI_SENSE_HOVER)
+    sx = ui.last.x
+    sy = ui.last.y
+    dfx_transform_begin(ui, (sx + ui.px(55)) * 256, (sy + ui.px(28)) * 256, 0, 0, DFX_ONE, DFX_ONE, 0, 20 * 256, 0)
+    ui.paint_rrect((sx + ui.px(10)) * 256, (sy + ui.px(12)) * 256, ui.px(90) * 256, ui.px(32) * 256, ui.px(7) * 256, ui.style.col_ok)
+    ui.paint_text(sx + ui.px(28), sy + ui.px(20), "skew 20", ui.font, 0xFFFFFFFF)
+    dfx_transform_end(ui)
+    ui.area("scale##fx3", ui.px(110), ui.px(56), DUI_SENSE_HOVER)
+    cx = ui.last.x
+    cy = ui.last.y
+    dfx_pulse_begin(ui, (cx + ui.px(55)) * 256, (cy + ui.px(28)) * 256, 900, DFX_ONE // 8)
+    ui.paint_rrect((cx + ui.px(10)) * 256, (cy + ui.px(12)) * 256, ui.px(90) * 256, ui.px(32) * 256, ui.px(16) * 256, ui.style.col_warn)
+    ui.paint_text(cx + ui.px(32), cy + ui.px(20), "pulse", ui.font, 0xFFFFFFFF)
+    dfx_pulse_end(ui)
+    ui.end_row()
+    ui.begin_row()
+    dfx_opacity_begin(ui)
+    dk_button(ui, "Opacity 40%##fx4", DK_BTN_PRIMARY)
+    dfx_opacity_end(ui, (DFX_ONE * 4) // 10)
+    dfx_colorize_begin(ui)
+    dk_button(ui, "Colourised##fx5", DK_BTN_PRIMARY)
+    dfx_colorize_end(ui, 0xFFE5484D, DFX_ONE // 2)
+    ui.end_row()
+    ui.begin_row()
+    ui.area("shadow##fx6", ui.px(130), ui.px(64), DUI_SENSE_HOVER)
+    hx = ui.last.x + ui.px(14)
+    hy = ui.last.y + ui.px(10)
+    dfx_drop_shadow(ui, hx * 256, hy * 256, ui.px(100) * 256, ui.px(40) * 256, ui.px(8) * 256, 0, ui.px(6) * 256, ui.px(12) * 256, 0x60000000)
+    ui.paint_rrect(hx * 256, hy * 256, ui.px(100) * 256, ui.px(40) * 256, ui.px(8) * 256, app.c_card)
+    ui.paint_text(hx + ui.px(14), hy + ui.px(12), "drop shadow", ui.font, app.c_ink)
+    ui.area("glow##fx7", ui.px(130), ui.px(64), DUI_SENSE_HOVER)
+    gx = ui.last.x + ui.px(14)
+    gy = ui.last.y + ui.px(10)
+    dfx_glow(ui, gx * 256, gy * 256, ui.px(100) * 256, ui.px(40) * 256, ui.px(8) * 256, ui.px(14) * 256, 0xC040F0FF)
+    ui.paint_rrect(gx * 256, gy * 256, ui.px(100) * 256, ui.px(40) * 256, ui.px(8) * 256, 0xFF10172B)
+    ui.paint_text(gx + ui.px(32), gy + ui.px(12), "glow", ui.font, 0xFF8FF3FF)
+    ui.area("shimmer##fx8", ui.px(150), ui.px(64), DUI_SENSE_HOVER)
+    mx = ui.last.x + ui.px(10)
+    my = ui.last.y + ui.px(14)
+    dfx_shimmer(ui, mx * 256, my * 256, ui.px(130) * 256, ui.px(14) * 256, ui.px(5) * 256, app.c_field, 0xA0FFFFFF, 1400)
+    dfx_shimmer(ui, mx * 256, (my + ui.px(22)) * 256, ui.px(90) * 256, ui.px(14) * 256, ui.px(5) * 256, app.c_field, 0xA0FFFFFF, 1400)
+    ui.end_row()
+    dk_caption(ui, "A spring (dfx_spring): click to move the dot")
+    ui.area("spring##fx9", ui.px(420), ui.px(36), DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    if ui.last.clicked:
+        app.spring_on = not app.spring_on
+    px0 = ui.last.x
+    py0 = ui.last.y
+    pw = ui.last.w
+    ui.paint_rrect(px0 * 256, (py0 + ui.px(15)) * 256, pw * 256, ui.px(6) * 256, ui.px(3) * 256, app.c_field)
+    tgt = ui.px(18) * DFX_ONE
+    if app.spring_on:
+        tgt = (pw - ui.px(18)) * DFX_ONE
+    pos = dfx_spring(ui, ui.make_id("spring-dot"), tgt, 300, 18) >> 8
+    ui.paint_circle(px0 * 256 + pos, (py0 + ui.px(18)) * 256, ui.px(12) * 256, app.c_accent)
+    dk_card_end(ui)
+    ui.end_row()
+    dk_card_begin(ui, "gal-s-ease", 0, "")
+    dk_caption(ui, "Easing curves (dfx_ease, 48 kinds and cubic-bezier)")
+    ui.begin_row()
+    cw = ui.px(120)
+    ch = ui.px(70)
+    _gal_curve(ui, app, "linear##e1", DFX_LINEAR, cw, ch)
+    _gal_curve(ui, app, "ease-in-out##e2", DFX_EASE_IN_OUT, cw, ch)
+    _gal_curve(ui, app, "out-cubic##e3", DFX_OUT_CUBIC, cw, ch)
+    _gal_curve(ui, app, "out-back##e4", DFX_OUT_BACK, cw, ch)
+    _gal_curve(ui, app, "out-elastic##e5", DFX_OUT_ELASTIC, cw, ch)
+    _gal_curve(ui, app, "out-bounce##e6", DFX_OUT_BOUNCE, cw, ch)
+    _gal_curve(ui, app, "in-out-expo##e7", DFX_IN_OUT_EXPO, cw, ch)
+    ui.end_row()
+    dk_card_end(ui)
+
+
+# --------------------------------------------------- types per page (test) ---
+
+def gal_page_types(page: int) -> list[str]:
+    """[ONO-0479] The style-sheet types (and parts) of page `page` that its
+    frames at rest do not begin: they need an interaction (a focus, a
+    selection, an open menu, drawer or dialog, a toast). Everything a page
+    begins at rest is recorded by the engine (`dss_record_types`), so this
+    hand-kept list is only the rest; `test_gallery.tg` checks that none of
+    these is begun at rest (else it belongs to the recorded part) and that
+    those of the dialogs page are begun once its dialogs are open. Each must
+    resolve to a rule in the loaded sheets. `app-window` (read by
+    `dss_style_from_sheet` between frames) is on every page."""
+    t: list[str] = ["app-window"]
+    if page == GAL_PAGE_INPUTS:
+        more1: list[str] = ["line-edit::selection", "line-edit::caret", "date-edit::section", "time-edit::section", "datetime-edit::section", "completer::item", "font-combo::item", "text-area::selection", "text-area::caret"]
+        for s1 in more1:
+            t.append(s1)
+    elif page == GAL_PAGE_CONTAINERS:
+        more3: list[str] = ["menu", "menu::item", "menu::separator", "drawer", "drawer::scrim"]
+        for s3 in more3:
+            t.append(s3)
+    elif page == GAL_PAGE_DIALOGS:
+        more5: list[str] = ["dialog", "dialog::scrim", "dialog::title", "dialog::close", "dialog::list", "dialog::progress", "dialog::progress-bar", "dialog::path", "dialog::row", "dialog::step", "dialog::key", "dialog::preview", "notification", "notification::icon", "notification::close", "notification::action", "modal", "modal::header", "modal::close", "toast"]
+        for s5 in more5:
+            t.append(s5)
+    return t
+
+
+def gal_page_unwired(page: int) -> list[str]:
+    """Stock widgets page `page` uses that have no style-sheet type at all
+    (docs/css_types_core.md, "Not styled"): they always paint from ui.style."""
+    t: list[str] = ["begin_scroll (the page's scroll area)"]
+    if page == GAL_PAGE_INPUTS:
+        t.append("Ui.text_edit")
+        t.append("Ui.combo")
+    elif page == GAL_PAGE_DISPLAY:
+        t.append("Ui.tooltip")
+    elif page == GAL_PAGE_STYLE:
+        t.append("ui.area + ui.paint_* (custom painting, by design)")
+    return t
+
+
+def gal_type_styled(type_name: str) -> bool:
+    """True when a rule of the loaded sheets matches the type (no class, no
+    id, no state, outside any scope)."""
+    cs = dss_computed(type_name, "", "", 0)
+    return dss_value(cs, DSS_MATCHED) > 0

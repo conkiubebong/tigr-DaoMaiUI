@@ -1,0 +1,17 @@
+from daomaiui.widgets._shared.cos import _dcl_cos
+from daomaiui.widgets._shared.sin import _dcl_sin
+
+def _dcl_star_points(cx: int, cy: int, ro: int) -> list[int]:
+    """Ten points (x0, y0, x1, y1, ...) of a five-pointed star, 24.8."""
+    pts: list[int] = []
+    ri = (ro * 4) // 10
+    i = 0
+    while i < 10:
+        a = (270 + i * 36) * 256
+        rr = ro
+        if i % 2 == 1:
+            rr = ri
+        pts.append(cx + (rr * _dcl_cos(a)) // 1024)
+        pts.append(cy + (rr * _dcl_sin(a)) // 1024)
+        i += 1
+    return pts

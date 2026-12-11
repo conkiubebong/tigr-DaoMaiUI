@@ -1,0 +1,220 @@
+from daomaiui.widgets._shared.arrow_glyph import _dcl_arrow_glyph
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets.constants import DCL_SB_ARROWS, DCL_SB_VERTICAL
+from daomaiui.theme.style_sheet import DSS_HOVER, DSS_PRESSED, dss_box_begin, dss_box_end, dss_part, dss_state, dss_widget
+from daomaiui.render.paint import DUI_STROKE_OUTSIDE, dui_color_mix
+from daomaiui.layout.scroll import dui_scroll_clamp, dui_scroll_max, dui_scroll_offset_from_thumb, dui_scroll_thumb_len, dui_scroll_thumb_pos
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# -------------------------------------------------------------- scroll bar ---
+
+def _dcl_repeat(ui: Ui, wid: int, pressed: bool, began: bool) -> int:
+    """Auto-repeat of a held part: 0 on the press frame, then after 400 ms one
+    more step every 80 ms. Returns the steps due on this frame."""
+    if not pressed:
+        return 0
+    now = ui.time_ms
+    if began:
+        ui.mem_set(wid, 5, now)
+        ui.mem_set(wid, 6, 0)
+        ui.request_repaint(400)
+        return 0
+    el = now - ui.mem_get(wid, 5, now)
+    if el < 400:
+        ui.request_repaint(400 - el)
+        return 0
+    due = (el - 400) // 80 + 1
+    done = ui.mem_get(wid, 6, 0)
+    n = due - done
+    if n < 0:
+        n = 0
+    ui.mem_set(wid, 6, due)
+    ui.request_repaint(80)
+    return n
+
+def dcl_scroll_bar(ui: Ui, label: str, offset: int, content: int, view: int, line: int, opts: int, cls: str = "") -> int:
+    """A stand-alone scroll bar. `offset` is how far the content is scrolled
+    (0 .. content - view), `content` / `view` the extents of the content and of
+    what is visible (the thumb is the visible fraction, at least 20 pt long).
+    Drag the thumb; press the track beside it for one `view` page towards the
+    pointer; the optional arrow buttons (DCL_SB_ARROWS) and the keys
+    (Up/Left, Down/Right) move by `line`, PageUp/PageDown by a page,
+    Home/End to the ends; held parts repeat; the wheel scrolls while hovered.
+    DCL_SB_VERTICAL: vertical (160 pt long unless `set_next_width`),
+    otherwise horizontal over the width left. Returns the offset."""
+    wid = ui.make_id(label)
+    vertical = (opts & DCL_SB_VERTICAL) != 0
+    t = ui.px(ui.style.scrollbar_pt)
+    if t < ui.px(14):
+        t = ui.px(14)
+    length = ui.available_width()
+    if vertical:
+        length = ui.px(160)
+    length = ui.take_width(length)
+    w = length
+    h = t
+    if vertical:
+        w = t
+        h = length
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    arrows = (opts & DCL_SB_ARROWS) != 0
+    ab = 0
+    if arrows:
+        ab = t
+    track = length - 2 * ab
+    maxoff = dui_scroll_max(content, view)
+    off = dui_scroll_clamp(offset, content, view)
+    thumb = dui_scroll_thumb_len(track, content, view, ui.px(20))
+    tpos = dui_scroll_thumb_pos(track, thumb, maxoff, off)
+    v = off
+    # track (and thumb)
+    tx = x
+    ty = y
+    tw = w
+    th = h
+    if vertical:
+        ty = y + ab
+        th = track
+    else:
+        tx = x + ab
+        tw = track
+    # --- ONO-0451: type `scroll-bar` (the track), part `scroll-bar::handle` ---
+    sty = dss_widget(ui, "scroll-bar", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        dss_box_begin(ui, x, y, w, h)
+    # --- end ONO-0451 ---
+    ui.interact(wid, tx, ty, tw, th, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    hov_track = ui.last.hovered or ui.last.pressed
+    pp = ui.pointer_x
+    t0 = tx
+    if vertical:
+        pp = ui.pointer_y
+        t0 = ty
+    th0 = t0 + tpos
+    began = ui.last.press_began
+    if began:
+        if pp >= th0 and pp < th0 + thumb:
+            ui.mem_set(wid, 1, 1)
+            ui.mem_set(wid, 2, pp - th0)
+        else:
+            ui.mem_set(wid, 1, 0)
+    on_thumb = ui.mem_get(wid, 1, 0) == 1
+    if ui.last.pressed and on_thumb:
+        grab = ui.mem_get(wid, 2, 0)
+        v = dui_scroll_offset_from_thumb(track, thumb, maxoff, pp - grab - t0)
+    if ui.last.pressed and not on_thumb:
+        n = _dcl_repeat(ui, wid, True, began)
+        if began:
+            n = 1
+        if n > 0:
+            if pp < th0:
+                v = v - view
+            elif pp >= th0 + thumb:
+                v = v + view
+    on_thumb_now = ui.last.pressed and on_thumb
+    if ui.last.focused:
+        v = v + line * (ui.key_count(DUI_KEY_DOWN) + ui.key_count(DUI_KEY_RIGHT) - ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT))
+        v = v + view * (ui.key_count(DUI_KEY_PAGE_DOWN) - ui.key_count(DUI_KEY_PAGE_UP))
+        if ui.key_count(DUI_KEY_HOME) > 0:
+            v = 0
+        if ui.key_count(DUI_KEY_END) > 0:
+            v = maxoff
+    foc = ui.last.focused
+    # arrow buttons
+    hov_a0 = False
+    hov_a1 = False
+    prs_a0 = False
+    prs_a1 = False
+    if arrows:
+        a0id = dui_hash_str(wid, "a0")
+        a1id = dui_hash_str(wid, "a1")
+        ax0 = x
+        ay0 = y
+        ax1 = x + w - t
+        ay1 = y
+        if vertical:
+            ax1 = x
+            ay1 = y + h - t
+        ui.interact(a0id, ax0, ay0, t, t, DUI_SENSE_HOVER | DUI_SENSE_DRAG)
+        hov_a0 = ui.last.hovered or ui.last.pressed
+        prs_a0 = ui.last.pressed
+        n0 = _dcl_repeat(ui, a0id, prs_a0, ui.last.press_began)
+        if ui.last.press_began:
+            n0 = 1
+        v = v - line * n0
+        ui.interact(a1id, ax1, ay1, t, t, DUI_SENSE_HOVER | DUI_SENSE_DRAG)
+        hov_a1 = ui.last.hovered or ui.last.pressed
+        prs_a1 = ui.last.pressed
+        n1 = _dcl_repeat(ui, a1id, prs_a1, ui.last.press_began)
+        if ui.last.press_began:
+            n1 = 1
+        v = v + line * n1
+    if hov_track or hov_a0 or hov_a1:
+        wy = ui.take_wheel_y()
+        if wy != 0:
+            v = v + wy
+    v = dui_scroll_clamp(v, content, view)
+    # paint with the final offset
+    thumb2 = dui_scroll_thumb_len(track, content, view, ui.px(20))
+    tpos2 = dui_scroll_thumb_pos(track, thumb2, maxoff, v)
+    rr = (t // 2) * 256
+    if not sty:
+        ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, rr, ui.style.col_field)
+    ht = _dcl_hover_t(ui, wid, hov_track)
+    pad = ui.px(2)
+    inset = pad * 256
+    thumb_col = dui_color_mix(ui.style.col_border, ui.style.col_text_dim, ht)
+    if on_thumb_now:
+        thumb_col = ui.style.col_accent
+    # --- ONO-0451 ---
+    if sty:
+        hst = 0
+        if hov_track:
+            hst = DSS_HOVER
+        if on_thumb_now:
+            hst = hst | DSS_PRESSED
+        hx = x + ab + tpos2
+        hy = y + pad
+        hw = thumb2
+        hh = t - 2 * pad
+        if vertical:
+            hx = x + pad
+            hy = y + ab + tpos2
+            hw = t - 2 * pad
+            hh = thumb2
+        if dss_part(ui, "scroll-bar::handle", cls, label, ui.anim_id(wid, 11), hst, hx, hy, hw, hh):
+            dss_box_end(ui)
+            thumb_col = 0
+    # --- end ONO-0451 ---
+    if thumb_col == 0:
+        pass
+    elif vertical:
+        ui.paint_rrect((x + pad) * 256, (y + ab + tpos2) * 256, (t - 2 * pad) * 256, thumb2 * 256, ((t - 2 * pad) // 2) * 256, thumb_col)
+    else:
+        ui.paint_rrect((x + ab + tpos2) * 256, (y + pad) * 256, thumb2 * 256, (t - 2 * pad) * 256, ((t - 2 * pad) // 2) * 256, thumb_col)
+    if arrows:
+        c0 = ui.style.col_text_dim
+        c1 = ui.style.col_text_dim
+        if hov_a0:
+            c0 = ui.style.col_accent
+        if hov_a1:
+            c1 = ui.style.col_accent
+        s2 = ui.px(3) * 256
+        if vertical:
+            _dcl_arrow_glyph(ui, 3, x * 256 + t * 128, y * 256 + t * 128, s2, 288, c0)
+            _dcl_arrow_glyph(ui, 1, x * 256 + t * 128, (y + h - t) * 256 + t * 128, s2, 288, c1)
+        else:
+            _dcl_arrow_glyph(ui, 2, x * 256 + t * 128, y * 256 + t * 128, s2, 288, c0)
+            _dcl_arrow_glyph(ui, 0, (x + w - t) * 256 + t * 128, y * 256 + t * 128, s2, 288, c1)
+    if foc and not sty:
+        ui.paint_stroke(x * 256, y * 256, w * 256, h * 256, rr, 384, DUI_STROKE_OUTSIDE, ui.style.col_focus)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    chg = v != offset
+    ui.last.reset(wid, x, y, w, h)
+    ui.last.set_changed(chg)
+    return v

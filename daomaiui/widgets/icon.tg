@@ -1,0 +1,43 @@
+from daomaiui.widgets._shared.arrow_glyph import _dcl_arrow_glyph
+from daomaiui.widgets._shared.heart import _dcl_heart
+from daomaiui.widgets._shared.star import _dcl_star
+from daomaiui.widgets.constants import DCL_ICON_ARROW_DOWN, DCL_ICON_ARROW_LEFT, DCL_ICON_ARROW_RIGHT, DCL_ICON_ARROW_UP, DCL_ICON_HEART, DCL_ICON_HEART_OUTLINE, DCL_ICON_PAUSE, DCL_ICON_PLAY, DCL_ICON_STAR, DCL_ICON_STAR_OUTLINE
+from daomaiui.kit.icon import dk_icon
+from daomaiui.render.paint import DUI_CAP_ROUND
+from daomaiui.core.context import Ui
+
+def dcl_icon(ui: Ui, kind: int, cx: int, cy: int, size: int, color: int):
+    """An icon centred on (cx, cy), `size` across, all 24.8: dui_kit's
+    DK_ICON_* below 20, the DCL_ICON_* below."""
+    h = size // 2
+    sw = size // 12 + 64
+    if kind < 20:
+        dk_icon(ui, kind, cx, cy, size, color)
+    elif kind == DCL_ICON_STAR:
+        _dcl_star(ui, cx, cy, (h * 11) // 10, color, color)
+    elif kind == DCL_ICON_STAR_OUTLINE:
+        _dcl_star(ui, cx, cy, (h * 11) // 10, 0, color)
+    elif kind == DCL_ICON_HEART:
+        _dcl_heart(ui, cx, cy, h, color, color)
+    elif kind == DCL_ICON_HEART_OUTLINE:
+        _dcl_heart(ui, cx, cy, h, 0, color)
+    elif kind == DCL_ICON_ARROW_RIGHT:
+        ui.paint_line(cx - h, cy, cx + h, cy, sw, DUI_CAP_ROUND, color)
+        _dcl_arrow_glyph(ui, 0, cx + h // 2, cy, h // 2, sw, color)
+    elif kind == DCL_ICON_ARROW_LEFT:
+        ui.paint_line(cx - h, cy, cx + h, cy, sw, DUI_CAP_ROUND, color)
+        _dcl_arrow_glyph(ui, 2, cx - h // 2, cy, h // 2, sw, color)
+    elif kind == DCL_ICON_ARROW_DOWN:
+        ui.paint_line(cx, cy - h, cx, cy + h, sw, DUI_CAP_ROUND, color)
+        _dcl_arrow_glyph(ui, 1, cx, cy + h // 2, h // 2, sw, color)
+    elif kind == DCL_ICON_ARROW_UP:
+        ui.paint_line(cx, cy - h, cx, cy + h, sw, DUI_CAP_ROUND, color)
+        _dcl_arrow_glyph(ui, 3, cx, cy - h // 2, h // 2, sw, color)
+    elif kind == DCL_ICON_PLAY:
+        xs: list[int] = [cx - (h * 5) // 10, cx + (h * 8) // 10, cx - (h * 5) // 10]
+        ys: list[int] = [cy - (h * 7) // 10, cy, cy + (h * 7) // 10]
+        ui.paint_polygon(xs, ys, color)
+    elif kind == DCL_ICON_PAUSE:
+        bw = (h * 3) // 10
+        ui.paint_rrect(cx - (h * 6) // 10, cy - (h * 7) // 10, bw * 2, (h * 14) // 10, bw // 2, color)
+        ui.paint_rrect(cx + (h * 6) // 10 - bw * 2, cy - (h * 7) // 10, bw * 2, (h * 14) // 10, bw // 2, color)

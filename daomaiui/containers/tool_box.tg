@@ -1,0 +1,184 @@
+from daomaiui.containers._shared.arrow import _dct_arrow
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.rrect import _dct_rrect
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_CH, _DCT_M_TBOX
+from daomaiui.render.animation import dui_lerp
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_outer_h
+from daomaiui.kit.constants import DK_ICON_NONE
+from daomaiui.kit.icon import dk_icon
+from daomaiui.text.labels import dui_hash_int, dui_text_height
+from daomaiui.core.context import DUI_DIR_VERTICAL, DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------ tool box ---
+
+def dct_tool_box_begin(ui: Ui, label: str, multi: bool, cls: str):
+    """An accordion: pages with a header each, one open at a time (`multi`
+    False, like QToolBox; the first page starts open) or any number open.
+    Pages open and close with an animation of their height
+    (`ui.animate_bool`, `style.anim_ms`), and nothing is asked for once it
+    has ended.
+
+        dct_tool_box_begin(ui, "tb", False, "")
+        if dct_tool_box_page(ui, "Network", DK_ICON_GEAR):
+            ...content...
+            dct_tool_box_page_end(ui)
+        dct_tool_box_end(ui)
+
+    Sizing: headers are exact; an open page is as high as its content was
+    last frame (scaled by the animation while it moves)."""
+    tid = ui.make_id(label)
+    m = 0
+    if multi:
+        m = 1
+    _dct_scope_begin("tool-box", cls, label)
+    rec: list[int] = [tid, m, 0, 0, 0, 0, 0, 0, 0]
+    _dct_push(ui, rec, _DCT_M_TBOX)
+
+def dct_tool_box_page(ui: Ui, title: str, icon: int) -> bool:
+    """A page header; True when the page's content is to be submitted now
+    (open, or closing still), then call `dct_tool_box_page_end`."""
+    tb = _dct_base(ui, _DCT_M_TBOX)
+    tid = _dct_g(ui, tb)
+    multi = _dct_g(ui, tb + 1) != 0
+    idx = _dct_g(ui, tb + 2)
+    _dct_s(ui, tb + 2, idx + 1)
+    pid = dui_hash_int(tid, idx)
+    is_open = False
+    if multi:
+        is_open = ui.mem_get(pid, _DCT_K_A, 0) != 0
+    else:
+        is_open = ui.mem_get(tid, _DCT_K_A, 1) == idx + 1
+    x = _dct_lay(ui, 3)
+    w = ui.available_width()
+    h = _dct_row_h(ui) + ui.px(4)
+    # --- ONO-0453: `tool-box::header` (`:checked` / `:on` = the page is open)
+    hsty = _dct_style(ui, "tool-box::header", "", title, pid, _dct_st(ui, pid, is_open))
+    if hsty:
+        h = dss_outer_h(ui, dui_text_height(dss_font(ui)))
+    ui.allocate(w, h)
+    y = ui.ay
+    if hsty:
+        dss_box_begin(ui, x, y, w, h)
+    ui.interact(pid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    if ui.last.clicked:
+        is_open = not is_open
+        if multi:
+            v = 0
+            if is_open:
+                v = 1
+            ui.mem_set(pid, _DCT_K_A, v)
+        elif is_open:
+            ui.mem_set(tid, _DCT_K_A, idx + 1)
+        else:
+            ui.mem_set(tid, _DCT_K_A, 0)
+        ui.request_repaint(0)
+    hov = ui.last.hovered or ui.last.pressed
+    r = ui.px(ui.style.radius_pt)
+    fill = ui.style.col_widget
+    if ui.style.kit_look:
+        fill = ui.style.col_surface
+    if hov:
+        fill = ui.style.col_widget_hover
+    if not hsty:
+        _dct_rrect(ui, x, y, w, h, r, fill)
+        ui.focus_ring()
+    t = ui.animate_bool(ui.anim_id(pid, 1), is_open, ui.style.anim_ms)
+    ink = ui.style.col_text
+    hfont = ui.font
+    pad = ui.px(10)
+    if hsty:
+        ink = dss_color(ui)
+        hfont = dss_font(ui)
+        pad = dss_content_x() - x
+    cs = ui.px(10)
+    ax = x + pad + cs // 2
+    ay = y + h // 2
+    if t >= 500:
+        _dct_arrow(ui, ax, ay, cs, 2, ink)
+    else:
+        _dct_arrow(ui, ax, ay, cs, 0, ink)
+    tx = x + pad + cs + ui.px(8)
+    if icon != DK_ICON_NONE:
+        isz = ui.px(14)
+        dk_icon(ui, icon, (tx * 256) + isz * 128, (y * 256) + h * 128, isz * 256, ink)
+        tx += isz + ui.px(6)
+    _dct_text(ui, tx, y, h, title, hfont, ink)
+    if hsty:
+        dss_box_end(ui)
+    if t == 0 and not is_open:
+        return False
+    full = ui.mem_get(pid, _DCT_K_CH, 0)
+    shown = dui_lerp(0, full, t)
+    top = _dct_lay(ui, 4)
+    ui.push_id_int(idx)
+    lx = x + ui.px(4)
+    lr = x + w - ui.px(4)
+    psty = _dct_style(ui, "tool-box::page", "", title, dui_hash_int(pid, 5), 0)
+    bh = shown
+    ly = top
+    if psty:
+        # the box grows round the content: padding and border come on top
+        bh = dss_outer_h(ui, shown)
+        dss_box_begin(ui, x, top, w, bh)
+        lx = dss_content_x()
+        lr = lx + dss_content_w()
+        ly = dss_content_y()
+    ui.push_clip(x, top, w, bh)
+    ui.push_layout_at(DUI_DIR_VERTICAL, lx, ly, lr)
+    if psty:
+        _dct_s(ui, tb + 8, 1)
+    else:
+        _dct_s(ui, tb + 8, 0)
+    _dct_s(ui, tb + 3, pid)
+    _dct_s(ui, tb + 4, x)
+    _dct_s(ui, tb + 5, w)
+    _dct_s(ui, tb + 6, bh)
+    _dct_s(ui, tb + 7, top)
+    return True
+
+def dct_tool_box_page_end(ui: Ui):
+    tb = _dct_base(ui, _DCT_M_TBOX)
+    pid = _dct_g(ui, tb + 3)
+    w = _dct_g(ui, tb + 5)
+    shown = _dct_g(ui, tb + 6)
+    x = _dct_g(ui, tb + 4)
+    top = _dct_g(ui, tb + 7)
+    psty = _dct_g(ui, tb + 8)
+    ui.pop_layout_measure()
+    ch = ui.ah
+    ui.pop_clip()
+    ui.pop_id()
+    if psty != 0:
+        dss_box_end(ui)
+        _dct_s(ui, tb + 8, 0)
+    _dct_mem_store(ui, pid, _DCT_K_CH, ch)
+    if shown > 0:
+        ui.allocate(w, shown)
+    ui.last.reset(pid, x, top, w, shown)
+
+def dct_tool_box_end(ui: Ui):
+    tb = _dct_base(ui, _DCT_M_TBOX)
+    tid = _dct_g(ui, tb)
+    _dct_drop(ui, _DCT_M_TBOX)
+    _dct_scope_end()
+    ui.last.reset(tid, ui.last.x, ui.last.y, ui.last.w, ui.last.h)
+
+def dct_tool_box_open(ui: Ui, label: str, page: int, multi: bool) -> bool:
+    """Whether page `page` of tool box `label` is open (kept by id)."""
+    tid = ui.make_id(label)
+    if multi:
+        pid = dui_hash_int(tid, page)
+        return ui.mem_get(pid, _DCT_K_A, 0) != 0
+    return ui.mem_get(tid, _DCT_K_A, 1) == page + 1

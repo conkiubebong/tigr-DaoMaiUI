@@ -1,0 +1,186 @@
+from daomaiui.containers._shared.arrow import _dct_arrow
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.height import _dct_height
+from daomaiui.containers._shared.key import _dct_key
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.region_close import _dct_region_close
+from daomaiui.containers._shared.region_open import _dct_region_open
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.width import _dct_width
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_M_CAROUSEL
+from daomaiui.render.animation import dui_color_alpha
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_WIDTH, dss_box_begin, dss_box_end, dss_color, dss_is_set, dss_px
+from daomaiui.text.labels import dui_hash_int, dui_hash_str
+from daomaiui.core.types import DUI_KEY_LEFT, DUI_KEY_RIGHT
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_DRAG, DUI_SENSE_DRAG_THROUGH, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------ carousel ---
+
+def dct_carousel_begin(ui: Ui, label: str, count: int, current: int, w_pt: int, h_pt: int, cls: str) -> int:
+    """Pages side by side, one in view: drag (or swipe) sideways to go to
+    the next / previous one (it snaps to a page when released: past a
+    quarter of the width it moves on), click the arrows at the sides or a
+    dot at the bottom, or Left / Right with the focus on it. Then for each
+    index: `if dct_carousel_page(ui, i): ... dct_carousel_page_end(ui)`,
+    and `dct_carousel_end(ui)`. Returns the current page (pass it back next
+    frame). Only the pages in view are submitted. Sizing: exact."""
+    cid = ui.make_id(label)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    w = _dct_width(ui, w_pt)
+    h = _dct_height(ui, h_pt)
+    cur = current
+    # an arrow or dot clicked last frame (they lie above the pages)
+    picked = ui.mem_get(cid, _DCT_K_A, -1)
+    if picked >= 0:
+        cur = picked
+        ui.mem_set(cid, _DCT_K_A, -1)
+    if cur >= count:
+        cur = count - 1
+    if cur < 0:
+        cur = 0
+    ui.interact(cid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_DRAG_THROUGH | DUI_SENSE_FOCUS)
+    hovered = ui.last.contains_pointer
+    dragging = ui.last.dragged
+    travel = ui.last.drag_total_x
+    released = ui.last.drag_released
+    focused = ui.last.focused
+    if focused:
+        cur = cur + _dct_key(ui, DUI_KEY_RIGHT) - _dct_key(ui, DUI_KEY_LEFT)
+    if released:
+        if travel < 0 - w // 4:
+            cur += 1
+        elif travel > w // 4:
+            cur -= 1
+    if cur >= count:
+        cur = count - 1
+    if cur < 0:
+        cur = 0
+    aid = ui.anim_id(cid, 1)
+    off = 0
+    if dragging and not released:
+        want = cur * w - travel
+        off = ui.animate_value(aid, want, 0)
+    else:
+        off = ui.animate_value(aid, cur * w, ui.style.anim_ms * 2)
+    # --- ONO-0453: `carousel` (parts `carousel::arrow`, `carousel::dot` with `:checked`)
+    csty = 0
+    if _dct_style(ui, "carousel", cls, label, cid, _dct_st(ui, cid, False)):
+        dss_box_begin(ui, x, y, w, h)
+        csty = 1
+    else:
+        _dct_rect(ui, x, y, w, h, ui.style.col_panel)
+    _dct_scope_begin("carousel", cls, label)
+    ui.push_clip(x, y, w, h)
+    rec: list[int] = [cid, x, y, w, h, count, cur, off, -1, 0, current, csty]
+    _dct_push(ui, rec, _DCT_M_CAROUSEL)
+    if hovered:
+        _dct_s(ui, _dct_base(ui, _DCT_M_CAROUSEL) + 9, 1)
+    return cur
+
+def dct_carousel_page(ui: Ui, index: int) -> bool:
+    c = _dct_base(ui, _DCT_M_CAROUSEL)
+    x = _dct_g(ui, c + 1)
+    y = _dct_g(ui, c + 2)
+    w = _dct_g(ui, c + 3)
+    h = _dct_g(ui, c + 4)
+    off = _dct_g(ui, c + 7)
+    px_ = x + index * w - off
+    if px_ + w <= x or px_ >= x + w:
+        return False
+    pad = ui.px(8)
+    old = _dct_region_open(ui, px_ + pad, y + pad, w - 2 * pad, h - 2 * pad - ui.px(16), False)
+    ui.push_id_int(index)
+    _dct_s(ui, c + 8, old)
+    return True
+
+def dct_carousel_page_end(ui: Ui):
+    c = _dct_base(ui, _DCT_M_CAROUSEL)
+    old = _dct_g(ui, c + 8)
+    ui.pop_id()
+    _dct_region_close(ui, old, False)
+
+def _dct_round_btn(ui: Ui, bid: int, cx: int, cy: int, rad: int, direction: int) -> bool:
+    asty = _dct_style(ui, "carousel::arrow", "", "arrow", bid, _dct_st(ui, bid, False))
+    if asty:
+        dss_box_begin(ui, cx - rad, cy - rad, 2 * rad, 2 * rad)
+    ui.interact(bid, cx - rad, cy - rad, 2 * rad, 2 * rad, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    clicked = ui.last.clicked
+    if asty:
+        _dct_arrow(ui, cx, cy, rad, direction, dss_color(ui))
+        dss_box_end(ui)
+        return clicked
+    fill = dui_color_alpha(ui.style.col_widget, 900)
+    if ui.last.hovered:
+        fill = ui.style.col_widget_hover
+    ui.paint_circle(cx * 256, cy * 256, rad * 256, fill)
+    _dct_arrow(ui, cx, cy, rad, direction, ui.style.col_text)
+    return clicked
+
+def dct_carousel_end(ui: Ui):
+    c = _dct_base(ui, _DCT_M_CAROUSEL)
+    cid = _dct_g(ui, c)
+    x = _dct_g(ui, c + 1)
+    y = _dct_g(ui, c + 2)
+    w = _dct_g(ui, c + 3)
+    h = _dct_g(ui, c + 4)
+    count = _dct_g(ui, c + 5)
+    cur = _dct_g(ui, c + 6)
+    current = _dct_g(ui, c + 10)
+    csty = _dct_g(ui, c + 11)
+    _dct_drop(ui, _DCT_M_CAROUSEL)
+    nxt = cur
+    rad = ui.px(14)
+    cy = y + h // 2
+    if cur > 0:
+        if _dct_round_btn(ui, dui_hash_str(cid, "##prev"), x + rad + ui.px(6), cy, rad, 1):
+            nxt = cur - 1
+    if cur < count - 1:
+        if _dct_round_btn(ui, dui_hash_str(cid, "##next"), x + w - rad - ui.px(6), cy, rad, 0):
+            nxt = cur + 1
+    # dots
+    dot = ui.px(4)
+    step = ui.px(14)
+    dx0 = x + (w - (count - 1) * step) // 2
+    dy = y + h - ui.px(12)
+    i = 0
+    while i < count:
+        dcx = dx0 + i * step
+        did = dui_hash_int(cid, 500 + i)
+        dsty = _dct_style(ui, "carousel::dot", "", "dot", did, _dct_st(ui, did, i == cur))
+        ui.interact(did, dcx - step // 2, dy - step // 2, step, step, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        if ui.last.clicked:
+            nxt = i
+        if dsty:
+            ds = dss_px(ui, DSS_WIDTH)
+            if not dss_is_set(DSS_WIDTH):
+                ds = 2 * dot
+            dh = dss_px(ui, DSS_HEIGHT)
+            if not dss_is_set(DSS_HEIGHT):
+                dh = ds
+            dss_box_begin(ui, dcx - ds // 2, dy - dh // 2, ds, dh)
+            dss_box_end(ui)
+        else:
+            col = ui.style.col_text_dim
+            if i == cur:
+                col = ui.style.col_accent
+            ui.paint_circle(dcx * 256, dy * 256, dot * 256, col)
+        i += 1
+    ui.pop_clip()
+    _dct_scope_end()
+    if csty != 0:
+        dss_box_end(ui)
+    if nxt != cur:
+        ui.mem_set(cid, _DCT_K_A, nxt)
+        ui.request_repaint(0)
+    ui.allocate(w, h)
+    ui.last.reset(cid, x, y, w, h)
+    ui.last.set_changed(cur != current)

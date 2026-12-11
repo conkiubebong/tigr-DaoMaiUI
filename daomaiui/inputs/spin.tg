@@ -1,0 +1,423 @@
+from daomaiui.inputs._shared.btn_hit import _din_btn_hit
+from daomaiui.inputs._shared.caret_on import _din_caret_on
+from daomaiui.inputs._shared.field_frame import _din_field_frame
+from daomaiui.inputs._shared.is_digit import _din_is_digit
+from daomaiui.inputs._shared.part_box import _din_part_box
+from daomaiui.inputs._shared.part_color import _din_part_color
+from daomaiui.inputs._shared.pn import _din_pn
+from daomaiui.inputs._shared.restore_last import _din_restore_last
+from daomaiui.inputs._shared.row_h import _din_row_h
+from daomaiui.inputs._shared.sbegin import _din_sbegin
+from daomaiui.inputs._shared.sbox import _din_sbox
+from daomaiui.inputs._shared.send import _din_send
+from daomaiui.inputs._shared.sfont import _din_sfont
+from daomaiui.inputs._shared.sh import _din_sh
+from daomaiui.inputs._shared.spad import _din_spad
+from daomaiui.inputs._shared.sstate import _din_sstate
+from daomaiui.inputs._shared.sw import _din_sw
+from daomaiui.inputs._shared.vbits import _din_vbits
+from daomaiui.inputs.constants import DIN_ICON_DOWN, DIN_ICON_UP, DIN_STATE_ACCEPTABLE, DIN_VALID_INT, DIN_VALID_REAL
+from daomaiui.inputs.line_edit import DinLineOpts, DinMask, _DIN_HOLD_DELAY_MS, _DIN_HOLD_MS, _DIN_MEM_HOLD_N, _DIN_MEM_HOLD_T, _DIN_MEM_SPIN_V, _DIN_MEM_VSTATE, _DIN_SLOT_BTN, _DIN_SLOT_CARET, _DIN_SLOT_HINT, _DIN_SLOT_SEL, _din_line_core, din_icon, din_line_validate
+from daomaiui.inputs.numbers import din_fixed_to_float, din_float_to_fixed, din_format_fixed, din_parse_fixed, din_strip_sep
+from daomaiui.theme.style_sheet import DSS_COLOR, DSS_DISABLED, DSS_HOVER, DSS_PRESSED, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_is_set, dss_rule_count
+from daomaiui.render.paint import dui_color_fade
+from daomaiui.text.labels import dui_hash_str, dui_label_text, dui_text_advance, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_CURSOR_TEXT, DUI_KEY_DOWN, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------- spin boxes ---
+
+class DinSpinOpts:
+    """Options of `din_spin_int` / `din_spin_float` and their results."""
+
+    lo: int                  # din_spin_int: range and steps
+    hi: int
+    step: int
+    page_step: int           # PageUp / PageDown (0 = 10 steps)
+    flo: float               # din_spin_float: range and step
+    fhi: float
+    fstep: float
+    decimals: int            # din_spin_float: digits after the point
+    wrap: bool               # stepping past one end goes to the other
+    prefix: str              # shown before the number ("$")
+    suffix: str              # shown after it (" px", " %")
+    thousands: bool          # "1,234,567"
+    special_text: str        # shown instead of the minimum ("Auto"); typing it selects the minimum
+    accel: bool              # press-and-hold speeds up
+    wheel_needs_focus: bool  # the wheel steps only while the box also has the focus (default True)
+    width_pt: int            # 0 = style.edit_w_pt or set_next_width
+
+    state: int               # out: DIN_STATE_* of the text being typed
+    changed: bool            # out
+    submitted: bool          # out: Enter
+    focused: bool            # out
+
+    def __init__(self):
+        self.lo = 0
+        self.hi = 100
+        self.step = 1
+        self.page_step = 0
+        self.flo = 0.0
+        self.fhi = 100.0
+        self.fstep = 1.0
+        self.decimals = 2
+        self.wrap = False
+        self.prefix = ""
+        self.suffix = ""
+        self.thousands = False
+        self.special_text = ""
+        self.accel = False
+        self.wheel_needs_focus = True
+        self.width_pt = 0
+        self.state = 0
+        self.changed = False
+        self.submitted = False
+        self.focused = False
+
+def din_hold_steps(ui: Ui, bid: int, flags: int, accel: bool) -> int:
+    """Press-and-hold auto-repeat of the button `bid` whose `_din_btn_hit`
+    flags are given: 1 step on the press, then after `_DIN_HOLD_DELAY_MS`
+    one step every `_DIN_HOLD_MS` while held. With `accel` the interval
+    shrinks to 20 ms over the first 15 repeats and, after 40 repeats,
+    every repeat is 10 steps. Asks for the frame of the next repeat."""
+    if (flags & 8) != 0:
+        ui.mem_set(bid, _DIN_MEM_HOLD_T, ui.time_ms + _DIN_HOLD_DELAY_MS)
+        ui.mem_set(bid, _DIN_MEM_HOLD_N, 0)
+        ui.request_repaint(_DIN_HOLD_DELAY_MS)
+        return 1
+    if (flags & 4) == 0:
+        return 0
+    t_next = ui.mem_get(bid, _DIN_MEM_HOLD_T, ui.time_ms)
+    n = ui.mem_get(bid, _DIN_MEM_HOLD_N, 0)
+    steps = 0
+    guard = 0
+    while ui.time_ms >= t_next and guard < 200:
+        mult = 1
+        iv = _DIN_HOLD_MS
+        if accel:
+            iv = _DIN_HOLD_MS - 4 * n
+            if iv < 20:
+                iv = 20
+            if n >= 40:
+                mult = 10
+        steps += mult
+        n += 1
+        t_next += iv
+        guard += 1
+    ui.mem_set(bid, _DIN_MEM_HOLD_T, t_next)
+    ui.mem_set(bid, _DIN_MEM_HOLD_N, n)
+    wait = t_next - ui.time_ms
+    ui.request_repaint(wait)
+    return steps
+
+def _din_spin_text(v: int, dec: int, o: DinSpinOpts, lo: int) -> str:
+    if o.special_text != "" and v == lo:
+        return o.special_text
+    return din_format_fixed(v, dec, o.thousands)
+
+def _din_spin_apply(v: int, k: int, step: int, lo: int, hi: int, wrap: bool) -> int:
+    if k == 0:
+        return v
+    nv = v + k * step
+    if nv > hi:
+        if wrap and v >= hi:
+            return lo
+        return hi
+    if nv < lo:
+        if wrap and v <= lo:
+            return hi
+        return lo
+    return nv
+
+def _din_spin(ui: Ui, label: str, value: int, dec: int, lo: int, hi: int, step: int, o: DinSpinOpts, cls: str = "") -> int:
+    """The spin box on a fixed-point value (value * 10^dec)."""
+    wid = ui.make_id(label)
+    # --- ONO-0452: the sheet (type `spin-box`) ---
+    sty = _din_sbegin(ui, "spin-box", cls, label, wid, ui.mem_get(wid, _DIN_MEM_VSTATE, 0))
+    psty = sty or dss_rule_count() > 0   # parts apply even when the widget's own box has no rule
+    saved_font = ui.font
+    tcol = ui.style.col_text
+    if sty:
+        tcol = dss_color(ui)
+        saved_font = _din_sfont(ui)
+    shown = dui_label_text(label)
+    font = ui.font
+    tw = dui_text_width(shown, font)
+    th = dui_text_height(font)
+    gap = ui.px(ui.style.spacing_pt)
+    dw = ui.px(ui.style.edit_w_pt)
+    if o.width_pt > 0:
+        dw = ui.px(o.width_pt)
+    if sty:
+        dw = _din_sw(ui, dw)
+    fw = ui.take_width(dw)
+    h = _din_row_h(ui)
+    if sty:
+        h = _din_sh(ui, h)
+    w = fw
+    if tw > 0:
+        w = fw + gap + tw
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    _din_sbox(ui, sty, x, y, fw, h)
+    bw = (h * 3) // 4
+    ui.interact(wid, x, y, fw - bw, h, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    hovered = ui.last.hovered
+    focused = ui.last.focused
+    pressed = ui.last.pressed
+    enabled = ui.last.enabled
+    if hovered:
+        ui.set_cursor(DUI_CURSOR_TEXT)
+    v = value
+    if v < lo:
+        v = lo
+    if v > hi:
+        v = hi
+    pad = ui.px(ui.style.pad_x_pt)
+    if sty:
+        pad = _din_spad(ui, pad)
+    pw = dui_text_advance(o.prefix, font)
+    le = DinLineOpts()
+    le.skip_vert = True
+    le.sep_ok = o.thousands
+    le.special = o.special_text
+    if dec == 0:
+        le.validator = DIN_VALID_INT
+        le.int_lo = lo
+        le.int_hi = hi
+    else:
+        le.validator = DIN_VALID_REAL
+        le.real_lo = din_fixed_to_float(lo, dec)
+        le.real_hi = din_fixed_to_float(hi, dec)
+        le.decimals = dec
+    tx = x + pad + pw
+    inner_w = fw - bw - 2 * pad - pw
+    txt = _din_spin_text(v, dec, o, lo)
+    o.submitted = False
+    st = DIN_STATE_ACCEPTABLE
+    big = o.page_step
+    if big <= 0:
+        big = 10 * step
+    if focused:
+        if ui.edit.owner == wid and ui.mem_get(wid, _DIN_MEM_SPIN_V, v) == v:
+            txt = ui.edit.text
+        nomask = DinMask()
+        txt = _din_line_core(ui, wid, txt, le, tx, inner_w, False, nomask, False)
+        st = din_line_validate(le, txt)
+        if st == DIN_STATE_ACCEPTABLE:
+            if o.special_text != "" and txt == o.special_text:
+                v = lo
+            else:
+                v = din_parse_fixed(din_strip_sep(txt, ","), dec)
+        o.submitted = ui.edit.submitted
+        if o.submitted and st != DIN_STATE_ACCEPTABLE:
+            # fix up: the number typed so far, clamped (empty: unchanged)
+            digits = din_strip_sep(txt, ",")
+            if _din_has_digit(digits):
+                fv = din_parse_fixed(digits, dec)
+                if fv < lo:
+                    fv = lo
+                if fv > hi:
+                    fv = hi
+                v = fv
+            txt = _din_spin_text(v, dec, o, lo)
+            ui.edit.set_text_undoable(txt, len(txt))
+            st = DIN_STATE_ACCEPTABLE
+    # steps: keys, wheel, buttons
+    k = 0
+    kb = 0
+    if focused:
+        k = ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_DOWN)
+        kb = ui.key_count(DUI_KEY_PAGE_UP) - ui.key_count(DUI_KEY_PAGE_DOWN)
+    if hovered and (focused or not o.wheel_needs_focus):
+        wy = ui.take_wheel_y()
+        if wy > 0:
+            k += 1
+        elif wy < 0:
+            k -= 1
+    bx = x + fw - bw
+    hh = h // 2
+    uid = dui_hash_str(wid, "##up")
+    did = dui_hash_str(wid, "##down")
+    uf = _din_btn_hit(ui, uid, bx, y, bw, hh)
+    df = _din_btn_hit(ui, did, bx, y + hh, bw, h - hh)
+    up_n = din_hold_steps(ui, uid, uf, o.accel)
+    dn_n = din_hold_steps(ui, did, df, o.accel)
+    if (uf & 8) != 0 or (df & 8) != 0:
+        ui.request_focus(wid)
+    stepped = False
+    if k != 0:
+        v = _din_spin_apply(v, k, step, lo, hi, o.wrap)
+        stepped = True
+    if kb != 0:
+        v = _din_spin_apply(v, kb, big, lo, hi, o.wrap)
+        stepped = True
+    i = 0
+    while i < up_n:
+        v = _din_spin_apply(v, 1, step, lo, hi, o.wrap)
+        stepped = True
+        i += 1
+    i = 0
+    while i < dn_n:
+        v = _din_spin_apply(v, -1, step, lo, hi, o.wrap)
+        stepped = True
+        i += 1
+    if stepped:
+        txt = _din_spin_text(v, dec, o, lo)
+        st = DIN_STATE_ACCEPTABLE
+        if focused and ui.edit.owner == wid:
+            ui.edit.set_text_undoable(txt, len(txt))
+    if not focused:
+        txt = _din_spin_text(v, dec, o, lo)
+    ui.mem_set(wid, _DIN_MEM_SPIN_V, v)
+    o.state = st
+    # paint
+    shown_state = st
+    if txt == "":
+        shown_state = DIN_STATE_ACCEPTABLE
+    _din_field_frame(ui, x, y, fw, h, focused, hovered, shown_state, False, sty)
+    sel_col = ui.style.col_select
+    caret_col = ui.style.col_accent
+    dim = ui.style.col_text_dim
+    if psty:
+        # --- ONO-0452: parts ---
+        nb = _din_vbits(shown_state, False)
+        if nb != ui.mem_get(wid, _DIN_MEM_VSTATE, 0):
+            ui.mem_set(wid, _DIN_MEM_VSTATE, nb)
+            ui.request_repaint(0)
+        pst = _din_sstate(ui, wid, nb)
+        if focused:
+            sel_col = _din_part_color(ui, "spin-box::selection", cls, label, wid, _DIN_SLOT_SEL, pst, True, sel_col)
+            caret_col = _din_part_color(ui, "spin-box::caret", cls, label, wid, _DIN_SLOT_CARET, pst, True, caret_col)
+        dim = _din_part_color(ui, "spin-box::affix", cls, label, wid, _DIN_SLOT_HINT, pst, False, dim)
+    ty = y + (h - th) // 2
+    is_special = o.special_text != "" and txt == o.special_text
+    if pw > 0 and not is_special:
+        ui.paint_text(x + pad, ty, o.prefix, font, dim)
+    cw = ui.px(1)
+    if cw < 1:
+        cw = 1
+    ey = ui.px(2)
+    ui.push_clip(tx - cw, y, inner_w + 2 * cw, h)
+    scroll = 0
+    if focused:
+        scroll = ui.edit.scroll_px
+        sa = ui.edit.sel_start()
+        sb = ui.edit.sel_end()
+        sc = ui.edit.cursor
+        adv_a = dui_text_advance(txt[0:sa], font)
+        adv_b = dui_text_advance(txt[0:sb], font)
+        adv_c = dui_text_advance(txt[0:sc], font)
+        if adv_b > adv_a:
+            ui.paint_rrect((tx - scroll + adv_a) * 256, (ty - ey) * 256, (adv_b - adv_a) * 256, (th + 2 * ey) * 256, 0, sel_col)
+        caret_x = tx - scroll + adv_c - cw
+        ih = th + 2 * ey
+        iy = ty - ey
+        ui.out.set_ime(caret_x, iy, cw, ih)
+        if _din_caret_on(ui):
+            ui.paint_rrect(caret_x * 256, iy * 256, cw * 256, ih * 256, 0, caret_col)
+    vcol = tcol
+    if is_special:
+        vcol = dim
+    if txt != "":
+        ui.paint_text(tx - scroll, ty, txt, font, vcol)
+    if o.suffix != "" and not is_special:
+        sx = tx - scroll + dui_text_advance(txt, font)
+        ui.paint_text(sx, ty, o.suffix, font, dim)
+    ui.pop_clip()
+    # arrows
+    lc = ui.style.col_border
+    if not sty:
+        ui.paint_rrect(bx * 256, (y + ui.px(4)) * 256, 256, (h - ui.px(8)) * 256, 0, lc)
+    at_hi = (not o.wrap) and v >= hi
+    at_lo = (not o.wrap) and v <= lo
+    _din_paint_arrow(ui, DIN_ICON_UP, bx, y, bw, hh, uf, at_hi, _din_pn(psty, "spin-box::up-button"), cls, label, wid, _DIN_SLOT_BTN)
+    _din_paint_arrow(ui, DIN_ICON_DOWN, bx, y + hh, bw, h - hh, df, at_lo, _din_pn(psty, "spin-box::down-button"), cls, label, wid, _DIN_SLOT_BTN + 1)
+    if tw > 0:
+        ui.paint_text(x + fw + gap, ty, shown, font, tcol)
+    _din_restore_last(ui, wid, x, y, fw, h, hovered, pressed, False, focused, enabled)
+    _din_send(ui, sty)
+    ui.font = saved_font
+    o.changed = v != value
+    o.focused = focused
+    if o.changed:
+        ui.request_repaint(0)
+    ui.last.set_changed(o.changed)
+    ui.last.set_submitted(o.submitted)
+    return v
+
+def _din_has_digit(s: str) -> bool:
+    for ch in s:
+        if _din_is_digit(ord(ch)):
+            return True
+    return False
+
+def _din_paint_arrow(ui: Ui, kind: int, x: int, y: int, w: int, h: int, flags: int, at_limit: bool, part: str = "", cls: str = "", label: str = "", wid: int = 0, slot: int = 0):
+    # --- ONO-0452: a styled spin box: the arrow is a part with its own box ---
+    if part != "":
+        bst = 0
+        if (flags & 2) != 0:
+            bst = DSS_HOVER
+        if (flags & 4) != 0:
+            bst = DSS_HOVER | DSS_PRESSED
+        if at_limit:
+            bst = DSS_DISABLED
+        if _din_part_box(ui, part, cls, label, wid, slot, bst, x, y, w, h):
+            acol = dss_color(ui)
+            if not dss_is_set(DSS_COLOR):
+                acol = ui.style.col_text_dim
+            asz = dss_content_h()
+            if asz > dss_content_w():
+                asz = dss_content_w()
+            din_icon(ui, kind, dss_content_x() * 256 + dss_content_w() * 128, dss_content_y() * 256 + dss_content_h() * 128, asz * 256, acol, ui.style.col_field)
+            dss_box_end(ui)
+            return
+    col = ui.style.col_text_dim
+    if (flags & 2) != 0 or (flags & 4) != 0:
+        col = ui.style.col_text
+    if at_limit:
+        col = dui_color_fade(ui.style.col_text_dim, 400)
+    if (flags & 4) != 0:
+        ui.paint_rrect(x * 256 + 512, y * 256 + 256, w * 256 - 768, h * 256 - 512, 512, ui.style.col_widget_hover)
+    s = h
+    if s > w:
+        s = w
+    din_icon(ui, kind, x * 256 + w * 128, y * 256 + h * 128, s * 256, col, ui.style.col_field)
+
+def din_spin_int(ui: Ui, label: str, value: int, o: DinSpinOpts, cls: str = "") -> int:
+    """A whole-number spin box (QSpinBox): `n = din_spin_int(ui, "Count", n, o)`.
+
+    Type a number (it is validated as typed: refused when it cannot be in
+    `o.lo .. o.hi`, amber while it is not yet; Enter clamps what was
+    typed), or step it: Up/Down by `o.step`, PageUp/PageDown by
+    `o.page_step`, the wheel while hovered (and focused, unless
+    `o.wheel_needs_focus` is False), and the two arrow buttons, which
+    repeat while held (faster with `o.accel`). `o.wrap` goes from one end
+    to the other. `o.prefix` / `o.suffix` are shown around the number,
+    `o.thousands` groups its digits, `o.special_text` stands for the
+    minimum. The label is drawn to the right."""
+    st = o.step
+    if st < 1:
+        st = 1
+    return _din_spin(ui, label, value, 0, o.lo, o.hi, st, o, cls)
+
+def din_spin_float(ui: Ui, label: str, value: float, o: DinSpinOpts, cls: str = "") -> float:
+    """A real-number spin box (QDoubleSpinBox) with `o.decimals` digits
+    after the point, range `o.flo .. o.fhi` and step `o.fstep`; otherwise
+    as `din_spin_int`. Values are handled in fixed point, so stepping 0.1
+    ten times gives exactly 1.0 and the value returned is unchanged (the
+    same float) until the user changes it."""
+    dec = o.decimals
+    if dec < 0:
+        dec = 0
+    s = din_float_to_fixed(value, dec)
+    lo = din_float_to_fixed(o.flo, dec)
+    hi = din_float_to_fixed(o.fhi, dec)
+    step = din_float_to_fixed(o.fstep, dec)
+    if step < 1:
+        step = 1
+    r = _din_spin(ui, label, s, dec, lo, hi, step, o, cls)
+    if r == s:
+        return value
+    return din_fixed_to_float(r, dec)

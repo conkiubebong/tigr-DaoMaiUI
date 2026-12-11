@@ -1,0 +1,258 @@
+from daomaiui.containers._shared.align_x import _dct_align_x
+from daomaiui.containers._shared.align_y import _dct_align_y
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.bottom import _dct_bottom
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.containers._shared.width import _dct_width
+from daomaiui.containers.constants import DCT_FILL
+from daomaiui.containers.shared_state import _DCT_K_CH, _DCT_K_COL, _DCT_K_COLC, _DCT_K_CW, _DCT_K_ROW, _DCT_K_ROWC, _DCT_M_CELL, _DCT_M_GRID
+from daomaiui.containers.space_below import dct_space_below
+from daomaiui.text.labels import dui_hash_int
+from daomaiui.core.context import DUI_DIR_VERTICAL, Ui
+
+# ------------------------------------------------------------- layouts ---
+
+def dct_grid_begin(ui: Ui, label: str, cols: list[int], rows: list[int], gap_pt: int, w_pt: int, h_pt: int, cls: str):
+    """A grid of `len(cols)` columns and `len(rows)` rows. A track is fixed
+    (> 0, points), sized to its content (`DCT_TRACK_CONTENT`), or a stretch
+    track (`dct_track_stretch(weight)`) sharing what is left. `gap_pt`
+    between tracks. Width `w_pt` (`DCT_FILL` / 0: the width left); height
+    `h_pt` (0: the sum of the rows; `DCT_FILL`: the room below, which the
+    stretch rows share). Put content in cells:
+
+        dct_grid_begin(ui, "g", cols, rows, 6, DCT_FILL, 0, "")
+        dct_grid_cell(ui, 0, 0, 1, 2, DCT_ALIGN_FILL)    # row, col, row span, col span
+        ui.label("Spans two columns")
+        dct_grid_cell_end(ui)
+        dct_grid_end(ui)
+
+    Sizing: fixed and stretch tracks are exact in the first frame. A
+    content track is as large as the largest content of a one-track cell in
+    it, measured last frame; a cell spanning several tracks that needs more
+    gives the excess to the last content track of its span. Alignment of a
+    cell's content also uses last frame's content size. A change asks for
+    one more frame."""
+    gid = ui.make_id(label)
+    nc = len(cols)
+    nr = len(rows)
+    w = _dct_width(ui, w_pt)
+    gap = ui.px(gap_pt)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    cw: list[int] = []
+    free = w - gap * (nc - 1)
+    tw = 0
+    i = 0
+    while i < nc:
+        s = cols[i]
+        v = 0
+        if s > 0:
+            v = ui.px(s)
+        elif s == 0:
+            v = ui.mem_get(gid, _DCT_K_COL + i, 0)
+        else:
+            tw += 0 - s
+        cw.append(v)
+        free -= v
+        ui.mem_set(gid, _DCT_K_COLC + i, 0)
+        i += 1
+    _dct_share(cw, cols, free, tw)
+    rh: list[int] = []
+    rfree = 0
+    if h_pt == DCT_FILL:
+        rfree = dct_space_below(ui) - gap * (nr - 1)
+    elif h_pt > 0:
+        rfree = ui.px(h_pt) - gap * (nr - 1)
+    rtw = 0
+    i = 0
+    while i < nr:
+        s = rows[i]
+        v = 0
+        if s > 0:
+            v = ui.px(s)
+        elif s == 0:
+            v = ui.mem_get(gid, _DCT_K_ROW + i, 0)
+        else:
+            rtw += 0 - s
+        rh.append(v)
+        rfree -= v
+        ui.mem_set(gid, _DCT_K_ROWC + i, 0)
+        i += 1
+    _dct_share(rh, rows, rfree, rtw)
+    # per track: position, size, spec
+    rec: list[int] = [gid, nc, nr, x, y, w, gap]
+    px_ = x
+    i = 0
+    while i < nc:
+        v = cw[i]
+        rec.append(px_)
+        rec.append(v)
+        rec.append(cols[i])
+        px_ += v + gap
+        i += 1
+    py = y
+    i = 0
+    while i < nr:
+        v = rh[i]
+        rec.append(py)
+        rec.append(v)
+        rec.append(rows[i])
+        py += v + gap
+        i += 1
+    th = py - y - gap
+    if nr == 0:
+        th = 0
+    rec.append(th)
+    _dct_push(ui, rec, _DCT_M_GRID)
+    _dct_scope_begin("grid", cls, label)
+
+def _dct_share(sizes: list[int], spec: list[int], free: int, total_w: int):
+    """Give `free` pixels to the stretch tracks (spec < 0) in proportion to
+    their weights; the last one takes the rounding."""
+    if total_w <= 0:
+        return
+    if free < 0:
+        free = 0
+    acc = 0
+    given = 0
+    n = len(sizes)
+    i = 0
+    while i < n:
+        s = spec[i]
+        if s < 0:
+            acc += 0 - s
+            upto = (free * acc) // total_w
+            sizes[i] = upto - given
+            given = upto
+        i += 1
+
+def dct_grid_cell(ui: Ui, row: int, col: int, row_span: int, col_span: int, align: int):
+    """Open the cell at (row, col) spanning `row_span` x `col_span` tracks;
+    its content is laid out vertically, clipped to the cell and placed by
+    `align` (`DCT_ALIGN_*`, horizontal + vertical). Ids inside are scoped
+    by the cell. Close with `dct_grid_cell_end`."""
+    gb = _dct_base(ui, _DCT_M_GRID)
+    gid = _dct_g(ui, gb)
+    nc = _dct_g(ui, gb + 1)
+    nr = _dct_g(ui, gb + 2)
+    c1 = col + col_span - 1
+    r1 = row + row_span - 1
+    assert col >= 0 and c1 < nc and row >= 0 and r1 < nr, "dct_grid_cell outside the grid"
+    cb = gb + 7
+    rb = gb + 7 + 3 * nc
+    x = _dct_g(ui, cb + 3 * col)
+    x1 = _dct_g(ui, cb + 3 * c1) + _dct_g(ui, cb + 3 * c1 + 1)
+    y = _dct_g(ui, rb + 3 * row)
+    y1 = _dct_g(ui, rb + 3 * r1) + _dct_g(ui, rb + 3 * r1 + 1)
+    w = x1 - x
+    h = y1 - y
+    cid = dui_hash_int(gid, row * 4096 + col)
+    ox = _dct_align_x(ui, cid, x, w, align)
+    oy = _dct_align_y(ui, cid, y, h, align)
+    ui.push_id_int(row * 4096 + col)
+    old = _dct_bottom(ui)
+    ui.push_clip(x, y, w, h)
+    _dct_set_bottom(ui, y + h)
+    ui.push_layout_at(DUI_DIR_VERTICAL, ox, oy, x + w)
+    rec: list[int] = [cid, row, col, row_span, col_span, old]
+    _dct_push(ui, rec, _DCT_M_CELL)
+
+def dct_grid_cell_end(ui: Ui):
+    cb = _dct_base(ui, _DCT_M_CELL)
+    cid = _dct_g(ui, cb)
+    row = _dct_g(ui, cb + 1)
+    col = _dct_g(ui, cb + 2)
+    rs = _dct_g(ui, cb + 3)
+    cs = _dct_g(ui, cb + 4)
+    old = _dct_g(ui, cb + 5)
+    _dct_drop(ui, _DCT_M_CELL)
+    ui.pop_layout_measure()
+    cw = ui.aw
+    ch = ui.ah
+    ui.pop_clip()
+    ui.pop_id()
+    _dct_set_bottom(ui, old)
+    _dct_mem_store(ui, cid, _DCT_K_CW, cw)
+    _dct_mem_store(ui, cid, _DCT_K_CH, ch)
+    gb = _dct_base(ui, _DCT_M_GRID)
+    gid = _dct_g(ui, gb)
+    nc = _dct_g(ui, gb + 1)
+    gap = _dct_g(ui, gb + 6)
+    _dct_cell_need(ui, gid, gb + 7, col, cs, cw, gap, _DCT_K_COLC)
+    _dct_cell_need(ui, gid, gb + 7 + 3 * nc, row, rs, ch, gap, _DCT_K_ROWC)
+
+def _dct_cell_need(ui: Ui, gid: int, tb: int, first: int, span: int, need: int, gap: int, key: int):
+    """A cell needs `need` pixels over tracks first .. first+span-1: record
+    it against a content track (this frame's maximum). One track: that
+    track; several: the excess over their sizes goes to the last content
+    track of the span (none: nothing grows)."""
+    if span == 1:
+        sk = tb + 3 * first + 2
+        if _dct_g(ui, sk) != 0:
+            return
+        cur = ui.mem_get(gid, key + first, 0)
+        if need > cur:
+            ui.mem_set(gid, key + first, need)
+        return
+    total = gap * (span - 1)
+    last = -1
+    i = 0
+    while i < span:
+        k = tb + 3 * (first + i)
+        total += _dct_g(ui, k + 1)
+        if _dct_g(ui, k + 2) == 0:
+            last = first + i
+        i += 1
+    if last < 0:
+        return
+    # (recorded even when the span is wide enough now: what this track
+    # needs given the others, or the measurement would swing every frame)
+    k2 = tb + 3 * last + 1
+    size = _dct_g(ui, k2)
+    want = size + need - total
+    cur = ui.mem_get(gid, key + last, 0)
+    if want > cur:
+        ui.mem_set(gid, key + last, want)
+
+def dct_grid_end(ui: Ui):
+    """Close the grid: it occupies its whole size in the layout. `ui.last`
+    is the grid's rectangle."""
+    _dct_scope_end()
+    gb = _dct_base(ui, _DCT_M_GRID)
+    gid = _dct_g(ui, gb)
+    nc = _dct_g(ui, gb + 1)
+    nr = _dct_g(ui, gb + 2)
+    x = _dct_g(ui, gb + 3)
+    y = _dct_g(ui, gb + 4)
+    w = _dct_g(ui, gb + 5)
+    hk = gb + 7 + 3 * nc + 3 * nr
+    h = _dct_g(ui, hk)
+    _dct_drop(ui, _DCT_M_GRID)
+    i = 0
+    while i < nc:
+        v = ui.mem_get(gid, _DCT_K_COLC + i, 0)
+        _dct_mem_store(ui, gid, _DCT_K_COL + i, v)
+        i += 1
+    i = 0
+    while i < nr:
+        v = ui.mem_get(gid, _DCT_K_ROWC + i, 0)
+        _dct_mem_store(ui, gid, _DCT_K_ROW + i, v)
+        i += 1
+    ui.allocate(w, h)
+    ui.last.reset(gid, x, y, w, h)
+
+def dct_grid_track(ui: Ui, label: str, is_row: bool, i: int) -> int:
+    """Size in pixels of column (or row) `i` of grid `label` as laid out
+    last frame's measurement (content tracks) - for tests and for painting
+    lines between tracks."""
+    gid = ui.make_id(label)
+    if is_row:
+        return ui.mem_get(gid, _DCT_K_ROW + i, 0)
+    return ui.mem_get(gid, _DCT_K_COL + i, 0)

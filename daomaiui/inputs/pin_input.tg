@@ -1,0 +1,142 @@
+from daomaiui.inputs._shared.caret_on import _din_caret_on
+from daomaiui.inputs._shared.is_digit import _din_is_digit
+from daomaiui.inputs._shared.part_box import _din_part_box
+from daomaiui.inputs._shared.restore_last import _din_restore_last
+from daomaiui.inputs._shared.row_h import _din_row_h
+from daomaiui.inputs._shared.sbegin import _din_sbegin
+from daomaiui.inputs._shared.sbox import _din_sbox
+from daomaiui.inputs._shared.send import _din_send
+from daomaiui.inputs._shared.sfont import _din_sfont
+from daomaiui.inputs.line_edit import _DIN_SLOT_PART
+from daomaiui.theme.style_sheet import DSS_BG, DSS_CHECKED, DSS_COLOR, DSS_DISABLED, DSS_FOCUS, DSS_HOVER, dss_box_end, dss_color, dss_get, dss_is_set, dss_rule_count
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.text.labels import dui_label_text, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_BACKSPACE, DUI_KEY_DELETE, DUI_MOD_CMD, DUI_MOD_CTRL
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------- PIN input ---
+
+def din_pin_input(ui: Ui, label: str, code: str, n: int, secret: bool, cls: str = "") -> str:
+    """`n` boxes for a one-time code or PIN: `pin = din_pin_input(ui,
+    "PIN", pin, 6, True)`. Digits fill the boxes left to right (the focus
+    marks the next box); Backspace empties the last filled one; a paste
+    fills from the start with the digits it holds. `secret` shows dots.
+    `ui.last.submitted` is True on the frame the last box was filled."""
+    wid = ui.make_id(label)
+    # --- ONO-0452: the sheet (type `pin-edit`; its boxes are `pin-edit::cell`) ---
+    sty = _din_sbegin(ui, "pin-edit", cls, label, wid, 0)
+    psty = sty or dss_rule_count() > 0   # parts apply even when the widget's own box has no rule
+    saved_font = ui.font
+    tcol = ui.style.col_text
+    if sty:
+        tcol = dss_color(ui)
+        saved_font = _din_sfont(ui)
+    shown = dui_label_text(label)
+    font = ui.font
+    tw = dui_text_width(shown, font)
+    th = dui_text_height(font)
+    gap = ui.px(ui.style.spacing_pt)
+    bh = _din_row_h(ui) + ui.px(8)
+    bw = (bh * 4) // 5
+    sp = ui.px(6)
+    fw = n * bw + (n - 1) * sp
+    w = fw
+    if tw > 0:
+        w = fw + gap + tw
+    ui.allocate(w, bh)
+    x = ui.ax
+    y = ui.ay
+    _din_sbox(ui, sty, x, y, fw, bh)
+    ui.interact(wid, x, y, fw, bh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hovered = ui.last.hovered
+    pressed = ui.last.pressed
+    focused = ui.last.focused
+    enabled = ui.last.enabled
+    v = ""
+    for c in code:
+        if len(v) < n and _din_is_digit(ord(c)):
+            v = v + c
+    before = v
+    if focused:
+        i = 0
+        ne = len(ui.key_ev)
+        while i < ne:
+            kind = ui.key_ev[i]
+            a = ui.key_ev[i + 1]
+            b = ui.key_ev[i + 2]
+            if kind == 1:
+                if a == DUI_KEY_BACKSPACE and len(v) > 0:
+                    v = v[0:len(v) - 1]
+                elif a == DUI_KEY_DELETE and (b & DUI_MOD_CTRL) != 0:
+                    v = ""
+                elif a == 86 and (b & (DUI_MOD_CTRL | DUI_MOD_CMD)) != 0:
+                    ui.out.request_paste()
+            else:
+                s = ui.key_strs[a]
+                if len(s) > 1:
+                    # a paste: it replaces the code
+                    v = ""
+                for c in s:
+                    if len(v) < n and _din_is_digit(ord(c)):
+                        v = v + c
+            i += 3
+    if v != before:
+        ui.edit_t0 = ui.time_ms
+    r = ui.px(ui.style.radius_pt) * 256
+    k = 0
+    while k < n:
+        bx = x + k * (bw + sp)
+        cur = focused and (k == len(v) or (len(v) == n and k == n - 1))
+        bc = ui.style.col_border
+        bwid = 256
+        if cur:
+            bc = ui.style.col_accent
+            bwid = 512
+        elif hovered:
+            bc = ui.style.col_field_border_hover
+        ccol = tcol
+        caret_col = ui.style.col_accent
+        # --- ONO-0452: a cell: :focus is the box being typed into, :checked a filled one ---
+        cst = 0
+        if cur:
+            cst = DSS_FOCUS
+        elif hovered:
+            cst = DSS_HOVER
+        if k < len(v):
+            cst = cst | DSS_CHECKED
+        if not enabled:
+            cst = DSS_DISABLED
+        csty = False
+        if psty and _din_part_box(ui, "pin-edit::cell", cls, label, wid, _DIN_SLOT_PART + k, cst, bx, y, bw, bh):
+            csty = True
+            if dss_is_set(DSS_COLOR):
+                ccol = dss_color(ui)
+            if dss_get(DSS_BG) != 0 and cur:
+                caret_col = ccol
+        else:
+            ui.paint_rrect(bx * 256, y * 256, bw * 256, bh * 256, r, ui.style.col_field)
+            ui.paint_stroke(bx * 256, y * 256, bw * 256, bh * 256, r, bwid, DUI_STROKE_INSIDE, bc)
+        if k < len(v):
+            if secret:
+                ui.paint_circle(bx * 256 + bw * 128, y * 256 + bh * 128, (th * 256) // 4, ccol)
+            else:
+                ch = v[k:k + 1]
+                cw = dui_text_width(ch, font)
+                ui.paint_text(bx + (bw - cw) // 2, y + (bh - th) // 2, ch, font, ccol)
+        elif cur:
+            if _din_caret_on(ui):
+                cw2 = ui.px(2)
+                ui.paint_rrect((bx + bw // 2 - cw2 // 2) * 256, (y + (bh - th) // 2) * 256, cw2 * 256, th * 256, 0, caret_col)
+        if csty:
+            dss_box_end(ui)
+        k += 1
+    if tw > 0:
+        ui.paint_text(x + fw + gap, y + (bh - th) // 2, shown, font, tcol)
+    _din_restore_last(ui, wid, x, y, fw, bh, hovered, pressed, False, focused, enabled)
+    _din_send(ui, sty)
+    ui.font = saved_font
+    ui.last.set_changed(v != code)
+    ui.last.set_submitted(len(v) == n and len(before) < n)
+    if v != code:
+        ui.request_repaint(0)
+    return v

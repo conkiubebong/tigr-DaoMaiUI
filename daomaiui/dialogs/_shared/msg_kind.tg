@@ -1,0 +1,10 @@
+from daomaiui.dialogs.constants import DDL_KIND_ERROR, DDL_KIND_QUESTION, DDL_KIND_WARNING
+
+def _ddl_msg_kind(kind: int) -> str:
+    if kind == DDL_KIND_WARNING:
+        return "message warning"
+    if kind == DDL_KIND_ERROR:
+        return "message error"
+    if kind == DDL_KIND_QUESTION:
+        return "message question"
+    return "message info"

@@ -1,0 +1,11 @@
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views.model import DvwView
+
+def _dvw_set_current(v: DvwView, r: int, c: int):
+    if r != v.cur_row or c != v.cur_col:
+        v.cur_changed = True
+    v.cur_row = r
+    v.cur_col = c
+    if _dvw_is_tree(v) and r >= 0 and r < len(v.t_vis):
+        v.cur_node = v.t_vis[r]
+    v.scroll_to_cur = True

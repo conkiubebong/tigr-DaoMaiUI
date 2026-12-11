@@ -1,0 +1,88 @@
+
+
+# ------------------------------------------------------------- constants ---
+
+DIN_ECHO_NORMAL = 0          # the text as typed
+
+DIN_ECHO_PASSWORD = 1        # one dot per character (never the text itself)
+
+DIN_ECHO_NONE = 2            # nothing at all; the caret stays at the start
+
+DIN_STATE_ACCEPTABLE = 0     # validation states (Qt: Acceptable / Intermediate / Invalid)
+
+DIN_STATE_INTERMEDIATE = 1
+
+DIN_STATE_INVALID = 2
+
+DIN_VALID_NONE = 0
+
+DIN_VALID_INT = 1            # whole number in [int_lo, int_hi]
+
+DIN_VALID_REAL = 2           # number in [real_lo, real_hi] with at most `decimals` decimals
+
+DIN_VALID_PATTERN = 3        # `pattern` (a small regular-expression subset, see din_pattern_state)
+
+DIN_FILTER_PREFIX = 0        # completer / editable combo: items that start with the text
+
+DIN_FILTER_CONTAINS = 1      # ... that contain it (case-insensitive for ASCII)
+
+DIN_MONDAY = 0               # weekdays as din_weekday numbers them
+
+DIN_SUNDAY = 6
+
+# ------------------------------------------------------------ input masks ---
+# A mask gives every position of the text a kind (Qt's mask letters):
+#   A letter required   a letter allowed      N letter/digit required  n allowed
+#   X any required      x any allowed         9 digit required         0 digit allowed
+#   D digit 1-9 req.    d digit 1-9 allowed   # digit or +/- allowed
+#   H hex required      h hex allowed         B binary required        b binary allowed
+#   > upper case from here   < lower case from here   ! no case change
+#   \c the literal c;   any other character is a literal separator
+#   ;c at the very end: c is the blank character (default "_")
+# The value of a masked field always has one code point per position:
+# literals in place, the blank character where nothing was typed
+# ("192.168.1__.1__"). `din_mask_text` gives it without the blanks.
+
+DIN_MASK_LITERAL = 0
+
+# ------------------------------------------------------ shared painting ---
+
+DIN_ICON_EYE = 100           # painted here (dui_kit has no eye): the password reveal button
+
+DIN_ICON_EYE_OFF = 101
+
+DIN_ICON_UP = 102            # small triangles of spin boxes and date edits
+
+DIN_ICON_DOWN = 103
+
+DIN_ICON_CALENDAR = 104
+
+DIN_ICON_CHEVRON_DOWN = 105  # the drop-down mark of combo boxes
+
+# ---------------------------------------------------------- date formats ---
+# A format is a pattern string: d dd (day), M MM MMM (month, name), yy yyyy
+# (year), H HH (hour 0-23), h hh (hour 1-12), m mm (minute), s ss (second),
+# AP or ap (AM/PM); text in single quotes and every other character are
+# literals. "dd/MM/yyyy", "yyyy-MM-dd", "HH:mm", "h:mm AP".
+
+DIN_SEC_LITERAL = 0
+
+DIN_SEC_DAY = 1
+
+DIN_SEC_MONTH = 2
+
+DIN_SEC_MONTH_NAME = 3
+
+DIN_SEC_YEAR2 = 4
+
+DIN_SEC_YEAR = 5
+
+DIN_SEC_HOUR = 6
+
+DIN_SEC_HOUR12 = 7
+
+DIN_SEC_MINUTE = 8
+
+DIN_SEC_SECOND = 9
+
+DIN_SEC_AMPM = 10

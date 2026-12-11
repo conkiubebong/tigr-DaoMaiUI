@@ -1,0 +1,23 @@
+from daomaiui.dialogs._shared.cls import _ddl_cls
+from daomaiui.dialogs._shared.modal_styled import _ddl_modal_styled
+from daomaiui.dialogs.shared_state import _DDL_STACK
+from daomaiui.theme.style_sheet import dss_rule_count
+from daomaiui.kit.modal import dk_begin_modal
+from daomaiui.core.context import Ui
+
+def _ddl_begin_chrome(ui: Ui, id: str, title: str, w_pt: int, kind: str, cls: str, chrome: bool) -> bool:
+    """Open the modal `id` (it is open): from the sheet when a rule styles
+    `dialog`, else the stock chrome (`chrome`: with header) or a bare modal.
+    Pushes what `_ddl_end` has to close."""
+    if dss_rule_count() > 0:
+        if _ddl_modal_styled(ui, id, title, w_pt, _ddl_cls(kind, cls)):
+            _DDL_STACK.append(1)
+            return True
+    if chrome:
+        if not dk_begin_modal(ui, id, title, w_pt):
+            return False
+    else:
+        if not ui.begin_modal(id, w_pt):
+            return False
+    _DDL_STACK.append(0)
+    return True

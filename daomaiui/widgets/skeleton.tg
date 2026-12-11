@@ -1,0 +1,39 @@
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_widget
+from daomaiui.render.paint import dui_color_mix
+from daomaiui.core.context import Ui
+
+# --------------------------------------------------------------- skeleton ---
+
+def dcl_skeleton(ui: Ui, width_pt: int, height_pt: int, radius_pt: int, cls: str = "") -> int:
+    """A placeholder block shown while content loads: a quiet rounded
+    rectangle (a circle when it is square and the radius is large). Static.
+    `width_pt` 0 takes the width left."""
+    w = ui.px(width_pt)
+    if width_pt == 0:
+        w = ui.available_width()
+    h = ui.px(height_pt)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `skeleton`: the sheet's box replaces the block ---
+    if dss_widget(ui, "skeleton", cls, "", 0, 0):
+        dss_box_begin(ui, x, y, w, h)
+        dss_box_end(ui)
+        ui.last.reset(0, x, y, w, h)
+        return w
+    # --- end ONO-0451 ---
+    col = dui_color_mix(ui.style.col_line, ui.style.col_hover, 128)
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, ui.px(radius_pt) * 256, col)
+    ui.last.reset(0, x, y, w, h)
+    return w
+
+def dcl_skeleton_text(ui: Ui, lines: int, width_pt: int, cls: str = "") -> int:
+    """`lines` skeleton text lines; the last one is shorter."""
+    i = 0
+    while i < lines:
+        wpt = width_pt
+        if i == lines - 1 and lines > 1:
+            wpt = (width_pt * 6) // 10
+        dcl_skeleton(ui, wpt, 12, 4, cls)
+        i += 1
+    return lines

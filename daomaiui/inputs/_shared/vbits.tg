@@ -1,0 +1,13 @@
+from daomaiui.inputs.constants import DIN_STATE_INTERMEDIATE, DIN_STATE_INVALID
+from daomaiui.theme.style_sheet import DSS_INTERMEDIATE, DSS_INVALID, DSS_READONLY
+
+def _din_vbits(state: int, read_only: bool) -> int:
+    """`:invalid` / `:intermediate` / `:read-only` bits of a field."""
+    b = 0
+    if state == DIN_STATE_INVALID:
+        b = DSS_INVALID
+    elif state == DIN_STATE_INTERMEDIATE:
+        b = DSS_INTERMEDIATE
+    if read_only:
+        b = b | DSS_READONLY
+    return b

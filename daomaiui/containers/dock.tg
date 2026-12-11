@@ -1,0 +1,394 @@
+from daomaiui.containers._shared.arrow import _dct_arrow
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.cls import _dct_cls
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.find import _dct_find
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.height import _dct_height
+from daomaiui.containers._shared.hover import _dct_hover
+from daomaiui.containers._shared.key import _dct_key
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.region_close import _dct_region_close
+from daomaiui.containers._shared.region_open import _dct_region_open
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.rrect import _dct_rrect
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.side_name import _dct_side_name
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.strip_amp import _dct_strip_amp
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers._shared.width import _dct_width
+from daomaiui.containers.constants import DCT_SIDE_BOTTOM, DCT_SIDE_LEFT, DCT_SIDE_RIGHT, DCT_SIDE_TOP
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_K_C, _DCT_M_DAREA, _DCT_M_DOCK
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_outer_h, dss_rule_count
+from daomaiui.text.labels import dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_CURSOR_RESIZE_H, DUI_CURSOR_RESIZE_V, DUI_KEY_DOWN, DUI_KEY_ENTER, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_SPACE, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# --------------------------------------------------------------- docks ---
+
+def dct_dock_area_begin(ui: Ui, label: str, cls: str, w_pt: int = 0, h_pt: int = 0):
+    """An area with docked panels round a centre, from the layout cursor to
+    the bottom of the region, as wide as the layout; or `w_pt` x `h_pt`
+    points ([ONO-0479]; each 0 / `DCT_FILL`: the width left, the room
+    below). Inside: any number of
+    `dct_dock_begin` (each takes a slice of what is left, on its side, in
+    call order), then `dct_dock_center_begin` / `_end` for the rest, then
+    `dct_dock_area_end`. Sizing: exact (every slice is known from the
+    arguments and the stored sizes)."""
+    aid = ui.make_id(label)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    w = _dct_width(ui, w_pt)
+    h = _dct_height(ui, h_pt)
+    asty = 0
+    if _dct_style(ui, "dock-area", cls, label, aid, _dct_st(ui, aid, False)):
+        # --- ONO-0453: the sheet's `dock-area` (behind the docks and the centre)
+        dss_box_begin(ui, x, y, w, h)
+        asty = 1
+    _dct_scope_begin("dock-area", cls, label)
+    rec: list[int] = [aid, x, y, w, h, x, y, x + w, y + h, asty]
+    _dct_push(ui, rec, _DCT_M_DAREA)
+
+def dct_dock_area_end(ui: Ui):
+    a = _dct_base(ui, _DCT_M_DAREA)
+    aid = _dct_g(ui, a)
+    x = _dct_g(ui, a + 1)
+    y = _dct_g(ui, a + 2)
+    w = _dct_g(ui, a + 3)
+    h = _dct_g(ui, a + 4)
+    asty = _dct_g(ui, a + 9)
+    _dct_drop(ui, _DCT_M_DAREA)
+    _dct_scope_end()
+    if asty != 0:
+        dss_box_end(ui)
+    ui.allocate(w, h)
+    ui.last.reset(aid, x, y, w, h)
+
+def _dct_vtext(ui: Ui, cx: int, y: int, s: str, color: int):
+    """Text one character under the other, centred on cx (an edge strip)."""
+    lh = dui_text_height(ui.font) + ui.px(1)
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i:i + 1]
+        cw = dui_text_width(ch, ui.font)
+        ui.paint_text(cx - cw // 2, y + i * lh, ch, ui.font, color)
+        i += 1
+
+def dct_dock_begin(ui: Ui, label: str, title: str, side: int, size_pt: int, cls: str) -> bool:
+    """A docked panel on `side` (DCT_SIDE_LEFT / _RIGHT / _TOP / _BOTTOM)
+    of the dock area, `size_pt` wide (or high) at first, with a title bar,
+    a resize handle on its inner edge (drag; or focus it and use the arrow
+    keys) and a button that collapses it to a strip along the edge (the
+    title, written downwards on a side strip; a click or Enter on the strip
+    opens it again). True when the panel is open: submit its content (a
+    clipped region; `DCT_FILL` heights reach its bottom) and call
+    `dct_dock_end`. Floating / re-docking is not offered."""
+    a = _dct_find(ui, _DCT_M_DAREA)
+    assert a >= 0, "dct_dock_begin outside a dock area"
+    did = ui.make_id(label)
+    left = _dct_g(ui, a + 5)
+    top = _dct_g(ui, a + 6)
+    right = _dct_g(ui, a + 7)
+    bottom = _dct_g(ui, a + 8)
+    vertical = side == DCT_SIDE_TOP or side == DCT_SIDE_BOTTOM
+    avail = right - left
+    if vertical:
+        avail = bottom - top
+    hw = ui.px(5)
+    strip = ui.px(24)
+    lo = ui.px(60)
+    size = ui.mem_get(did, _DCT_K_A, ui.px(size_pt))
+    if size > avail - lo - hw:
+        size = avail - lo - hw
+    if size < lo:
+        size = lo
+    collapsed = ui.mem_get(did, _DCT_K_B, 0) != 0
+    s = size + hw
+    if collapsed:
+        s = strip
+    px_ = left
+    py = top
+    pw = s
+    ph = bottom - top
+    if side == DCT_SIDE_LEFT:
+        left += s
+    elif side == DCT_SIDE_RIGHT:
+        px_ = right - s
+        right -= s
+    elif side == DCT_SIDE_TOP:
+        pw = right - left
+        ph = s
+        top += s
+    else:
+        py = bottom - s
+        pw = right - left
+        ph = s
+        bottom -= s
+    _dct_s(ui, a + 5, left)
+    _dct_s(ui, a + 6, top)
+    _dct_s(ui, a + 7, right)
+    _dct_s(ui, a + 8, bottom)
+    # --- ONO-0453: `dock` (panel, classes `left right top bottom`), parts
+    # `dock::strip` (collapsed), `dock::title`, `dock::button`, `dock::handle`
+    dsty = False
+    dcls = _dct_cls(cls, _dct_side_name(side))
+    dsty_strip = False
+    if dss_rule_count() > 0:
+        if collapsed:
+            sid0 = dui_hash_str(did, "##strip")
+            dsty_strip = _dct_style(ui, "dock::strip", dcls, label, sid0, _dct_st(ui, sid0, False))
+        else:
+            dsty = _dct_style(ui, "dock", dcls, label, did, _dct_st(ui, did, False))
+    if not dsty and not dsty_strip:
+        _dct_rect(ui, px_, py, pw, ph, ui.style.col_panel)
+    ink = ui.style.col_text
+    if collapsed:
+        sid = dui_hash_str(did, "##strip")
+        if dsty_strip:
+            dss_box_begin(ui, px_, py, pw, ph)
+            ink = dss_color(ui)
+        ui.interact(sid, px_, py, pw, ph, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+        if not dsty_strip:
+            if ui.last.hovered:
+                _dct_rect(ui, px_, py, pw, ph, _dct_hover(ui))
+            ui.focus_ring()
+        opened = ui.last.clicked
+        if ui.last.focused and (_dct_key(ui, DUI_KEY_ENTER) > 0 or _dct_key(ui, DUI_KEY_SPACE) > 0):
+            opened = True
+        if opened:
+            ui.mem_set(did, _DCT_K_B, 0)
+            ui.request_repaint(0)
+        text = _dct_strip_amp(title)
+        if dsty_strip:
+            sfont0 = dss_font(ui)
+            if vertical:
+                _dct_text(ui, dss_content_x(), dss_content_y(), dss_content_h(), text, sfont0, ink)
+            else:
+                _dct_vtext(ui, dss_content_x() + dss_content_w() // 2, dss_content_y(), text, ink)
+            dss_box_end(ui)
+        elif vertical:
+            _dct_text(ui, px_ + ui.px(8), py, ph, text, ui.font, ink)
+        else:
+            _dct_vtext(ui, px_ + pw // 2, py + ui.px(8), text, ink)
+        ui.last.reset(did, px_, py, pw, ph)
+        return False
+    pcx = 0
+    pcy = 0
+    pcw = 0
+    pch = 0
+    if dsty:
+        # the panel proper first (its box wraps the title, the handle and the content)
+        if side == DCT_SIDE_LEFT or side == DCT_SIDE_RIGHT:
+            bxs = px_
+            if side == DCT_SIDE_RIGHT:
+                bxs = px_ + hw
+            dss_box_begin(ui, bxs, py, size, ph)
+        else:
+            bys = py
+            if side == DCT_SIDE_BOTTOM:
+                bys = py + hw
+            dss_box_begin(ui, px_, bys, pw, size)
+        pcx = dss_content_x()
+        pcy = dss_content_y()
+        pcw = dss_content_w()
+        pch = dss_content_h()
+        ink = dss_color(ui)
+    _dct_scope_begin("dock", dcls, label)
+    # the handle on the inner edge
+    hx = px_ + size
+    hy = py
+    hww = hw
+    hhh = ph
+    if side == DCT_SIDE_RIGHT:
+        hx = px_
+    elif side == DCT_SIDE_TOP:
+        hx = px_
+        hy = py + size
+        hww = pw
+        hhh = hw
+    elif side == DCT_SIDE_BOTTOM:
+        hx = px_
+        hy = py
+        hww = pw
+        hhh = hw
+    hid = dui_hash_str(did, "##handle")
+    hsty = _dct_style(ui, "dock::handle", "", label, hid, _dct_st(ui, hid, False))
+    if hsty:
+        dss_box_begin(ui, hx, hy, hww, hhh)
+    ui.interact(hid, hx, hy, hww, hhh, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    if ui.last.hovered or ui.last.dragged:
+        if vertical:
+            ui.set_cursor(DUI_CURSOR_RESIZE_V)
+        else:
+            ui.set_cursor(DUI_CURSOR_RESIZE_H)
+    sign = 1
+    if side == DCT_SIDE_RIGHT or side == DCT_SIDE_BOTTOM:
+        sign = -1
+    if ui.last.drag_started:
+        ui.mem_set(did, _DCT_K_C, size)
+    new_size = size
+    if ui.last.dragged:
+        travel = ui.last.drag_total_x
+        if vertical:
+            travel = ui.last.drag_total_y
+        new_size = ui.mem_get(did, _DCT_K_C, size) + sign * travel
+    if ui.last.focused:
+        step = ui.px(10)
+        if vertical:
+            new_size += sign * step * (_dct_key(ui, DUI_KEY_DOWN) - _dct_key(ui, DUI_KEY_UP))
+        else:
+            new_size += sign * step * (_dct_key(ui, DUI_KEY_RIGHT) - _dct_key(ui, DUI_KEY_LEFT))
+    if new_size > avail - lo - hw:
+        new_size = avail - lo - hw
+    if new_size < lo:
+        new_size = lo
+    if new_size != size:
+        ui.mem_set(did, _DCT_K_A, new_size)
+        ui.request_repaint(0)
+    lc = _dct_line(ui)
+    if ui.last.hovered or ui.last.dragged or ui.last.focused:
+        lc = ui.style.col_accent
+    t = ui.px(1)
+    if t < 1:
+        t = 1
+    if hsty:
+        dss_box_end(ui)
+    elif vertical:
+        _dct_rect(ui, hx, hy + (hhh - t) // 2, hww, t, lc)
+    else:
+        _dct_rect(ui, hx + (hww - t) // 2, hy, t, hhh, lc)
+    # the panel proper
+    cx = px_
+    cy = py
+    cw = pw
+    ch = ph
+    if side == DCT_SIDE_LEFT or side == DCT_SIDE_RIGHT:
+        cw = size
+        if side == DCT_SIDE_RIGHT:
+            cx = px_ + hw
+    else:
+        ch = size
+        if side == DCT_SIDE_BOTTOM:
+            cy = py + hw
+    th = _dct_row_h(ui)
+    tsty = _dct_style(ui, "dock::title", "", title, dui_hash_str(did, "##title"), 0)
+    tink = ink
+    tfont = ui.font
+    ttx = cx + ui.px(8)
+    if tsty:
+        th = dss_outer_h(ui, dui_text_height(dss_font(ui)))
+        tfont = dss_font(ui)
+        tink = dss_color(ui)
+        dss_box_begin(ui, cx, cy, cw, th)
+        ttx = dss_content_x()
+        _dct_text(ui, ttx, dss_content_y(), dss_content_h(), _dct_strip_amp(title), tfont, tink)
+        dss_box_end(ui)
+    else:
+        _dct_rect(ui, cx, cy, cw, th, ui.style.col_widget)
+        _dct_text(ui, ttx, cy, th, _dct_strip_amp(title), ui.font, ink)
+    bs = th - ui.px(6)
+    bx = cx + cw - bs - ui.px(3)
+    by = cy + ui.px(3)
+    bid = dui_hash_str(did, "##collapse")
+    bsty = _dct_style(ui, "dock::button", "", "collapse", bid, _dct_st(ui, bid, False))
+    if bsty:
+        dss_box_begin(ui, bx, by, bs, bs)
+    ui.interact(bid, bx, by, bs, bs, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    if bsty:
+        ink = dss_color(ui)
+    else:
+        if ui.last.hovered:
+            r = ui.px(ui.style.radius_pt)
+            _dct_rrect(ui, bx, by, bs, bs, r, _dct_hover(ui))
+        ui.focus_ring()
+    arrow = 1
+    if side == DCT_SIDE_RIGHT:
+        arrow = 0
+    elif side == DCT_SIDE_TOP:
+        arrow = 3
+    elif side == DCT_SIDE_BOTTOM:
+        arrow = 2
+    _dct_arrow(ui, bx + bs // 2, by + bs // 2, ui.px(8), arrow, ink)
+    clicked_c = ui.last.clicked
+    if bsty:
+        dss_box_end(ui)
+    if clicked_c:
+        ui.mem_set(did, _DCT_K_B, 1)
+        ui.request_repaint(0)
+    pad = ui.px(6)
+    rx = cx + pad
+    ry = cy + th + pad
+    rw = cw - 2 * pad
+    rh = ch - th - 2 * pad
+    if dsty:
+        rx = pcx
+        ry = pcy + th
+        rw = pcw
+        rh = pch - th
+    old = _dct_region_open(ui, rx, ry, rw, rh, True)
+    ui.push_id_int(did)
+    dsb = 0
+    if dsty:
+        dsb = 1
+    rec: list[int] = [did, old, cx, cy, cw, ch, 1, dsb]
+    _dct_push(ui, rec, _DCT_M_DOCK)
+    return True
+
+def dct_dock_end(ui: Ui):
+    d = _dct_base(ui, _DCT_M_DOCK)
+    did = _dct_g(ui, d)
+    old = _dct_g(ui, d + 1)
+    x = _dct_g(ui, d + 2)
+    y = _dct_g(ui, d + 3)
+    w = _dct_g(ui, d + 4)
+    h = _dct_g(ui, d + 5)
+    dsc = _dct_g(ui, d + 6)
+    dsb = _dct_g(ui, d + 7)
+    _dct_drop(ui, _DCT_M_DOCK)
+    if did != 0:
+        ui.pop_id()
+    _dct_region_close(ui, old, True)
+    if dsc != 0:
+        _dct_scope_end()
+    if dsb != 0:
+        dss_box_end(ui)
+    ui.last.reset(did, x, y, w, h)
+
+def dct_dock_center_begin(ui: Ui):
+    """The room the docks left: a clipped region; close with
+    `dct_dock_center_end`."""
+    a = _dct_find(ui, _DCT_M_DAREA)
+    assert a >= 0, "dct_dock_center_begin outside a dock area"
+    x = _dct_g(ui, a + 5)
+    y = _dct_g(ui, a + 6)
+    w = _dct_g(ui, a + 7) - x
+    h = _dct_g(ui, a + 8) - y
+    old = _dct_region_open(ui, x, y, w, h, True)
+    rec: list[int] = [0, old, x, y, w, h, 0, 0]
+    _dct_push(ui, rec, _DCT_M_DOCK)
+
+def dct_dock_center_end(ui: Ui):
+    dct_dock_end(ui)
+
+def dct_dock_collapsed(ui: Ui, label: str) -> bool:
+    return ui.mem_get(ui.make_id(label), _DCT_K_B, 0) != 0
+
+def dct_dock_set_collapsed(ui: Ui, label: str, collapsed: bool):
+    v = 0
+    if collapsed:
+        v = 1
+    if _dct_mem_store(ui, ui.make_id(label), _DCT_K_B, v):
+        pass
+
+def dct_dock_size(ui: Ui, label: str, default_pt: int) -> int:
+    """The panel's width (height) in pixels, as last set."""
+    return ui.mem_get(ui.make_id(label), _DCT_K_A, ui.px(default_pt))

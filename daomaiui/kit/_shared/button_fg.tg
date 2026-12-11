@@ -1,0 +1,12 @@
+from daomaiui.kit.constants import DK_BTN_DANGER, DK_BTN_ON_ACCENT, DK_BTN_PLAIN, DK_BTN_PRIMARY
+from daomaiui.render.paint import dui_color_mix
+from daomaiui.core.context import Ui
+
+def _dk_button_fg(ui: Ui, kind: int, hover_t: int) -> int:
+    if kind == DK_BTN_PRIMARY or kind == DK_BTN_ON_ACCENT:
+        return ui.style.col_on_accent
+    if kind == DK_BTN_DANGER:
+        return ui.style.col_danger
+    if kind == DK_BTN_PLAIN:
+        return dui_color_mix(ui.style.col_text, ui.style.col_accent, hover_t)
+    return ui.style.col_accent

@@ -1,0 +1,60 @@
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_state, dss_widget
+from daomaiui.render.paint import DUI_CAP_ROUND
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# --- end ONO-0477 ---
+
+
+def dcl_progress_ring(ui: Ui, label: str, permille: int, size_pt: int, indeterminate: bool, cls: str = "") -> int:
+    """A circular progress indicator `size_pt` across: a track ring, the arc
+    from the top clockwise for `permille` (0..1000) and, from 40 pt up, the
+    percentage in the middle. `indeterminate`: a growing and shrinking arc
+    that turns (asks for frames while shown). Returns the value shown."""
+    wid = ui.make_id(label)
+    s = ui.px(size_pt)
+    ui.allocate(s, s)
+    x = ui.ax
+    y = ui.ay
+    p = _dcl_clamp(permille, 0, 1000)
+    shown = ui.animate_value(ui.anim_id(wid, 1), p, ui.style.anim_slow_ms)
+    wd = s // 9
+    if wd < ui.px(3):
+        wd = ui.px(3)
+    r = s * 128 - wd * 128
+    cx = x * 256 + s * 128
+    cy = y * 256 + s * 128
+    # --- ONO-0451: type `progress-ring` (its box; `color` is the arc) ---
+    arc = ui.style.col_accent
+    sty = dss_widget(ui, "progress-ring", cls, label, wid, dss_state(ui, wid, False))
+    if sty:
+        arc = dss_color_or(arc)
+        dss_box_begin(ui, x, y, s, s)
+    # --- end ONO-0451 ---
+    ui.paint_circle_stroke(cx, cy, r, wd * 256, ui.style.col_line)
+    if indeterminate:
+        tms = ui.time_ms % 1500
+        tri = tms
+        if tri > 750:
+            tri = 1500 - tri
+        length = 40 * 256 + (tri * 200 * 256) // 750
+        start = 270 * 256 + (ui.time_ms % 1100) * 360 * 256 // 1100
+        ui.paint_arc(cx, cy, r, wd * 256, start, start + length, DUI_CAP_ROUND, arc)
+        ui.request_repaint(33)
+    elif shown > 0:
+        if shown >= 1000:
+            ui.paint_circle_stroke(cx, cy, r, wd * 256, arc)
+        else:
+            a1 = 270 * 256 + (shown * 360 * 256) // 1000
+            ui.paint_arc(cx, cy, r, wd * 256, 270 * 256, a1, DUI_CAP_ROUND, arc)
+    if not indeterminate and size_pt >= 40:
+        font = ui.font_of(ui.style.font_small_pt + 2, True)
+        str_ = str(p // 10) + "%"
+        tw = dui_text_width(str_, font)
+        th = dui_text_height(font)
+        ui.paint_text(x + (s - tw) // 2, y + (s - th) // 2, str_, font, ui.style.col_text)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(wid, x, y, s, s)
+    return shown

@@ -1,0 +1,8 @@
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views.model import DvwView
+
+def _dvw_set_anchor(v: DvwView, r: int, c: int):
+    v.anchor_row = r
+    v.anchor_col = c
+    if _dvw_is_tree(v) and r >= 0 and r < len(v.t_vis):
+        v.anchor_node = v.t_vis[r]

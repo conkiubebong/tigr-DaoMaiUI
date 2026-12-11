@@ -1,0 +1,79 @@
+from daomaiui.dialogs._shared.header import _ddl_header
+from daomaiui.theme.style_sheet import DSS_BORDER_W, DSS_MARGIN, DSS_PADDING, dss_begin, dss_box_begin, dss_box_end, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_outer_h, dss_outer_w, dss_px, dss_scope_begin, dss_styled
+from daomaiui.text.labels import dui_hash_str, dui_text_height
+from daomaiui.core.context import DUI_DIR_VERTICAL, DUI_LAYER_MODAL, DUI_MEM_CONTENT_H, DUI_SENSE_HOVER, Ui
+
+def _ddl_modal_styled(ui: Ui, id: str, title: str, w_pt: int, cls: str) -> bool:
+    """The modal `id` painted from the sheet (type `dialog`, class `cls`):
+    veil, box, header with `title` ("" for none) and close button. False when
+    the modal is not open or no rule styles the dialog (the caller then paints
+    the stock chrome). Mirrors `Ui.begin_modal`."""
+    mid = ui._modal_id(id)
+    idx = ui._modal_index(mid)
+    if idx < 0:
+        return False
+    bid = dui_hash_str(mid, "##body")
+    dss_begin(ui, "dialog", cls, id, bid, 0)
+    if not dss_styled():
+        return False
+    ui.modals_seen.append(mid)
+    sw = ui.screen_w
+    sh = ui.screen_h
+    mg = ui.px(ui.style.margin_pt)
+    w = ui.px(w_pt)
+    hp = dss_px(ui, DSS_PADDING + 1) + dss_px(ui, DSS_PADDING + 3) + dss_px(ui, DSS_BORDER_W + 1) + dss_px(ui, DSS_BORDER_W + 3)
+    w = dss_outer_w(ui, w - hp)
+    if w > sw - 2 * mg:
+        w = sw - 2 * mg
+    # header: height from the `dialog::title` rule, else the text and 2 x 10 px
+    hh = 0
+    tmb = 0
+    if title != "":
+        dss_begin(ui, "dialog::title", cls, id, bid + 1, 0)
+        tf = ui.font_of(ui.style.font_heading_pt, True)
+        if dss_styled():
+            tf = dss_font(ui)
+            hh = dss_outer_h(ui, dui_text_height(tf))
+            tmb = dss_px(ui, DSS_MARGIN + 2)
+        else:
+            hh = dui_text_height(tf) + 2 * ui.px(10)
+        dss_begin(ui, "dialog", cls, id, bid, 0)
+    ch = ui.mem_get(mid, DUI_MEM_CONTENT_H, 0)
+    h = dss_outer_h(ui, ch + hh + tmb)
+    x = (sw - w) // 2
+    y = (sh - h) // 2
+    if y < 0:
+        y = 0
+    ui._layer_begin(DUI_LAYER_MODAL + idx, mid)
+    # the veil: takes the pointer so nothing below reacts
+    sid = dui_hash_str(mid, "##scrim")
+    dss_begin(ui, "dialog::scrim", cls, id, sid, 0)
+    if dss_styled():
+        dss_box_begin(ui, 0, 0, sw, sh)
+        ui.interact(sid, 0, 0, sw, sh, DUI_SENSE_HOVER)
+        dss_box_end(ui)
+    else:
+        ui.interact(sid, 0, 0, sw, sh, DUI_SENSE_HOVER)
+        ui.draw.rect(0, 0, sw, sh, ui.style.col_scrim, 0)
+    dss_begin(ui, "dialog", cls, id, bid, 0)
+    dss_box_begin(ui, x, y, w, h)
+    ui.interact(bid, x, y, w, h, DUI_SENSE_HOVER)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    ui.cont_x = x
+    ui.cont_y = y
+    ui.cont_w = w
+    ui.cont_h = h
+    ui.mods.append(mid)
+    ui.mods.append(x)
+    ui.mods.append(y)
+    ui.mods.append(w)
+    ui.mods.append(h)
+    ui.push_clip(x, y, w, h)
+    ui.id_stack.append(mid)
+    dss_scope_begin("dialog", cls, id, 0)
+    if title != "":
+        _ddl_header(ui, id, title, cls, mid, x, y, w, hh)
+    ui.push_layout_at(DUI_DIR_VERTICAL, cx, cy + hh + tmb, cx + cw)
+    return True

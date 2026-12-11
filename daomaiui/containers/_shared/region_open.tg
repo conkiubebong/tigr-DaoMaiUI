@@ -1,0 +1,14 @@
+from daomaiui.containers._shared.bottom import _dct_bottom
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.core.context import DUI_DIR_VERTICAL, Ui
+
+def _dct_region_open(ui: Ui, x: int, y: int, w: int, h: int, clip: bool) -> int:
+    """Open a vertical layout over the rectangle, with its bottom as the
+    region bottom (and a clip when asked). Returns the old region bottom,
+    which `_dct_region_close` needs back."""
+    old = _dct_bottom(ui)
+    if clip:
+        ui.push_clip(x, y, w, h)
+    _dct_set_bottom(ui, y + h)
+    ui.push_layout_at(DUI_DIR_VERTICAL, x, y, x + w)
+    return old

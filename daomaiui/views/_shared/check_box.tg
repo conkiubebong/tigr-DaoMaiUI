@@ -1,0 +1,26 @@
+from daomaiui.views._shared.part_cs import _dvw_part_cs
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_PC_CHECK
+from daomaiui.theme.style_sheet import DSS_CHECKED, DSS_HOVER, dss_box_begin, dss_box_end, dss_color_or, dss_use
+from daomaiui.kit.check import dk_mark
+from daomaiui.core.context import Ui
+
+def _dvw_check_box(ui: Ui, v: DvwView, x: int, y: int, size: int, mark: int, hov: bool) -> bool:
+    """The check box of a cell under the sheet (`<type>::check`, `color` is
+    the mark): True when painted, False when the sheet does not style it."""
+    if not v.sheet:
+        return False
+    st = _dvw_sheet_state(ui)
+    if mark != 0:
+        st = st | DSS_CHECKED
+    if hov:
+        st = st | DSS_HOVER
+    cs = _dvw_part_cs(v, _DVW_PC_CHECK, v.n_check, st)
+    if cs < 0:
+        return False
+    dss_use(cs, st)
+    dss_box_begin(ui, x, y, size, size)
+    dk_mark(ui, x, y, size, mark, dss_color_or(ui.style.col_on_accent))
+    dss_box_end(ui)
+    return True

@@ -1,0 +1,79 @@
+from daomaiui.theme.style_sheet import DSS_HOVER, DSS_PRESSED, dss_box_end, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_part
+from daomaiui.core.context import Ui
+
+# --- end ONO-0451 ---
+
+
+# --- ONO-0477: scroll bars of the core painted by the sheet ---
+def dk_scroll_bars(ui: Ui, n0: int, track: str, handle: str, cls: str, state: int):
+    """Paint the scroll bars the core recorded in `ui.bar_log` from entry
+    `n0` on (while `ui.skin_bars` was set) and forget them: the track is
+    the part `track` (e.g. `table::scroll-bar`, id `anim_id(bar, 1)`), the
+    thumb the part `handle` (`table::scroll-bar::handle`, id `anim_id(bar,
+    2)`) laid along the track's content box; `:hover` / `:pressed` while
+    the bar is, plus the bits of `state` (`:disabled`). What the sheet does
+    not style is painted as `ui.scrollbar_paint` paints it (the same
+    commands when it styles neither)."""
+    log = ui.bar_log
+    n = len(log)
+    i = n0
+    while i + 9 <= n:
+        bid = log[i]
+        hz = log[i + 1] != 0
+        tx = log[i + 2]
+        ty = log[i + 3]
+        tw = log[i + 4]
+        th = log[i + 5]
+        pos = log[i + 6]
+        thumb = log[i + 7]
+        bs = log[i + 8]
+        st = state
+        if bs == 1:
+            st = st | DSS_HOVER
+        elif bs == 2:
+            st = st | DSS_HOVER | DSS_PRESSED
+        tsty = dss_part(ui, track, cls, "", ui.anim_id(bid, 1), st, tx, ty, tw, th)
+        cx = tx
+        cy = ty
+        cw = tw
+        ch = th
+        if tsty:
+            cx = dss_content_x()
+            cy = dss_content_y()
+            cw = dss_content_w()
+            ch = dss_content_h()
+        else:
+            ui.draw.rect(tx, ty, tw, th, ui.style.col_field, 0)
+        hx = cx
+        hy = cy
+        hw = cw
+        hh = ch
+        if hz:
+            hx = cx + pos
+            hw = thumb
+            if tw > 0 and cw != tw:
+                hx = cx + (pos * cw) // tw
+                hw = (thumb * cw) // tw
+        else:
+            hy = cy + pos
+            hh = thumb
+            if th > 0 and ch != th:
+                hy = cy + (pos * ch) // th
+                hh = (thumb * ch) // th
+        if dss_part(ui, handle, cls, "", ui.anim_id(bid, 2), st, hx, hy, hw, hh):
+            dss_box_end(ui)
+        else:
+            fill = ui.style.col_widget
+            if bs == 2:
+                fill = ui.style.col_widget_active
+            elif bs == 1:
+                fill = ui.style.col_widget_hover
+            rr = hw // 2
+            if hz:
+                rr = hh // 2
+            ui.draw.rect(hx, hy, hw, hh, fill, rr)
+        if tsty:
+            dss_box_end(ui)
+        i += 9
+    while len(log) > n0:
+        log.pop()

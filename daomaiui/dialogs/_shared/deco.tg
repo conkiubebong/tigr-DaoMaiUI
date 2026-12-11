@@ -1,0 +1,17 @@
+from daomaiui.dialogs._shared.styled_on import _ddl_styled_on
+from daomaiui.theme.style_sheet import dss_begin, dss_box_begin, dss_box_end, dss_styled
+from daomaiui.core.context import Ui
+
+def _ddl_deco(ui: Ui, part: str, label: str, wid: int, state: int, x: int, y: int, w: int, h: int) -> bool:
+    """Paint the box of the part `dialog::<part>` (background, border,
+    shadow) at the rectangle when a rule styles it; True then (the caller
+    skips the stock background). Nothing is painted over the content: the
+    box is a backdrop."""
+    if not _ddl_styled_on():
+        return False
+    dss_begin(ui, part, "", label, wid, state)
+    if not dss_styled():
+        return False
+    dss_box_begin(ui, x, y, w, h)
+    dss_box_end(ui)
+    return True

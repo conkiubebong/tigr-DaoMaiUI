@@ -1,0 +1,83 @@
+from daomaiui.views._shared.clip_to import _dvw_clip_to
+from daomaiui.views._shared.decode_flat import _dvw_decode_flat
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.line_col import _dvw_line_col
+from daomaiui.views._shared.ring import _dvw_ring
+from daomaiui.views._shared.sel_col import _dvw_sel_col
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views._shared.tint import _dvw_tint
+from daomaiui.views.constants import DVW_SELECT_ROWS
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import dvw_is_selected
+from daomaiui.views.shared_state import _DVW_LIST, _DVW_TABLE
+from daomaiui.theme.style_sheet import DSS_ALT, DSS_BG, DSS_CHECKED, DSS_COLOR, DSS_FOCUS, DSS_HOVER, DSS_UNSET, dss_begin, dss_box_begin, dss_box_end, dss_get, dss_styled
+from daomaiui.core.context import Ui
+
+def _dvw_row_start(ui: Ui, v: DvwView):
+    """Row background: alternate colour, hover, row selection, current row."""
+    f = v.it_flat
+    y = v.by + f * v.row_h - v.scroll_y
+    v.is_section = False
+    v.is_sticky = False
+    v.section = -1
+    _dvw_decode_flat(v, f)
+    if v.kind == _DVW_LIST:
+        v.item = v.hit_row
+        v.row = v.hit_row
+        v.section = v.hit_section
+        v.is_section = v.hit_row < 0
+    else:
+        v.row = f
+        v.item = f
+    if _dvw_is_tree(v):
+        node = v.t_vis[f]
+        v.it_node = node
+        v.key = v.t_key[node]
+        v.depth = v.t_depth[node]
+    _dvw_clip_to(ui, v, 2)
+    if v.is_section:
+        return
+    w = v.content_w
+    if w < v.bw:
+        w = v.bw
+    rh = v.row_h
+    row_mode = v.kind != _DVW_TABLE or v.select_mode == DVW_SELECT_ROWS
+    # --- ONO-0452: `table::row`, `tree::row`, `list::item`, `property-grid::row`
+    # with :hover, :checked (selected), :focus (the current row of a focused
+    # view), :alt (odd rows), :disabled ---
+    v.r_sty = False
+    v.r_ink = DSS_UNSET
+    if v.sheet:
+        rst = _dvw_sheet_state(ui)
+        if v.row == v.hover_row and v.drag_mode == 0:
+            rst = rst | DSS_HOVER
+        if row_mode and dvw_is_selected(v, v.row, 0):
+            rst = rst | DSS_CHECKED
+        if row_mode and v.focused and v.row == v.cur_row and not v.editing:
+            rst = rst | DSS_FOCUS
+        if v.alternate and (v.row % 2) == 1:
+            rst = rst | DSS_ALT
+        v.r_state = rst
+        v.row_id = ui.anim_id(v.vid, 4096 + v.row)
+        dss_begin(ui, v.n_row, v.cls, "", v.row_id, rst)
+        if dss_styled():
+            v.r_sty = True
+            v.r_ink = dss_get(DSS_COLOR)
+            v.r_bg = dss_get(DSS_BG)
+            dss_box_begin(ui, v.bx, y, v.bw, rh)
+            dss_box_end(ui)
+            return
+    if v.alternate and (v.row % 2) == 1:
+        ac = _dvw_tint(ui.style.col_text, 10)
+        ui.draw.rect(v.bx, y, v.bw, rh, ac, 0)
+    if v.row == v.hover_row and v.drag_mode == 0:
+        hc = _dvw_tint(ui.style.col_text, 16)
+        ui.draw.rect(v.bx, y, v.bw, rh, hc, 0)
+    if row_mode and dvw_is_selected(v, v.row, 0):
+        sc = _dvw_sel_col(ui, v)
+        ui.draw.rect(v.bx, y, v.bw, rh, sc, 0)
+    if row_mode and v.focused and v.row == v.cur_row and not v.editing:
+        _dvw_ring(v, v.bx + 1, y, v.bw - 2, rh, 2)
+    if v.grid_lines:
+        lc = _dvw_line_col(ui)
+        ui.draw.rect(v.bx, y + rh - 1, v.bw, 1, lc, 0)

@@ -1,0 +1,12 @@
+
+
+def _din_lower(s: str) -> str:
+    """ASCII lower case (other code points unchanged)."""
+    out = ""
+    for ch in s:
+        cp = ord(ch)
+        if cp >= 65 and cp <= 90:
+            out = out + chr(cp + 32)
+        else:
+            out = out + ch
+    return out

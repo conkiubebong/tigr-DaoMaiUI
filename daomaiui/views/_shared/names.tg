@@ -1,0 +1,22 @@
+from daomaiui.views._shared.type_of import _dvw_type_of
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_LIST
+
+def _dvw_names(v: DvwView):
+    """Selector names of the view's kind; rebuilt only when the kind changes."""
+    if v.n_kind == v.kind:
+        return
+    v.n_kind = v.kind
+    t = _dvw_type_of(v.kind)
+    v.tname = t
+    v.n_row = t + "::row"
+    if v.kind == _DVW_LIST:
+        v.n_row = "list::item"
+    v.n_cell = t + "::cell"
+    v.n_branch = t + "::branch"
+    # --- ONO-0477 ---
+    v.n_check = t + "::check"
+    v.n_prog = t + "::progress"
+    v.n_chunk = t + "::progress::chunk"
+    v.n_sbar = t + "::scroll-bar"
+    v.n_shandle = t + "::scroll-bar::handle"

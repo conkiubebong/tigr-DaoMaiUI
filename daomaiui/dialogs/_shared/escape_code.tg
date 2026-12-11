@@ -1,0 +1,16 @@
+from daomaiui.dialogs._shared.codes import _ddl_codes
+from daomaiui.dialogs.constants import DDL_BTN_CANCEL, DDL_BTN_CLOSE, DDL_BTN_NO, DDL_RES_DISMISSED
+
+def _ddl_escape_code(buttons: int) -> int:
+    """What Escape / the header close button mean: Cancel, else No, else
+    Close, else the only button, else "dismissed"."""
+    if (buttons & DDL_BTN_CANCEL) != 0:
+        return DDL_BTN_CANCEL
+    if (buttons & DDL_BTN_NO) != 0:
+        return DDL_BTN_NO
+    if (buttons & DDL_BTN_CLOSE) != 0:
+        return DDL_BTN_CLOSE
+    codes = _ddl_codes(buttons)
+    if len(codes) == 1:
+        return codes[0]
+    return DDL_RES_DISMISSED

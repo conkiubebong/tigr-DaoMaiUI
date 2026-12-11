@@ -1,0 +1,22 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_ALL, _DVW_ASKED, _DVW_KIDS, _DVW_OPEN
+
+def _dvw_tree_open_all(v: DvwView, n: int):
+    """Open the branch of node n to the bottom; unknown children are asked
+    for (the ask loop goes on until the branch is complete)."""
+    stack: list[int] = [n]
+    while len(stack) > 0:
+        m = stack.pop()
+        f = v.t_flags[m]
+        if (f & _DVW_KIDS) != 0:
+            v.t_flags[m] = f | _DVW_OPEN | _DVW_ALL
+            if (f & _DVW_ASKED) == 0:
+                v.t_queue.append(m)
+            else:
+                i = v.t_first[m]
+                e = i + v.t_count[m]
+                while i < e:
+                    stack.append(i)
+                    i += 1
+    v.t_dirty = True
+    v.open_changed = True

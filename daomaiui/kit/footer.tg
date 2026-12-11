@@ -1,0 +1,16 @@
+from daomaiui.kit.push_right import dk_push_right
+from daomaiui.core.context import Ui
+
+def dk_footer_begin(ui: Ui, n_buttons: int, button_w_pt: int):
+    """A right-aligned row for `n_buttons` buttons `button_w_pt` wide
+    (call `ui.set_next_width(button_w_pt)` before each); close with
+    `dk_footer_end`."""
+    ui.add_space_px(ui.px(ui.style.modal_pad_bottom_pt) - ui.px(ui.style.spacing_pt))
+    ui.begin_row()
+    bw = ui.px(button_w_pt)
+    sp = ui.px(ui.style.spacing_pt)
+    total = n_buttons * bw + (n_buttons - 1) * sp
+    dk_push_right(ui, total)
+
+def dk_footer_end(ui: Ui):
+    ui.end_row()

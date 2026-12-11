@@ -1,0 +1,73 @@
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets._shared.press_t import _dcl_press_t
+from daomaiui.widgets._shared.text_in import _dcl_text_in
+from daomaiui.widgets.icon import dcl_icon
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_WIDTH, dss_box_begin, dss_box_end, dss_color_or, dss_font_or, dss_size_or, dss_state, dss_text_in, dss_widget
+from daomaiui.kit.constants import DK_ICON_NONE
+from daomaiui.render.paint import dui_color_mix
+from daomaiui.text.labels import dui_label_text, dui_text_width
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, DUI_SHADOW_TILE_HOVER, DUI_SHADOW_TOAST, Ui
+
+def dcl_fab(ui: Ui, label: str, icon: int, cls: str = "") -> bool:
+    """A floating action button: a round accent button with a shadow (it
+    lifts on hover). With a visible `label` it is an extended pill with the
+    text beside the icon. True on the frame it is clicked."""
+    wid = ui.make_id(label)
+    text = dui_label_text(label)
+    font = ui.font_of(ui.style.font_button_pt, True)
+    tw = dui_text_width(text, font)
+    d = ui.px(48)
+    isz = ui.px(20)
+    w = d
+    if tw > 0:
+        w = d + tw + ui.px(8)
+        if icon == DK_ICON_NONE:
+            w = tw + 2 * ui.px(20)
+    # --- ONO-0451 ---
+    if dss_widget(ui, "fab", cls, label, wid, dss_state(ui, wid, False)):
+        fw = dss_size_or(ui, DSS_WIDTH, w)
+        fh = dss_size_or(ui, DSS_HEIGHT, d)
+        ui.allocate(fw, fh)
+        fx = ui.ax
+        fy = ui.ay
+        fc = dss_color_or(ui.style.col_on_accent)
+        ff = dss_font_or(ui, font)
+        dss_box_begin(ui, fx, fy, fw, fh)
+        ui.interact(wid, fx, fy, fw, fh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+        if tw > 0 and icon != DK_ICON_NONE:
+            ix = fx + (fh - isz) // 2
+            dcl_icon(ui, icon, ix * 256 + isz * 128, fy * 256 + fh * 128, isz * 256, fc)
+            dss_text_in(ui, ix + isz + ui.px(8), fy, tw, fh, text, ff, fc, 0)
+        elif tw > 0:
+            dss_text_in(ui, fx, fy, fw, fh, text, ff, fc, 1)
+        else:
+            dcl_icon(ui, icon, fx * 256 + fw * 128, fy * 256 + fh * 128, isz * 256, fc)
+        dss_box_end(ui)
+        return ui.last.clicked
+    # --- end ONO-0451 ---
+    ui.allocate(w, d)
+    x = ui.ax
+    y = ui.ay
+    ui.interact(wid, x, y, w, d, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hov = ui.last.hovered or ui.last.pressed
+    t1 = _dcl_hover_t(ui, wid, hov)
+    t2 = _dcl_press_t(ui, wid, ui.last.pressed)
+    rr = d * 128
+    shadow = DUI_SHADOW_TOAST
+    if hov:
+        shadow = DUI_SHADOW_TILE_HOVER
+    ui.paint_shadow_preset(x * 256, y * 256, w * 256, d * 256, rr, shadow, True)
+    bg = dui_color_mix(ui.style.col_accent, ui.style.col_accent_strong, t1)
+    bg = dui_color_mix(bg, ui.style.col_accent_deep, t2)
+    ui.paint_rrect(x * 256, y * 256, w * 256, d * 256, rr, bg)
+    fg = ui.style.col_on_accent
+    if tw > 0 and icon != DK_ICON_NONE:
+        tx = x + (d - isz) // 2
+        dcl_icon(ui, icon, tx * 256 + isz * 128, y * 256 + d * 128, isz * 256, fg)
+        _dcl_text_in(ui, tx + isz + ui.px(8), y, tw, d, text, font, fg, 0)
+    elif tw > 0:
+        _dcl_text_in(ui, x, y, w, d, text, font, fg, 1)
+    else:
+        dcl_icon(ui, icon, x * 256 + w * 128, y * 256 + d * 128, isz * 256, fg)
+    ui.focus_ring()
+    return ui.last.clicked

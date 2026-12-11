@@ -1,0 +1,4 @@
+
+
+def _dvw_lower(s: str) -> str:
+    return s.lower()

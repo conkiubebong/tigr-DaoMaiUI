@@ -1,0 +1,4 @@
+
+
+def _dvw_has_fill(bg: int, gk: int) -> bool:
+    return gk != 0 or ((bg >> 24) & 255) != 0

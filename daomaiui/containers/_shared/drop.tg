@@ -1,0 +1,7 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.core.context import Ui
+
+def _dct_drop(ui: Ui, mark: int):
+    b = _dct_base(ui, mark)
+    while len(ui.lay_stack) > b:
+        ui.lay_stack.pop()

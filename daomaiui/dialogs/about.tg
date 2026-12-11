@@ -1,0 +1,72 @@
+from daomaiui.dialogs._shared.begin import _ddl_begin
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.footer import _ddl_footer
+from daomaiui.dialogs._shared.note import _ddl_note
+from daomaiui.dialogs.constants import DDL_BTN_CLOSE, DDL_RES_LINK
+from daomaiui.dialogs.modal import ddl_open
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.text.layout import DUI_ALIGN_LEFT
+from daomaiui.core.context import Ui
+
+def ddl_about_open(ui: Ui, id: str):
+    ddl_open(ui, id)
+
+def ddl_about(ui: Ui, id: str, name: str, version: str, text: str, links: list[str], icon_image: int, cls: str = "") -> int:
+    """An about box: an icon area (image `icon_image` of the application's
+    `UiImages`, or when 0 a painted tile with the first letter of `name`),
+    the application `name`, its `version`, a wrapped `text`, and a link
+    button per entry of `links` (the labels; the application opens the
+    addresses). Returns DDL_RES_LINK + i on the frame link i is clicked (the
+    box stays open), Close when it is closed, else 0."""
+    s = _ddl_begin(ui, id, "About " + name, 420, "about", cls)
+    if s == 0:
+        return 0
+    if s == 2:
+        return DDL_BTN_CLOSE
+    ui.begin_row()
+    isz = ui.px(72)
+    ui.allocate(isz, isz)
+    ix = ui.ax
+    iy = ui.ay
+    if icon_image > 0:
+        ui.paint_image(icon_image, ix * 256, iy * 256, isz * 256, isz * 256, ui.px(16) * 256, 0xFFFFFFFF, 1)
+    else:
+        rr = ui.px(16) * 256
+        ui.paint_gradient(ix * 256, iy * 256, isz * 256, isz * 256, rr, rr, rr, rr, 135 * 256, ui.style.col_accent, ui.style.col_accent_deep)
+        lf = ui.font_of(34, True)
+        letter = name[0:1]
+        lw = dui_text_width(letter, lf)
+        lh = dui_text_height(lf)
+        ui.paint_text(ix + (isz - lw) // 2, iy + (isz - lh) // 2, letter, lf, ui.style.col_on_accent)
+    ui.begin_column()
+    nf = ui.font_of(ui.style.font_heading_pt + 4, True)
+    nw = dui_text_width(name, nf)
+    nh = dui_text_height(nf)
+    ui.allocate(nw, nh)
+    ui.paint_text(ui.ax, ui.ay, name, nf, ui.style.col_label)
+    _ddl_note(ui, version, ui.style.col_text_dim)
+    ui.add_space(4)
+    ui.label_wrap(text, DUI_ALIGN_LEFT)
+    ui.end_column()
+    ui.end_row()
+    res = 0
+    n = len(links)
+    if n > 0:
+        ui.begin_row()
+        i = 0
+        while i < n:
+            ui.push_id_int(i)
+            if ui.text_button(links[i]):
+                res = DDL_RES_LINK + i
+            ui.pop_id()
+            ui.add_space(16)
+            i += 1
+        ui.end_row()
+    fres = _ddl_footer(ui, id, DDL_BTN_CLOSE, DDL_BTN_CLOSE, 0, True, cls)
+    _ddl_end(ui)
+    if res != 0:
+        return res
+    if fres != 0:
+        return _ddl_finish(ui, id, fres)
+    return 0

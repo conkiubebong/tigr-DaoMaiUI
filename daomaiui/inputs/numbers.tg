@@ -1,0 +1,207 @@
+from daomaiui.inputs._shared.cp import _din_cp
+from daomaiui.inputs._shared.is_digit import _din_is_digit
+from daomaiui.inputs._shared.pad import _din_pad
+from daomaiui.inputs._shared.pow10 import _din_pow10
+from daomaiui.inputs.constants import DIN_STATE_ACCEPTABLE, DIN_STATE_INTERMEDIATE, DIN_STATE_INVALID
+
+# ---------------------------------------------------------------- numbers ---
+
+def din_strip_sep(s: str, sep: str) -> str:
+    """`s` without the thousands separator `sep` (one code point)."""
+    if sep == "":
+        return s
+    out = ""
+    for ch in s:
+        if ch != sep:
+            out = out + ch
+    return out
+
+def din_format_int(v: int, thousands: bool) -> str:
+    """`v` in decimal; with `thousands`, groups of three digits separated
+    by ","."""
+    if not thousands:
+        return str(v)
+    neg = v < 0
+    a = v
+    if neg:
+        a = 0 - v
+    s = str(a)
+    out = ""
+    n = len(s)
+    i = 0
+    while i < n:
+        if i > 0 and (n - i) % 3 == 0:
+            out = out + ","
+        out = out + s[i:i + 1]
+        i += 1
+    if neg:
+        return "-" + out
+    return out
+
+def din_format_fixed(scaled: int, decimals: int, thousands: bool) -> str:
+    """A fixed-point number (`scaled` = value * 10^decimals) as text with
+    exactly `decimals` digits after the point."""
+    if decimals <= 0:
+        return din_format_int(scaled, thousands)
+    m = _din_pow10(decimals)
+    neg = scaled < 0
+    a = scaled
+    if neg:
+        a = 0 - scaled
+    ip = a // m
+    fp = a % m
+    s = din_format_int(ip, thousands) + "." + _din_pad(fp, decimals)
+    if neg:
+        return "-" + s
+    return s
+
+def din_float_to_fixed(x: float, decimals: int) -> int:
+    """`x` * 10^decimals rounded half away from zero."""
+    m = float(_din_pow10(decimals))
+    if x >= 0.0:
+        return int(x * m + 0.5)
+    return 0 - int((0.0 - x) * m + 0.5)
+
+def din_fixed_to_float(scaled: int, decimals: int) -> float:
+    return float(scaled) / float(_din_pow10(decimals))
+
+def din_parse_int(s: str) -> int:
+    """The whole number in `s` (optional sign, digits); 0 when there are
+    no digits. Use the validators to know whether the text is a number."""
+    v = 0
+    neg = False
+    for ch in s:
+        cp = ord(ch)
+        if cp == 45:
+            neg = True
+        elif _din_is_digit(cp):
+            v = v * 10 + (cp - 48)
+    if neg:
+        return 0 - v
+    return v
+
+def din_parse_fixed(s: str, decimals: int) -> int:
+    """The number in `s` ("-12.5") as value * 10^decimals; extra decimals
+    are cut."""
+    v = 0
+    neg = False
+    frac = -1
+    for ch in s:
+        cp = ord(ch)
+        if cp == 45:
+            neg = True
+        elif cp == 46:
+            if frac < 0:
+                frac = 0
+        elif _din_is_digit(cp):
+            if frac < 0:
+                v = v * 10 + (cp - 48)
+            elif frac < decimals:
+                v = v * 10 + (cp - 48)
+                frac += 1
+    if frac < 0:
+        frac = 0
+    while frac < decimals:
+        v = v * 10
+        frac += 1
+    if neg:
+        return 0 - v
+    return v
+
+# ------------------------------------------------------------- validators ---
+
+def din_validate_int(text: str, lo: int, hi: int) -> int:
+    """DIN_STATE_* of `text` as a whole number in [lo, hi]: empty or a lone
+    sign is intermediate; anything but an optional sign and digits is
+    invalid; a number out of range is intermediate when more digits could
+    bring it into range (10..99 and "5"), invalid when they cannot
+    (0..255 and "300")."""
+    n = len(text)
+    if n == 0:
+        return DIN_STATE_INTERMEDIATE
+    i = 0
+    neg = False
+    c0 = _din_cp(text, 0)
+    if c0 == 45 or c0 == 43:
+        neg = c0 == 45
+        if neg and lo >= 0:
+            return DIN_STATE_INVALID
+        if (not neg) and hi < 0:
+            return DIN_STATE_INVALID
+        i = 1
+    if i == n:
+        return DIN_STATE_INTERMEDIATE
+    if n - i > 18:
+        return DIN_STATE_INVALID
+    v = 0
+    while i < n:
+        cp = _din_cp(text, i)
+        if not _din_is_digit(cp):
+            return DIN_STATE_INVALID
+        v = v * 10 + (cp - 48)
+        i += 1
+    if neg:
+        v = 0 - v
+    if v < lo:
+        if neg:
+            return DIN_STATE_INVALID
+        return DIN_STATE_INTERMEDIATE
+    if v > hi:
+        if neg:
+            return DIN_STATE_INTERMEDIATE
+        return DIN_STATE_INVALID
+    return DIN_STATE_ACCEPTABLE
+
+def din_validate_real(text: str, lo: float, hi: float, decimals: int) -> int:
+    """DIN_STATE_* of `text` as a number in [lo, hi] with at most
+    `decimals` digits after the point ("." is the decimal point). Same range
+    rules as `din_validate_int`; more decimals than allowed is invalid."""
+    n = len(text)
+    if n == 0:
+        return DIN_STATE_INTERMEDIATE
+    lo_s = din_float_to_fixed(lo, decimals)
+    hi_s = din_float_to_fixed(hi, decimals)
+    i = 0
+    neg = False
+    c0 = _din_cp(text, 0)
+    if c0 == 45 or c0 == 43:
+        neg = c0 == 45
+        if neg and lo_s >= 0:
+            return DIN_STATE_INVALID
+        if (not neg) and hi_s < 0:
+            return DIN_STATE_INVALID
+        i = 1
+    digits = 0
+    frac = -1
+    while i < n:
+        cp = _din_cp(text, i)
+        if cp == 46:
+            if frac >= 0 or decimals <= 0:
+                return DIN_STATE_INVALID
+            frac = 0
+        elif _din_is_digit(cp):
+            if frac >= 0:
+                frac += 1
+                if frac > decimals:
+                    return DIN_STATE_INVALID
+            else:
+                digits += 1
+                if digits > 15:
+                    return DIN_STATE_INVALID
+        else:
+            return DIN_STATE_INVALID
+        i += 1
+    if digits == 0 and frac <= 0:
+        return DIN_STATE_INTERMEDIATE
+    v = din_parse_fixed(text, decimals)
+    if v < lo_s:
+        if neg:
+            return DIN_STATE_INVALID
+        return DIN_STATE_INTERMEDIATE
+    if v > hi_s:
+        if neg:
+            return DIN_STATE_INTERMEDIATE
+        if frac >= 0:
+            return DIN_STATE_INVALID
+        return DIN_STATE_INVALID
+    return DIN_STATE_ACCEPTABLE

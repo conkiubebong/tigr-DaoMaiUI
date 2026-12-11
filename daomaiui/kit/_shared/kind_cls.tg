@@ -1,0 +1,19 @@
+from daomaiui.kit.constants import DK_BTN_DANGER, DK_BTN_GHOST, DK_BTN_ON_ACCENT, DK_BTN_PLAIN, DK_BTN_PRIMARY
+
+# --- ONO-0451: style sheet helpers of the kit ---
+def _dk_kind_cls(kind: int, cls: str) -> str:
+    """The class a kit button has in the sheet: the caller's `cls`, else
+    the name of its kind (`button.primary`, `button.danger` ...)."""
+    if len(cls) > 0:
+        return cls
+    if kind == DK_BTN_PRIMARY:
+        return "primary"
+    if kind == DK_BTN_DANGER:
+        return "danger"
+    if kind == DK_BTN_PLAIN:
+        return "plain"
+    if kind == DK_BTN_GHOST:
+        return "ghost"
+    if kind == DK_BTN_ON_ACCENT:
+        return "on-accent"
+    return ""

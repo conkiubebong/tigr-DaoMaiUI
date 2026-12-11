@@ -1,0 +1,33 @@
+from daomaiui.views._shared.move_to import _dvw_move_to
+from daomaiui.views._shared.tree_set_open import _dvw_tree_set_open
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_ASKED, _DVW_KIDS, _DVW_OPEN
+from daomaiui.core.types import DUI_MOD_CTRL, DUI_MOD_SHIFT
+from daomaiui.core.context import Ui
+
+def _dvw_tree_key_lr(ui: Ui, v: DvwView, right: bool, mods: int):
+    r = v.cur_row
+    if r < 0 or r >= len(v.t_vis):
+        return
+    n = v.t_vis[r]
+    f = v.t_flags[n]
+    shift = (mods & DUI_MOD_SHIFT) != 0
+    ctrl = (mods & DUI_MOD_CTRL) != 0
+    if right:
+        if (f & _DVW_KIDS) != 0 and (f & _DVW_OPEN) == 0:
+            _dvw_tree_set_open(v, n, True)
+        elif (f & _DVW_OPEN) != 0 and (f & _DVW_ASKED) != 0 and v.t_count[n] > 0:
+            _dvw_move_to(ui, v, r + 1, v.cur_col, shift, ctrl)
+        return
+    if (f & _DVW_OPEN) != 0:
+        _dvw_tree_set_open(v, n, False)
+        return
+    p = v.t_parent[n]
+    if p < 0:
+        return
+    i = r - 1
+    while i >= 0:
+        if v.t_vis[i] == p:
+            _dvw_move_to(ui, v, i, v.cur_col, shift, ctrl)
+            return
+        i -= 1

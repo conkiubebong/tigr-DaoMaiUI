@@ -1,0 +1,36 @@
+from daomaiui.views._shared.clamp_scroll import _dvw_clamp_scroll
+from daomaiui.views._shared.flat_of import _dvw_flat_of
+from daomaiui.views._shared.slot_of import _dvw_slot_of
+from daomaiui.views._shared.sticky import _dvw_sticky
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_LIST, _DVW_TABLE
+
+# ------------------------------------------------------------ layout rows ---
+
+def _dvw_scroll_into_view(v: DvwView):
+    if v.cur_row < 0 or v.row_h <= 0:
+        return
+    f = _dvw_flat_of(v, v.cur_row)
+    y = f * v.row_h
+    top = 0
+    if v.kind == _DVW_LIST and len(v.sec_starts) > 0:
+        top = v.row_h
+    if y - top < v.scroll_y:
+        v.scroll_y = y - top
+    if y + v.row_h > v.scroll_y + v.bh:
+        v.scroll_y = y + v.row_h - v.bh
+    if v.kind == _DVW_TABLE:
+        k = _dvw_slot_of(v, v.cur_col)
+        if k == 0 and _dvw_sticky(v):
+            v.scroll_x = 0
+        elif k >= 0:
+            left = 0
+            if _dvw_sticky(v):
+                left = v.c_w[0]
+            x0 = v.c_x[k]
+            x1 = x0 + v.c_w[k]
+            if x0 - left < v.scroll_x:
+                v.scroll_x = x0 - left
+            if x1 > v.scroll_x + v.bw:
+                v.scroll_x = x1 - v.bw
+    _dvw_clamp_scroll(v)

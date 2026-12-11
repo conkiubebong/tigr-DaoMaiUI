@@ -1,0 +1,39 @@
+from daomaiui.views._shared.decode_flat import _dvw_decode_flat
+from daomaiui.views._shared.slot_x import _dvw_slot_x
+from daomaiui.views._shared.sticky import _dvw_sticky
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_LIST
+
+# --------------------------------------------------------------- hit testing ---
+
+def _dvw_hit(v: DvwView, sx: int, sy: int):
+    """What lies under screen point (sx, sy): v.hit_row (navigable row, -1),
+    v.hit_col (logical column, -1), v.hit_flat, v.hit_dy (y inside the row)."""
+    v.hit_row = -1
+    v.hit_col = -1
+    v.hit_flat = -1
+    v.hit_dy = 0
+    v.hit_section = -1
+    if v.icon_mode and v.kind == _DVW_LIST:
+        return
+    if sx < v.bx or sy < v.by or sx >= v.bx + v.bw or sy >= v.by + v.bh:
+        return
+    cy = sy - v.by + v.scroll_y
+    f = cy // v.row_h
+    if f < 0 or f >= v.n_flat:
+        return
+    v.hit_flat = f
+    v.hit_dy = cy - f * v.row_h
+    _dvw_decode_flat(v, f)
+    if v.hit_row >= v.n_rows:
+        v.hit_row = -1
+    n = len(v.c_log)
+    if _dvw_sticky(v) and sx < v.bx + v.c_w[0]:
+        v.hit_col = v.c_log[0]
+        return
+    k = 0
+    while k < n:
+        x0 = _dvw_slot_x(v, k)
+        if sx >= x0 and sx < x0 + v.c_w[k]:
+            v.hit_col = v.c_log[k]
+        k += 1

@@ -1,0 +1,10 @@
+from daomaiui.views.model import DvwView
+
+def _dvw_is_under(v: DvwView, n: int, top: int) -> bool:
+    """Node n lies in the branch of `top` (n == top included)."""
+    m = n
+    while m >= 0:
+        if m == top:
+            return True
+        m = v.t_parent[m]
+    return False

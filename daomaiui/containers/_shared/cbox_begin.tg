@@ -1,0 +1,15 @@
+from daomaiui.theme.style_sheet import dss_box_begin, dss_content_w, dss_content_x, dss_content_y, dss_outer_h
+from daomaiui.core.context import DUI_DIR_VERTICAL, Ui
+
+def _dct_cbox_begin(ui: Ui, x: int, y: int, w: int, last_ch: int, top_extra: int) -> int:
+    """Open a styled container (the style is current): paint its box
+    `w` wide and as high as the content measured last frame (`last_ch`) plus
+    `top_extra` needs, and lay the children out inside its padding. Returns
+    the height; `_dct_cbox_end` closes."""
+    h = dss_outer_h(ui, last_ch + top_extra)
+    dss_box_begin(ui, x, y, w, h)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    ui.push_layout_at(DUI_DIR_VERTICAL, cx, cy + top_extra, cx + cw)
+    return h

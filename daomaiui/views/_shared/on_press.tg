@@ -1,0 +1,77 @@
+from daomaiui.views._shared.col_editable import _dvw_col_editable
+from daomaiui.views._shared.edit_request import _dvw_edit_request
+from daomaiui.views._shared.hit import _dvw_hit
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.sel_clear import _dvw_sel_clear
+from daomaiui.views._shared.set_current import _dvw_set_current
+from daomaiui.views._shared.tree_set_open import _dvw_tree_set_open
+from daomaiui.views._shared.tree_toggle_check import _dvw_tree_toggle_check
+from daomaiui.views._shared.tree_zone import _dvw_tree_zone
+from daomaiui.views.constants import DVW_SELECTION_EXTENDED
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import _dvw_select
+from daomaiui.views.shared_state import _DVW_OPEN, _DVW_PROPS
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------------ input ---
+
+def _dvw_on_press(ui: Ui, v: DvwView, px: int, py: int, dbl: bool):
+    _dvw_hit(v, px, py)
+    r = v.hit_row
+    c = v.hit_col
+    if c < 0:
+        c = v.cur_col
+    v.press_now = True
+    v.press_row = r
+    v.press_col = c
+    v.press_px = px
+    v.press_py = py
+    v.drag_mode = 0
+    v.drop_ok = False
+    if r < 0:
+        if v.hit_section < 0 and not ui.mod_ctrl() and v.selection == DVW_SELECTION_EXTENDED:
+            _dvw_sel_clear(v)
+            v.sel_changed = True
+        return
+    tree = _dvw_is_tree(v)
+    if tree:
+        z = _dvw_tree_zone(v, r, px)
+        if z == 1:
+            n = v.t_vis[r]
+            _dvw_tree_set_open(v, n, (v.t_flags[n] & _DVW_OPEN) == 0)
+            return
+        if z == 2:
+            _dvw_tree_toggle_check(v, v.t_vis[r])
+            return
+    ctrl = ui.mod_ctrl()
+    shift = ui.mod_shift()
+    ext = v.selection == DVW_SELECTION_EXTENDED
+    how = 0
+    if shift and ext:
+        how = 2
+        if ctrl:
+            how = 3
+    elif ctrl and ext:
+        how = 1
+    _dvw_select(v, r, c, how)
+    _dvw_set_current(v, r, c)
+    v.scroll_to_cur = False
+    v.clicked_row = r
+    if dbl:
+        if _dvw_col_editable(v, c) and v.kind != _DVW_PROPS:
+            _dvw_edit_request(v, r, c, "", False)
+        else:
+            if tree:
+                n2 = v.t_vis[r]
+                _dvw_tree_set_open(v, n2, (v.t_flags[n2] & _DVW_OPEN) == 0)
+            v.activated = True
+            v.activated_row = r
+    elif v.kind == _DVW_PROPS and c == 1:
+        _dvw_edit_request(v, r, c, "", False)
+    if v.drag_items:
+        v.drag_mode = 2
+        v.drag_src = r
+        if tree:
+            v.drag_src = v.t_vis[r]
+    elif ext:
+        v.drag_mode = 1

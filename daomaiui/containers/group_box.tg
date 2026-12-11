@@ -1,0 +1,229 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.cbox_begin import _dct_cbox_begin
+from daomaiui.containers._shared.cbox_end import _dct_cbox_end
+from daomaiui.containers._shared.cls import _dct_cls
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.fit_w import _dct_fit_w
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.outline import _dct_outline
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers._shared.width import _dct_width
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_CH, _DCT_M_GROUP
+from daomaiui.theme.style_sheet import DSS_CHECKED, DSS_DISABLED, DSS_WIDTH, dss_box_begin, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_is_set, dss_outer_h, dss_outer_w, dss_px, dss_rule_count, dss_state
+from daomaiui.kit.check import dk_mark
+from daomaiui.text.labels import dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.context import DUI_DIR_VERTICAL, DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------- group box and frame ---
+
+def dct_group_box_begin(ui: Ui, label: str, title: str, checkable: bool, checked: bool, flat: bool, cls: str, w_pt: int = 0) -> bool:
+    """A titled group as wide as the layout, or `w_pt` points wide
+    ([ONO-0479]; 0 / `DCT_FILL`: the width left). `checkable`: a check box before
+    the title turns the content on and off (it is disabled while
+    unchecked); returns the new check state (True when not checkable).
+    `flat`: only the title and a line under it, no box. Content is laid out
+    vertically inside; close with `dct_group_box_end`. Sizing: exact in the
+    first frame (the outline is painted after the content)."""
+    gid = ui.make_id(label)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    w = _dct_width(ui, w_pt)
+    if dss_rule_count() > 0:
+        gcls = cls
+        if flat:
+            gcls = _dct_cls(cls, "flat")
+        gst = 0
+        if checkable and checked:
+            gst = DSS_CHECKED
+        if not ui.is_enabled():
+            gst = gst | DSS_DISABLED
+        if _dct_style(ui, "group-box", gcls, label, gid, gst):
+            return _dct_group_styled(ui, gid, label, title, checkable, checked, flat, gcls, x, y, w)
+    pad = ui.px(10)
+    font = ui.font
+    th = dui_text_height(font)
+    title_h = th + ui.px(8)
+    tx = x + pad
+    if flat:
+        tx = x
+    value = checked
+    if checkable:
+        cs = ui.px(ui.style.check_pt)
+        cid = dui_hash_str(gid, "##check")
+        tw = dui_text_width(title, font)
+        ui.interact(cid, tx, y, cs + ui.px(6) + tw, title_h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+        if ui.last.clicked:
+            value = not checked
+        ui.last.set_changed(value != checked)
+        st = 0
+        if value:
+            st = 2
+        hv = ui.last.hovered or ui.last.pressed
+        if not _dct_group_check(ui, cid, tx, y, title_h, cs, value):     # ONO-0477
+            ui.paint_check(tx, y + (title_h - cs) // 2, cs, st, hv)
+            ui.focus_ring()
+        tx += cs + ui.px(6)
+    _dct_text(ui, tx, y, title_h, title, font, ui.style.col_text)
+    cx = x + pad
+    cw = w - 2 * pad
+    if flat:
+        cx = x
+        cw = w
+        t = ui.px(1)
+        if t < 1:
+            t = 1
+        _dct_rect(ui, x, y + title_h, w, t, _dct_line(ui))
+    disabled = checkable and not value
+    ui.begin_disabled(disabled)
+    ui.push_id_int(gid)
+    ui.push_layout_at(DUI_DIR_VERTICAL, cx, y + title_h + ui.px(6), cx + cw)
+    f = 0
+    if flat:
+        f = 1
+    _dct_scope_begin("group-box", cls, label)
+    rec: list[int] = [gid, x, y, w, pad, f, 0, 0]
+    _dct_push(ui, rec, _DCT_M_GROUP)
+    return value
+
+# --- ONO-0477: the check box of a checkable group box, part `group-box::check` ---
+def _dct_group_check(ui: Ui, cid: int, x: int, y: int, h: int, cs: int, value: bool) -> bool:
+    """Paint the title's check box (`cs` px, left at x, centred in the row
+    y..y+h) as `group-box::check` when a rule styles it (states `:checked`,
+    `:hover`, `:pressed`, `:focus`, `:disabled`; `width` is its size, `color`
+    the mark, `outline` the focus ring) and return True; else False."""
+    if dss_rule_count() == 0:
+        return False
+    st = dss_state(ui, cid, value)
+    if not _dct_style(ui, "group-box::check", "", "", ui.anim_id(cid, 1), st):
+        return False
+    ks = cs
+    if dss_is_set(DSS_WIDTH):
+        ks = dss_px(ui, DSS_WIDTH)
+    ky = y + (h - ks) // 2
+    mc = dss_color(ui)
+    dss_box_begin(ui, x, ky, ks, ks)
+    mark = 0
+    if value:
+        mark = 2
+    dk_mark(ui, x, ky, ks, mark, mc)
+    dss_box_end(ui)
+    return True
+
+# --- end ONO-0477 ---
+
+
+def _dct_group_styled(ui: Ui, gid: int, label: str, title: str, checkable: bool, checked: bool, flat: bool, gcls: str, x: int, y: int, w: int) -> bool:
+    """--- ONO-0453 --- `dct_group_box_begin` when a rule styles `group-box`
+    (classes: `flat`; states: `:checked` while a checkable box is ticked,
+    `:disabled`): the sheet's box round everything, the title a part
+    (`group-box::title`: padding, background, colour, font), the content
+    inside the padding. Sized by the content of the last frame."""
+    w = _dct_fit_w(ui, w)
+    tfh = ui.mem_get(gid, _DCT_K_A, dui_text_height(ui.font) + ui.px(8))
+    top_extra = tfh + ui.px(6)
+    h = _dct_cbox_begin(ui, x, y, w, ui.mem_get(gid, _DCT_K_CH, 0), top_extra)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    _dct_scope_begin("group-box", gcls, label)
+    value = checked
+    tx = cx
+    tst = 0
+    if not ui.is_enabled():
+        tst = DSS_DISABLED
+    tid = dui_hash_str(gid, "##title")
+    if checkable and checked:
+        tst = tst | DSS_CHECKED
+    ts = _dct_style(ui, "group-box::title", "", title, tid, tst)
+    tfont = ui.font
+    tcol = ui.style.col_text
+    if ts:
+        tfont = dss_font(ui)
+        tcol = dss_color(ui)
+    tw = dui_text_width(title, tfont)
+    cs = 0
+    csp = 0
+    if checkable:
+        cs = ui.px(ui.style.check_pt)
+        csp = cs + ui.px(6)
+    bw2 = tw + csp
+    bh2 = dui_text_height(tfont)
+    if ts:
+        bw2 = dss_outer_w(ui, tw + csp)
+        bh2 = dss_outer_h(ui, dui_text_height(tfont))
+        dss_box_begin(ui, tx, cy, bw2, bh2)
+        tx = dss_content_x()
+        ty2 = dss_content_y()
+        th2 = dss_content_h()
+    else:
+        ty2 = cy
+        th2 = bh2
+    if checkable:
+        cid = dui_hash_str(gid, "##check")
+        ui.interact(cid, tx, ty2, csp + tw, th2, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+        if ui.last.clicked:
+            value = not checked
+            ui.request_repaint(0)
+        ui.last.set_changed(value != checked)
+        cst = 0
+        if value:
+            cst = 2
+        hv = ui.last.hovered or ui.last.pressed
+        if not _dct_group_check(ui, cid, tx, ty2, th2, cs, value):       # ONO-0477
+            ui.paint_check(tx, ty2 + (th2 - cs) // 2, cs, cst, hv)
+            ui.focus_ring()
+    _dct_text(ui, tx + csp, ty2, th2, title, tfont, tcol)
+    if ts:
+        dss_box_end(ui)
+    nh = bh2
+    if not ts:
+        nh = dui_text_height(ui.font) + ui.px(8)
+    _dct_mem_store(ui, gid, _DCT_K_A, nh)
+    ui.begin_disabled(checkable and not value)
+    ui.push_id_int(gid)
+    f = 0
+    if flat:
+        f = 1
+    rec: list[int] = [gid, x, y, w, 0, f, 1, h]
+    _dct_push(ui, rec, _DCT_M_GROUP)
+    return value
+
+def dct_group_box_end(ui: Ui):
+    gb = _dct_base(ui, _DCT_M_GROUP)
+    gid = _dct_g(ui, gb)
+    x = _dct_g(ui, gb + 1)
+    y = _dct_g(ui, gb + 2)
+    w = _dct_g(ui, gb + 3)
+    pad = _dct_g(ui, gb + 4)
+    flat = _dct_g(ui, gb + 5)
+    gsty = _dct_g(ui, gb + 6)
+    gh = _dct_g(ui, gb + 7)
+    _dct_drop(ui, _DCT_M_GROUP)
+    if gsty != 0:
+        ui.pop_id()
+        ui.end_disabled()
+        _dct_scope_end()
+        _dct_cbox_end(ui, gid, x, y, w, gh)
+        return
+    _dct_scope_end()
+    ui.pop_layout_measure()
+    ch = ui.ah
+    top = ui.ay
+    ui.pop_id()
+    ui.end_disabled()
+    h = top + ch - y + pad
+    if flat != 0:
+        h = top + ch - y
+    else:
+        r = ui.px(ui.style.radius_pt) + ui.px(2)
+        _dct_outline(ui, x, y, w, h, r, _dct_line(ui))
+    ui.allocate(w, h)
+    ui.last.reset(gid, x, y, w, h)

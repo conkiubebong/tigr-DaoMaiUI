@@ -1,0 +1,658 @@
+from daomaiui.dialogs._shared.begin import _ddl_begin
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.footer import _ddl_footer
+from daomaiui.dialogs._shared.ring import _ddl_ring
+from daomaiui.dialogs.constants import DDL_BTN_CANCEL, DDL_BTN_OK, DDL_COLOR_PICKER_MIN_PT
+from daomaiui.dialogs.input import ddl_number_valid, ddl_number_value
+from daomaiui.dialogs.modal import ddl_open
+from daomaiui.dialogs.shared_state import _DDL_BASIC, _DDL_SEED
+from daomaiui.kit.text_field import dk_text_field
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.text.labels import dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_LEFT, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------ colour dialog ---
+
+def ddl_hsv_pack(h: int, s: int, v: int) -> int:
+    """H (0..359 degrees), S and V (0..255) in one int."""
+    return h * 65536 + s * 256 + v
+
+def ddl_hsv_h(p: int) -> int:
+    return p // 65536
+
+def ddl_hsv_s(p: int) -> int:
+    return (p // 256) % 256
+
+def ddl_hsv_v(p: int) -> int:
+    return p % 256
+
+def ddl_rgb_to_hsv(argb: int) -> int:
+    """The HSV of the colour's RGB (alpha ignored), packed with
+    `ddl_hsv_pack`: hue 0..359 degrees (0 for greys), saturation and value
+    0..255. Pure integer arithmetic, rounded to nearest."""
+    r = (argb >> 16) & 255
+    g = (argb >> 8) & 255
+    b = argb & 255
+    mx = r
+    if g > mx:
+        mx = g
+    if b > mx:
+        mx = b
+    mn = r
+    if g < mn:
+        mn = g
+    if b < mn:
+        mn = b
+    d = mx - mn
+    if d == 0:
+        return ddl_hsv_pack(0, 0, mx)
+    s = (d * 255 + mx // 2) // mx
+    num = 0
+    base = 0
+    if mx == r:
+        num = g - b
+        base = 0
+    elif mx == g:
+        num = b - r
+        base = 120
+    else:
+        num = r - g
+        base = 240
+    h = base + (num * 120 + d) // (2 * d)
+    if h < 0:
+        h = h + 360
+    if h >= 360:
+        h = h - 360
+    return ddl_hsv_pack(h, s, mx)
+
+def ddl_hsv_to_rgb(h: int, s: int, v: int) -> int:
+    """The opaque colour 0xFFRRGGBB of H (degrees, any int: taken modulo
+    360), S and V (0..255, clamped)."""
+    hh = h % 360
+    ss = s
+    if ss < 0:
+        ss = 0
+    if ss > 255:
+        ss = 255
+    vv = v
+    if vv < 0:
+        vv = 0
+    if vv > 255:
+        vv = 255
+    if ss == 0:
+        return 0xFF000000 | (vv << 16) | (vv << 8) | vv
+    sector = hh // 60
+    f = hh - sector * 60
+    p = (vv * (255 - ss) + 127) // 255
+    q = (vv * (255 * 60 - ss * f) + 127 * 60) // (255 * 60)
+    t = (vv * (255 * 60 - ss * (60 - f)) + 127 * 60) // (255 * 60)
+    r = vv
+    g = t
+    b = p
+    if sector == 1:
+        r = q
+        g = vv
+        b = p
+    elif sector == 2:
+        r = p
+        g = vv
+        b = t
+    elif sector == 3:
+        r = p
+        g = q
+        b = vv
+    elif sector == 4:
+        r = t
+        g = p
+        b = vv
+    elif sector == 5:
+        r = vv
+        g = p
+        b = q
+    return 0xFF000000 | (r << 16) | (g << 8) | b
+
+def _ddl_hex_digit(n: int) -> str:
+    return "0123456789ABCDEF"[n:n + 1]
+
+def _ddl_hex2(n: int) -> str:
+    return _ddl_hex_digit((n >> 4) & 15) + _ddl_hex_digit(n & 15)
+
+def ddl_color_hex(argb: int, with_alpha: bool) -> str:
+    """"#RRGGBB", or "#AARRGGBB" with `with_alpha`."""
+    s = "#"
+    if with_alpha:
+        s = s + _ddl_hex2((argb >> 24) & 255)
+    return s + _ddl_hex2((argb >> 16) & 255) + _ddl_hex2((argb >> 8) & 255) + _ddl_hex2(argb & 255)
+
+def _ddl_hex_val(c: int) -> int:
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 65 and c <= 70:
+        return c - 55
+    if c >= 97 and c <= 102:
+        return c - 87
+    return -1
+
+def ddl_color_parse_hex(s: str) -> int:
+    """The colour of "#RGB", "#RRGGBB" or "#AARRGGBB" (the # is optional,
+    case does not matter) as 0xAARRGGBB (opaque unless 8 digits), or -1."""
+    t = s
+    if len(t) > 0 and ord(t[0]) == 35:
+        t = t[1:len(t)]
+    n = len(t)
+    if n != 3 and n != 6 and n != 8:
+        return -1
+    vals: list[int] = []
+    for ch in t:
+        d = _ddl_hex_val(ord(ch))
+        if d < 0:
+            return -1
+        vals.append(d)
+    if n == 3:
+        return 0xFF000000 | (vals[0] * 17 << 16) | (vals[1] * 17 << 8) | (vals[2] * 17)
+    if n == 6:
+        return 0xFF000000 | (vals[0] << 20) | (vals[1] << 16) | (vals[2] << 12) | (vals[3] << 8) | (vals[4] << 4) | vals[5]
+    return (vals[0] << 28) | (vals[1] << 24) | (vals[2] << 20) | (vals[3] << 16) | (vals[4] << 12) | (vals[5] << 8) | (vals[6] << 4) | vals[7]
+
+class DdlColor:
+    """The colour edited by the colour dialog / picker, kept by the
+    application: `argb` is the value (0xAARRGGBB), `h` / `s` / `v` its HSV
+    as the user sees it (kept when the colour is grey so the hue does not
+    jump), `old` the colour the dialog was opened with, `recent` the
+    colours accepted before (newest first), `texts` the field texts while
+    they are being edited."""
+    argb: int
+    h: int
+    s: int
+    v: int
+    old: int
+    recent: list[int]
+    texts: list[str]
+
+    def __init__(self):
+        self.argb = 0xFF000000
+        self.h = 0
+        self.s = 0
+        self.v = 0
+        self.old = 0xFF000000
+        self.recent = []
+        self.texts = ["", "", "", "", "", "", "", ""]
+
+def ddl_color_set(st: DdlColor, argb: int):
+    """Make `argb` the colour; the HSV follows (the hue and the saturation
+    stay when the colour is grey or black)."""
+    st.argb = argb
+    p = ddl_rgb_to_hsv(argb)
+    nh = ddl_hsv_h(p)
+    ns = ddl_hsv_s(p)
+    nv = ddl_hsv_v(p)
+    if ns == 0:
+        nh = st.h
+    if nv == 0:
+        nh = st.h
+        ns = st.s
+    st.h = nh
+    st.s = ns
+    st.v = nv
+
+def ddl_color_set_hsv(st: DdlColor, h: int, s: int, v: int):
+    """Make the colour of H, S, V (keeping the alpha); RGB follows."""
+    st.h = h % 360
+    st.s = s
+    st.v = v
+    rgb = ddl_hsv_to_rgb(st.h, st.s, st.v)
+    st.argb = (st.argb & 0xFF000000) | (rgb & 0xFFFFFF)
+
+def ddl_color_set_alpha(st: DdlColor, a: int):
+    al = a
+    if al < 0:
+        al = 0
+    if al > 255:
+        al = 255
+    st.argb = (al << 24) | (st.argb & 0xFFFFFF)
+
+def ddl_color_remember(st: DdlColor, argb: int):
+    """Put `argb` first in the recent colours (at most 10, no duplicates)."""
+    out: list[int] = []
+    out.append(argb)
+    for c in st.recent:
+        if c != argb and len(out) < 10:
+            out.append(c)
+    st.recent = out
+
+def ddl_color_open(ui: Ui, id: str, st: DdlColor, initial: int):
+    """Open the colour dialog `id` on `initial` (0xAARRGGBB)."""
+    ddl_color_set(st, initial)
+    st.old = initial
+    k = 0
+    while k < 8:
+        st.texts[k] = ""
+        k += 1
+    ddl_open(ui, id)
+
+def ddl_color_basic(i: int) -> int:
+    """The i-th colour of the basic row."""
+    return _DDL_BASIC[i]
+
+def _ddl_checker(ui: Ui, x: int, y: int, w: int, h: int, cell: int):
+    """A light/dark checker pattern in the pixel box (for alpha)."""
+    ui.push_clip(x, y, w, h)
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, 0, 0xFFFFFFFF)
+    cols = w // cell + 1
+    rows = h // cell + 1
+    r = 0
+    while r < rows:
+        c = 0
+        while c < cols:
+            if (r + c) % 2 == 1:
+                ui.paint_rrect((x + c * cell) * 256, (y + r * cell) * 256, cell * 256, cell * 256, 0, 0xFFC8C8C8)
+            c += 1
+        r += 1
+    ui.pop_clip()
+
+def _ddl_marker(ui: Ui, cx: int, cy: int, r: int):
+    """A ring marker at (cx, cy) (24.8) of radius r: white over dark."""
+    ui.paint_circle_stroke(cx, cy, r, 384, 0xB0000000)
+    ui.paint_circle_stroke(cx, cy, r - 128, 256, 0xFFFFFFFF)
+
+def _ddl_color_field(ui: Ui, st: DdlColor, k: int, idx: int, label: str, shown_value: str, wpx: int) -> str:
+    """One labelled number / hex field of the picker, the field `wpx` pixels
+    wide. Returns the text the user changed it to this frame, or "" when it
+    was not edited. While the field has the focus it keeps the user's text,
+    else it shows the value."""
+    ui.begin_row()
+    f = ui.font_of(ui.style.font_small_pt, False)
+    lw = ui.px(14)
+    th = dui_text_height(f)
+    if len(label) > 2:
+        lw = dui_text_width(label, f) + ui.px(4)
+    ui.allocate(lw, ui.px(ui.style.control_h_pt))
+    ui.paint_text(ui.ax, ui.ay + (ui.ah - th) // 2, label, f, ui.style.col_text2)
+    ui.next_w = wpx
+    prev = ui.mem_get(k, 9100 + idx, 0)
+    shown = shown_value
+    if prev == 1:
+        shown = st.texts[idx]
+    nt = dk_text_field(ui, "##f" + str(idx), shown, "")
+    focused = ui.last.focused
+    ui.end_row()
+    if focused:
+        ui.mem_set(k, 9100 + idx, 1)
+        st.texts[idx] = nt
+        if nt != shown:
+            return nt
+        return ""
+    ui.mem_set(k, 9100 + idx, 0)
+    return ""
+
+def _ddl_picker_right_w(ui: Ui, fw: int, hexw: int, pw: int) -> int:
+    """Pixels the preview-and-fields column takes with fields `fw` / `hexw`
+    and the preview `pw` wide."""
+    sp = ui.px(ui.style.spacing_pt)
+    f = ui.font_of(ui.style.font_small_pt, False)
+    w = 2 * (ui.px(14) + sp + fw) + sp
+    wh = dui_text_width("Hex", f) + ui.px(4) + sp + hexw
+    if wh > w:
+        w = wh
+    if pw > w:
+        w = pw
+    return w
+
+def ddl_color_picker_width(ui: Ui) -> int:
+    """Pixels `ddl_color_picker` takes in its natural layout (`w_pt` 0) at
+    the current scale and spacing, alpha bar or not."""
+    sp = ui.px(ui.style.spacing_pt)
+    return ui.px(176) + ui.px(10) + ui.px(20) + sp + ui.px(6) + _ddl_picker_right_w(ui, ui.px(80), ui.px(136), ui.px(150))
+
+# --- end ONO-0479 ---
+
+
+def ddl_color_picker(ui: Ui, label: str, st: DdlColor, show_alpha: bool, cls: str = "", w_pt: int = 0) -> bool:
+    """The embeddable colour picker (no dialog chrome): a saturation / value
+    square with a hue bar, optionally an alpha bar over a checker pattern,
+    old / new preview, fields for R, G, B, H, S, V (A) and hex, a row of
+    basic colours and a row of recent colours. All of them edit `st` and
+    keep each other consistent. Mouse (drag in the square and the bars),
+    keyboard (Tab to a square or bar and the arrow keys, Shift for bigger
+    steps). `label` scopes the ids. Returns True on the frames the colour
+    changed.
+
+    [ONO-0479] Width: `w_pt` 0 is the natural layout (about 450 pt at the
+    stock spacing; `ddl_color_picker_width(ui)` gives it in
+    pixels). A `w_pt` > 0 is the most the picker may take: when the natural
+    layout is wider, the square shrinks first (down to 120 pt, the fields
+    staying at its right); below that the preview and the fields go under
+    the square, which takes the width less its hue bar (176 pt at most),
+    and the fields narrow. The swatch rows wrap to as many swatches as fit.
+    Down to `DDL_COLOR_PICKER_MIN_PT` (180 pt) everything fits in `w_pt`; a
+    smaller value lays out as that minimum. A `w_pt` at least the natural
+    width gives the natural layout, pixel for pixel."""
+    k = dui_hash_str(_DDL_SEED, label)
+    ui.push_id_str(label)
+    before = st.argb
+    bh = st.h
+    bs = st.s
+    bv = st.v
+    sv = ui.px(176)
+    hw = ui.px(20)
+    gap = ui.px(10)
+    ah = ui.px(18)
+    # --- ONO-0479: fit in w_pt ---
+    fw = ui.px(80)
+    hexw = ui.px(136)
+    pw = ui.px(150)
+    sw = ui.px(24)
+    sg = ui.px(6)
+    per_line = 12
+    stacked = False
+    if w_pt > 0:
+        wpt = w_pt
+        if wpt < DDL_COLOR_PICKER_MIN_PT:
+            wpt = DDL_COLOR_PICKER_MIN_PT
+        avail = ui.px(wpt)
+        sp = ui.px(ui.style.spacing_pt)
+        right_w = _ddl_picker_right_w(ui, fw, hexw, pw)
+        side = gap + hw + sp + ui.px(6) + right_w
+        if sv + side > avail:
+            if avail - side >= ui.px(120):
+                sv = avail - side
+            else:
+                stacked = True
+                sv2 = avail - gap - hw
+                if sv2 < sv:
+                    sv = sv2
+                lw1 = ui.px(14)
+                fw2 = (avail - sp - 2 * (lw1 + sp)) // 2
+                if fw2 < fw:
+                    fw = fw2
+                f0 = ui.font_of(ui.style.font_small_pt, False)
+                hw2 = avail - (dui_text_width("Hex", f0) + ui.px(4)) - sp
+                if hw2 < hexw:
+                    hexw = hw2
+                if avail < pw:
+                    pw = avail
+        per_line = (avail + sg) // (sw + sg)
+        if per_line > 12:
+            per_line = 12
+        if per_line < 1:
+            per_line = 1
+    if stacked:
+        ui.begin_column()
+    else:
+        ui.begin_row()
+    # --- end ONO-0479 ---
+    # ---- left column: square, hue bar, alpha bar
+    ui.begin_column()
+    ui.allocate(sv + gap + hw, sv)
+    x = ui.ax
+    y = ui.ay
+    sid = ui.make_id("##sv")
+    ui.interact(sid, x, y, sv, sv, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    ns = st.s
+    nv = st.v
+    if ui.last.pressed:
+        rx = ui.pointer_x - x
+        ry = ui.pointer_y - y
+        if rx < 0:
+            rx = 0
+        if rx > sv - 1:
+            rx = sv - 1
+        if ry < 0:
+            ry = 0
+        if ry > sv - 1:
+            ry = sv - 1
+        ns = (rx * 255 + (sv - 1) // 2) // (sv - 1)
+        nv = 255 - (ry * 255 + (sv - 1) // 2) // (sv - 1)
+    if ui.last.focused:
+        stp = 1
+        if ui.mod_shift():
+            stp = 10
+        ns = ns + stp * (ui.key_count(DUI_KEY_RIGHT) - ui.key_count(DUI_KEY_LEFT))
+        nv = nv + stp * (ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_DOWN))
+    if ns < 0:
+        ns = 0
+    if ns > 255:
+        ns = 255
+    if nv < 0:
+        nv = 0
+    if nv > 255:
+        nv = 255
+    if ns != st.s or nv != st.v:
+        ddl_color_set_hsv(st, st.h, ns, nv)
+    sv_focused = ui.last.focused
+    # hue bar
+    hx = x + sv + gap
+    hid = ui.make_id("##hue")
+    ui.interact(hid, hx, y, hw, sv, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    nh = st.h
+    if ui.last.pressed:
+        ry2 = ui.pointer_y - y
+        if ry2 < 0:
+            ry2 = 0
+        if ry2 > sv - 1:
+            ry2 = sv - 1
+        nh = (ry2 * 359 + (sv - 1) // 2) // (sv - 1)
+    if ui.last.focused:
+        stp2 = 1
+        if ui.mod_shift():
+            stp2 = 10
+        nh = nh + stp2 * (ui.key_count(DUI_KEY_DOWN) + ui.key_count(DUI_KEY_RIGHT) - ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT))
+        if nh < 0:
+            nh = 0
+        if nh > 359:
+            nh = 359
+    hue_focused = ui.last.focused
+    if nh != st.h:
+        ddl_color_set_hsv(st, nh, st.s, st.v)
+    # paint the square: white -> hue colour, then transparent -> black
+    rr = ui.px(4) * 256
+    base = ddl_hsv_to_rgb(st.h, 255, 255)
+    ui.paint_gradient(x * 256, y * 256, sv * 256, sv * 256, rr, rr, rr, rr, 90 * 256, 0xFFFFFFFF, base)
+    ui.paint_gradient(x * 256, y * 256, sv * 256, sv * 256, rr, rr, rr, rr, 180 * 256, 0x00000000, 0xFF000000)
+    ui.paint_stroke(x * 256, y * 256, sv * 256, sv * 256, rr, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+    mx = x * 256 + (st.s * (sv - 1) * 256) // 255 + 128
+    my = y * 256 + ((255 - st.v) * (sv - 1) * 256) // 255 + 128
+    _ddl_marker(ui, mx, my, ui.px(6) * 256)
+    _ddl_ring(ui, x, y, sv, sv, sv_focused)
+    # paint the hue bar
+    hp: list[int] = [0, 10923, 21845, 32768, 43690, 54613, 65536]
+    hc: list[int] = [0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000]
+    g = ui.draw.gradient_stops(hx * 256, y * 256, hw * 256, sv * 256, 180 * 256, hp, hc)
+    ui.draw.rrect(hx * 256, y * 256, hw * 256, sv * 256, rr, rr, rr, rr, 0xFFFFFFFF, g)
+    hy = y * 256 + (st.h * (sv - 1) * 256) // 359 + 128
+    ui.paint_rrect(hx * 256 - 128, hy - 384, hw * 256 + 256, 768, 256, 0xFFFFFFFF)
+    ui.paint_stroke(hx * 256 - 128, hy - 384, hw * 256 + 256, 768, 256, 128, DUI_STROKE_INSIDE, 0x90000000)
+    _ddl_ring(ui, hx, y, hw, sv, hue_focused)
+    # alpha bar
+    if show_alpha:
+        ui.allocate(sv + gap + hw, ah)
+        ax = ui.ax
+        ay = ui.ay
+        aid = ui.make_id("##alpha")
+        aw = sv + gap + hw
+        ui.interact(aid, ax, ay, aw, ah, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+        na = (st.argb >> 24) & 255
+        if ui.last.pressed:
+            rx3 = ui.pointer_x - ax
+            if rx3 < 0:
+                rx3 = 0
+            if rx3 > aw - 1:
+                rx3 = aw - 1
+            na = (rx3 * 255 + (aw - 1) // 2) // (aw - 1)
+        if ui.last.focused:
+            stp3 = 1
+            if ui.mod_shift():
+                stp3 = 16
+            na = na + stp3 * (ui.key_count(DUI_KEY_RIGHT) - ui.key_count(DUI_KEY_LEFT))
+        alpha_focused = ui.last.focused
+        if na != ((st.argb >> 24) & 255):
+            ddl_color_set_alpha(st, na)
+        _ddl_checker(ui, ax, ay, aw, ah, ui.px(6))
+        rgb = st.argb & 0xFFFFFF
+        ui.paint_gradient(ax * 256, ay * 256, aw * 256, ah * 256, 0, 0, 0, 0, 90 * 256, rgb, 0xFF000000 | rgb)
+        ui.paint_stroke(ax * 256, ay * 256, aw * 256, ah * 256, 0, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+        kx = ax * 256 + (((st.argb >> 24) & 255) * (aw - 1) * 256) // 255 + 128
+        ui.paint_rrect(kx - 384, ay * 256 - 128, 768, ah * 256 + 256, 256, 0xFFFFFFFF)
+        ui.paint_stroke(kx - 384, ay * 256 - 128, 768, ah * 256 + 256, 256, 128, DUI_STROKE_INSIDE, 0x90000000)
+        _ddl_ring(ui, ax, ay, aw, ah, alpha_focused)
+    ui.end_column()
+    ui.add_space(6)
+    # ---- right column: preview and fields
+    ui.begin_column()
+    ph = ui.px(46)
+    ui.allocate(pw, ph)
+    px0 = ui.ax
+    py0 = ui.ay
+    half = pw // 2
+    _ddl_checker(ui, px0, py0, pw, ph, ui.px(6))
+    ui.paint_rrect4(px0 * 256, py0 * 256, half * 256, ph * 256, rr, 0, 0, rr, st.old)
+    ui.paint_rrect4((px0 + half) * 256, py0 * 256, (pw - half) * 256, ph * 256, 0, rr, rr, 0, st.argb)
+    ui.paint_stroke(px0 * 256, py0 * 256, pw * 256, ph * 256, rr, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+    sf = ui.font_of(ui.style.font_small_pt, False)
+    ui.allocate(pw, dui_text_height(sf))
+    ui.paint_text(ui.ax, ui.ay, "Old", sf, ui.style.col_text_dim)
+    ui.paint_text(ui.ax + half, ui.ay, "New", sf, ui.style.col_text_dim)
+    ui.begin_row()
+    ui.begin_column()
+    r = (st.argb >> 16) & 255
+    gg = (st.argb >> 8) & 255
+    b = st.argb & 255
+    er = _ddl_color_field(ui, st, k, 0, "R", str(r), fw)
+    eg = _ddl_color_field(ui, st, k, 1, "G", str(gg), fw)
+    eb = _ddl_color_field(ui, st, k, 2, "B", str(b), fw)
+    ui.end_column()
+    ui.begin_column()
+    eh = _ddl_color_field(ui, st, k, 3, "H", str(st.h), fw)
+    es = _ddl_color_field(ui, st, k, 4, "S", str(st.s), fw)
+    ev = _ddl_color_field(ui, st, k, 5, "V", str(st.v), fw)
+    ui.end_column()
+    ui.end_row()
+    ea = ""
+    if show_alpha:
+        ea = _ddl_color_field(ui, st, k, 6, "A", str((st.argb >> 24) & 255), fw)
+    ex = _ddl_color_field(ui, st, k, 7, "Hex", ddl_color_hex(st.argb, show_alpha), hexw)
+    ui.end_column()
+    if stacked:
+        ui.end_column()
+    else:
+        ui.end_row()
+    # ---- rows of swatches (ONO-0479: `per_line` to a line)
+    nb = per_line
+    lb = (12 + nb - 1) // nb
+    ui.allocate(nb * sw + (nb - 1) * sg, lb * sw + (lb - 1) * sg)
+    bx = ui.ax
+    by = ui.ay
+    pick = -1
+    i = 0
+    while i < 12:
+        cx0 = bx + (i % nb) * (sw + sg)
+        cy0 = by + (i // nb) * (sw + sg)
+        wid = ui.make_id("##basic" + str(i))
+        ui.interact(wid, cx0, cy0, sw, sw, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+        ui.paint_rrect(cx0 * 256, cy0 * 256, sw * 256, sw * 256, ui.px(5) * 256, _DDL_BASIC[i])
+        ui.paint_stroke(cx0 * 256, cy0 * 256, sw * 256, sw * 256, ui.px(5) * 256, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+        if ui.last.hovered:
+            ui.paint_stroke(cx0 * 256, cy0 * 256, sw * 256, sw * 256, ui.px(5) * 256, 512, DUI_STROKE_INSIDE, ui.style.col_accent)
+        ui.focus_ring()
+        if ui.last.clicked:
+            pick = _DDL_BASIC[i]
+        i += 1
+    nrec = len(st.recent)
+    nr0 = per_line
+    if nr0 > 10:
+        nr0 = 10
+    lr = (10 + nr0 - 1) // nr0
+    ui.allocate(nr0 * sw + (nr0 - 1) * sg, lr * sw + (lr - 1) * sg)
+    rx0 = ui.ax
+    ry00 = ui.ay
+    i = 0
+    while i < 10:
+        cx1 = rx0 + (i % nr0) * (sw + sg)
+        ry0 = ry00 + (i // nr0) * (sw + sg)
+        wid2 = ui.make_id("##recent" + str(i))
+        if i < nrec:
+            ui.interact(wid2, cx1, ry0, sw, sw, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+            _ddl_checker(ui, cx1, ry0, sw, sw, ui.px(6))
+            ui.paint_rrect(cx1 * 256, ry0 * 256, sw * 256, sw * 256, ui.px(5) * 256, st.recent[i])
+            ui.paint_stroke(cx1 * 256, ry0 * 256, sw * 256, sw * 256, ui.px(5) * 256, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+            if ui.last.hovered:
+                ui.paint_stroke(cx1 * 256, ry0 * 256, sw * 256, sw * 256, ui.px(5) * 256, 512, DUI_STROKE_INSIDE, ui.style.col_accent)
+            ui.focus_ring()
+            if ui.last.clicked:
+                pick = st.recent[i]
+        else:
+            ui.paint_stroke(cx1 * 256, ry0 * 256, sw * 256, sw * 256, ui.px(5) * 256, 256, DUI_STROKE_INSIDE, ui.style.col_line)
+        i += 1
+    # ---- apply what was typed or picked
+    if pick >= 0:
+        keep_a = st.argb & 0xFF000000
+        if show_alpha:
+            ddl_color_set(st, keep_a | (pick & 0xFFFFFF))
+        else:
+            ddl_color_set(st, 0xFF000000 | (pick & 0xFFFFFF))
+        if show_alpha and (pick >> 24) != 255 and (pick >> 24) != 0:
+            ddl_color_set_alpha(st, pick >> 24)
+    if er != "" or eg != "" or eb != "":
+        nr = r
+        ng = gg
+        nb = b
+        if er != "" and ddl_number_valid(er, 0):
+            nr = ddl_number_value(er, 0)
+        if eg != "" and ddl_number_valid(eg, 0):
+            ng = ddl_number_value(eg, 0)
+        if eb != "" and ddl_number_valid(eb, 0):
+            nb = ddl_number_value(eb, 0)
+        if nr >= 0 and nr <= 255 and ng >= 0 and ng <= 255 and nb >= 0 and nb <= 255:
+            ddl_color_set(st, (st.argb & 0xFF000000) | (nr << 16) | (ng << 8) | nb)
+    if eh != "" or es != "" or ev != "":
+        nh2 = st.h
+        ns2 = st.s
+        nv2 = st.v
+        if eh != "" and ddl_number_valid(eh, 0) and ddl_number_value(eh, 0) <= 359:
+            nh2 = ddl_number_value(eh, 0)
+        if es != "" and ddl_number_valid(es, 0) and ddl_number_value(es, 0) <= 255:
+            ns2 = ddl_number_value(es, 0)
+        if ev != "" and ddl_number_valid(ev, 0) and ddl_number_value(ev, 0) <= 255:
+            nv2 = ddl_number_value(ev, 0)
+        if nh2 >= 0 and ns2 >= 0 and nv2 >= 0:
+            ddl_color_set_hsv(st, nh2, ns2, nv2)
+    if ea != "" and ddl_number_valid(ea, 0):
+        va = ddl_number_value(ea, 0)
+        if va >= 0 and va <= 255:
+            ddl_color_set_alpha(st, va)
+    if ex != "":
+        hv = ddl_color_parse_hex(ex)
+        if hv >= 0:
+            if show_alpha and len(ex) >= 8:
+                ddl_color_set(st, hv)
+            else:
+                ddl_color_set(st, (st.argb & 0xFF000000) | (hv & 0xFFFFFF))
+    ui.pop_id()
+    changed = st.argb != before or st.h != bh or st.s != bs or st.v != bv
+    if changed:
+        ui.request_repaint(0)
+    return changed
+
+def ddl_color(ui: Ui, id: str, st: DdlColor, title: str, show_alpha: bool, cls: str = "") -> int:
+    """The colour dialog (QColorDialog): `ddl_color_picker` with OK and
+    Cancel. OK keeps `st.argb` (and puts it first in `st.recent`); Cancel,
+    Escape and the header button restore the colour the dialog was opened
+    with. Returns OK, Cancel or 0."""
+    s = _ddl_begin(ui, id, title, 520, "color", cls)
+    if s == 0:
+        return 0
+    if s == 2:
+        ddl_color_set(st, st.old)
+        return DDL_BTN_CANCEL
+    ddl_color_picker(ui, "picker", st, show_alpha, cls)
+    res = _ddl_footer(ui, id, DDL_BTN_OK | DDL_BTN_CANCEL, DDL_BTN_OK, 0, False, cls)
+    _ddl_end(ui)
+    if res != 0:
+        if res == DDL_BTN_OK:
+            ddl_color_remember(st, st.argb)
+        else:
+            ddl_color_set(st, st.old)
+        return _ddl_finish(ui, id, res)
+    return 0

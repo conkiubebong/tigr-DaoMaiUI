@@ -1,0 +1,6 @@
+from daomaiui.theme.style_sheet import dss_state
+from daomaiui.core.context import Ui
+
+def _dct_st(ui: Ui, wid: int, checked: bool) -> int:
+    """State bits of an element: the core's, plus `:checked` / `:on`."""
+    return dss_state(ui, wid, checked)

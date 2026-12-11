@@ -1,0 +1,65 @@
+from daomaiui.widgets._shared.sin import _dcl_sin
+from daomaiui.widgets.constants import DCL_LIGHT_BUSY, DCL_LIGHT_ERROR, DCL_LIGHT_OFF, DCL_LIGHT_OK, DCL_LIGHT_WARN
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_widget
+from daomaiui.render.paint import dui_color_with_alpha
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ---------------------------------------------------------- status light ---
+
+def dcl_status_light(ui: Ui, state: int, text: str, cls: str = "") -> int:
+    """A round indicator lamp (DCL_LIGHT_OFF, _OK, _WARN, _ERROR, _BUSY) with
+    a glow and a highlight, and `text` to its right. BUSY pulses and asks for
+    frames while it is shown; the others are static. Returns `state`."""
+    font = ui.font_of(ui.style.font_button_pt, False)
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    d = ui.px(12)
+    gap = ui.px(8)
+    w = d
+    if tw > 0:
+        w = d + gap + tw
+    hh = th
+    if d > hh:
+        hh = d
+    ui.allocate(w, hh)
+    x = ui.ax
+    y = ui.ay
+    col = ui.style.col_text_dim
+    if state == DCL_LIGHT_OK:
+        col = ui.style.col_ok
+    elif state == DCL_LIGHT_WARN:
+        col = ui.style.col_warn
+    elif state == DCL_LIGHT_ERROR:
+        col = ui.style.col_danger
+    elif state == DCL_LIGHT_BUSY:
+        col = ui.style.col_accent
+    # --- ONO-0451: type `status-light` (its box; `color` is the text) ---
+    tcol = ui.style.col_text
+    sty = dss_widget(ui, "status-light", cls, text, 0, 0)
+    if sty:
+        tcol = dss_color_or(tcol)
+        dss_box_begin(ui, x, y, w, hh)
+    # --- end ONO-0451 ---
+    cx = x * 256 + d * 128
+    cy = y * 256 + hh * 128
+    glow = 0
+    if state != DCL_LIGHT_OFF:
+        glow = 70
+        if state == DCL_LIGHT_BUSY:
+            ph = (ui.time_ms % 1200) * 360 * 256 // 1200
+            glow = 30 + (_dcl_sin(ph) + 1024) * 70 // 2048
+            ui.request_repaint(33)
+        ui.paint_circle(cx, cy, d * 128 + ui.px(3) * 256, dui_color_with_alpha(col, glow))
+    if state == DCL_LIGHT_OFF:
+        ui.paint_circle(cx, cy, d * 128, ui.style.col_line)
+        ui.paint_circle_stroke(cx, cy, d * 128 - 128, 256, ui.style.col_border)
+    else:
+        ui.paint_circle(cx, cy, d * 128, col)
+        ui.paint_circle(cx - d * 28, cy - d * 36, (d * 128) // 4, 0x66FFFFFF)
+    if tw > 0:
+        ui.paint_text(x + d + gap, y + (hh - th) // 2, text, font, tcol)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(0, x, y, w, hh)
+    return state

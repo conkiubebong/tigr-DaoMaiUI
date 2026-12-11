@@ -1,0 +1,25 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers.shared_state import _DCT_M_LINE
+from daomaiui.core.context import Ui
+
+def _dct_line_share(ui: Ui, weight: int) -> int:
+    lb = _dct_base(ui, _DCT_M_LINE)
+    free = _dct_g(ui, lb + 5)
+    tw = _dct_g(ui, lb + 6)
+    acc = _dct_g(ui, lb + 7) + weight
+    given = _dct_g(ui, lb + 8)
+    _dct_s(ui, lb + 7, acc)
+    share = 0
+    if tw > 0:
+        upto = (free * acc) // tw
+        if acc > tw:
+            upto = free
+        share = upto - given
+        _dct_s(ui, lb + 8, given + share)
+    if share < 0:
+        share = 0
+    st = _dct_g(ui, lb + 9)
+    _dct_s(ui, lb + 9, st + share)
+    return share

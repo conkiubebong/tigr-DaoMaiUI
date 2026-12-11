@@ -1,0 +1,8 @@
+from daomaiui.dialogs.shared_state import _DDL_SEED
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------------ common ---
+
+def _ddl_key(ui: Ui, id: str) -> int:
+    return dui_hash_str(_DDL_SEED, id)

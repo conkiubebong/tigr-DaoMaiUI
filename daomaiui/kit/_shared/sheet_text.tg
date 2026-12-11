@@ -1,0 +1,15 @@
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_text, dss_fit_h, dss_fit_w, dss_font_or
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+def _dk_sheet_text(ui: Ui, text: str, font: int, ink: int, align: int):
+    """A styled line of text in the layout (label, caption, badge ...)."""
+    f = dss_font_or(ui, font)
+    tw = dui_text_width(text, f)
+    th = dui_text_height(f)
+    w = dss_fit_w(ui, tw, tw)
+    h = dss_fit_h(ui, th, th)
+    ui.allocate(w, h)
+    dss_box_begin(ui, ui.ax, ui.ay, w, h)
+    dss_content_text(ui, text, f, dss_color_or(ink), align)
+    dss_box_end(ui)

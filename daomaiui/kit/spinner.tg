@@ -1,0 +1,38 @@
+from daomaiui.theme.style_sheet import DSS_WIDTH, dss_box_begin, dss_box_end, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_size_or, dss_widget
+from daomaiui.render.paint import DUI_CAP_ROUND
+from daomaiui.core.context import Ui
+
+def dk_spinner(ui: Ui, label: str, size_pt: int, cls: str = ""):
+    """A 270 degree arc turning at `style.spinner_deg_per_s`. It asks for
+    frames only while it is submitted: a spinner that is not shown costs
+    nothing. [ONO-0451] Sheet type `spinner` (`width`, the box; `color` is
+    the arc's)."""
+    wid = ui.make_id(label)
+    d = ui.px(size_pt)
+    # --- ONO-0451 ---
+    if dss_widget(ui, "spinner", cls, label, wid, 0):
+        d2 = dss_size_or(ui, DSS_WIDTH, d)
+        ui.allocate(d2, d2)
+        sx = ui.ax
+        sy = ui.ay
+        arc_c = dss_color_or(ui.style.col_accent)
+        dss_box_begin(ui, sx, sy, d2, d2)
+        cw = dss_content_w()
+        ang2 = ((ui.time_ms % 360000) * ui.style.spinner_deg_per_s * 256) // 1000
+        ang2 = ang2 % (360 * 256)
+        sw2 = ui.px(2) * 256 + 64
+        ui.paint_arc(dss_content_x() * 256 + cw * 128, dss_content_y() * 256 + dss_content_h() * 128, cw * 128 - sw2 // 2 - 64, sw2, ang2, ang2 + 270 * 256, DUI_CAP_ROUND, arc_c)
+        dss_box_end(ui)
+        ui.request_repaint(33)
+        ui.last.reset(wid, sx, sy, d2, d2)
+        return
+    # --- end ONO-0451 ---
+    ui.allocate(d, d)
+    x = ui.ax
+    y = ui.ay
+    ang = ((ui.time_ms % 360000) * ui.style.spinner_deg_per_s * 256) // 1000
+    ang = ang % (360 * 256)
+    sw = ui.px(2) * 256 + 64
+    ui.paint_arc(x * 256 + d * 128, y * 256 + d * 128, d * 128 - sw // 2 - 64, sw, ang, ang + 270 * 256, DUI_CAP_ROUND, ui.style.col_accent)
+    ui.request_repaint(33)
+    ui.last.reset(wid, x, y, d, d)

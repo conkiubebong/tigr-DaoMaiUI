@@ -1,0 +1,8 @@
+from daomaiui.widgets._shared.t256 import _dcl_t256
+from daomaiui.widgets.shared_state import _DCL_PRESS_MS
+from daomaiui.core.context import Ui
+
+def _dcl_press_t(ui: Ui, wid: int, prs: bool) -> int:
+    a2 = ui.anim_id(wid, 2)
+    pt = ui.animate_bool(a2, prs, _DCL_PRESS_MS)
+    return _dcl_t256(pt)

@@ -1,0 +1,122 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.cbox_begin import _dct_cbox_begin
+from daomaiui.containers._shared.cbox_end import _dct_cbox_end
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.fit_w import _dct_fit_w
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.outline import _dct_outline
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.rrect import _dct_rrect
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.width import _dct_width
+from daomaiui.containers.constants import DCT_FRAME_BOX, DCT_FRAME_PANEL, DCT_FRAME_STYLED, DCT_LOOK_RAISED, DCT_LOOK_SUNKEN
+from daomaiui.containers.shared_state import _DCT_K_CH, _DCT_M_FRAME
+from daomaiui.theme.style_sheet import dss_rule_count
+from daomaiui.core.context import DUI_DIR_VERTICAL, DUI_SHADOW_SMALL, Ui
+
+def dct_frame_begin(ui: Ui, label: str, shape: int, look: int, cls: str, w_pt: int = 0):
+    """A frame around content laid out inside it with 8 pt of padding, as
+    wide as the layout or `w_pt` points ([ONO-0479]; 0 / `DCT_FILL`: the
+    width left): `DCT_FRAME_BOX` (an outline), `DCT_FRAME_PANEL`
+    (panel fill and outline) or `DCT_FRAME_STYLED` (rounded panel fill);
+    `look` `DCT_LOOK_PLAIN`, `_RAISED` (a soft shadow and a lighter top
+    edge) or `_SUNKEN` (the field colour and an inner shade at the top), in
+    the flat style of the library. Sizing: a box is exact in the first frame
+    (drawn after the content); a filled frame paints its fill first, so it
+    uses the content height of last frame (one more frame on a change)."""
+    fid = ui.make_id(label)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    w = _dct_width(ui, w_pt)
+    if dss_rule_count() > 0:
+        # --- ONO-0453: classes `box panel card` for the shape, `raised sunken` for the look
+        fcls = _dct_frame_cls(shape, look)
+        if cls != "":
+            fcls = cls + " " + fcls
+        if _dct_style(ui, "frame", fcls, label, fid, _dct_st(ui, fid, False)):
+            fw = _dct_fit_w(ui, w)
+            fh = _dct_cbox_begin(ui, x, y, fw, ui.mem_get(fid, _DCT_K_CH, 0), 0)
+            _dct_scope_begin("frame", fcls, label)
+            frec: list[int] = [fid, x, y, fw, 0, shape, look, 0, 1, fh]
+            _dct_push(ui, frec, _DCT_M_FRAME)
+            return
+        _dct_scope_begin("frame", fcls, label)
+    pad = ui.px(8)
+    h = ui.mem_get(fid, _DCT_K_CH, 0) + 2 * pad
+    r = ui.px(ui.style.radius_pt)
+    if shape == DCT_FRAME_STYLED:
+        r = ui.px(ui.style.radius_card_pt)
+    fill = ui.style.col_panel
+    if look == DCT_LOOK_SUNKEN:
+        fill = ui.style.col_field
+    if shape != DCT_FRAME_BOX:
+        if look == DCT_LOOK_RAISED:
+            ui.paint_shadow_preset(x * 256, y * 256, w * 256, h * 256, r * 256, DUI_SHADOW_SMALL, True)
+        _dct_rrect(ui, x, y, w, h, r, fill)
+        if look == DCT_LOOK_SUNKEN:
+            sh = ui.px(3)
+            ui.paint_gradient(x * 256, y * 256, w * 256, sh * 256, r * 256, r * 256, 0, 0, 180 * 256, 0x30000000, 0x00000000)
+        if look == DCT_LOOK_RAISED:
+            t = ui.px(1)
+            if t < 1:
+                t = 1
+            _dct_rect(ui, x + r, y, w - 2 * r, t, 0x40FFFFFF)
+    ui.push_layout_at(DUI_DIR_VERTICAL, x + pad, y + pad, x + w - pad)
+    rec: list[int] = [fid, x, y, w, pad, shape, look, r, 0, 0]
+    _dct_push(ui, rec, _DCT_M_FRAME)
+
+def _dct_frame_cls(shape: int, look: int) -> str:
+    if shape == DCT_FRAME_BOX:
+        if look == DCT_LOOK_RAISED:
+            return "box raised"
+        if look == DCT_LOOK_SUNKEN:
+            return "box sunken"
+        return "box"
+    if shape == DCT_FRAME_PANEL:
+        if look == DCT_LOOK_RAISED:
+            return "panel raised"
+        if look == DCT_LOOK_SUNKEN:
+            return "panel sunken"
+        return "panel"
+    if look == DCT_LOOK_RAISED:
+        return "card raised"
+    if look == DCT_LOOK_SUNKEN:
+        return "card sunken"
+    return "card"
+
+def dct_frame_end(ui: Ui):
+    fb = _dct_base(ui, _DCT_M_FRAME)
+    fid = _dct_g(ui, fb)
+    x = _dct_g(ui, fb + 1)
+    y = _dct_g(ui, fb + 2)
+    w = _dct_g(ui, fb + 3)
+    pad = _dct_g(ui, fb + 4)
+    shape = _dct_g(ui, fb + 5)
+    look = _dct_g(ui, fb + 6)
+    r = _dct_g(ui, fb + 7)
+    fsty = _dct_g(ui, fb + 8)
+    fh = _dct_g(ui, fb + 9)
+    _dct_drop(ui, _DCT_M_FRAME)
+    _dct_scope_end()
+    if fsty != 0:
+        _dct_cbox_end(ui, fid, x, y, w, fh)
+        return
+    ui.pop_layout_measure()
+    ch = ui.ah
+    h = ch + 2 * pad
+    if shape == DCT_FRAME_BOX or shape == DCT_FRAME_PANEL:
+        col = _dct_line(ui)
+        if look == DCT_LOOK_SUNKEN:
+            col = ui.style.col_border
+        _dct_outline(ui, x, y, w, h, r, col)
+    if shape != DCT_FRAME_BOX:
+        _dct_mem_store(ui, fid, _DCT_K_CH, ch)
+    ui.allocate(w, h)
+    ui.last.reset(fid, x, y, w, h)

@@ -1,0 +1,9 @@
+from daomaiui.inputs._shared.sext import _din_sext
+from daomaiui.theme.style_sheet import dss_outer_w
+from daomaiui.core.context import Ui
+
+def _din_sw(ui: Ui, w: int) -> int:
+    """A field width `w` (pixels) as the current style sets it: `width`,
+    `min-width`, `max-width` (padding does not widen the default)."""
+    e = _din_sext(ui)
+    return dss_outer_w(ui, w - e)

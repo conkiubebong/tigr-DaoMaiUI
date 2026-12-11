@@ -1,0 +1,347 @@
+from daomaiui.views._shared.body import _dvw_body
+from daomaiui.views._shared.end import _dvw_end
+from daomaiui.views._shared.fit import _dvw_fit
+from daomaiui.views._shared.msort_int import _dvw_msort_int
+from daomaiui.views._shared.next import _dvw_next
+from daomaiui.views._shared.setup import _dvw_setup
+from daomaiui.views._shared.tree_check_set import _dvw_tree_check_set
+from daomaiui.views._shared.tree_rebuild import _dvw_tree_rebuild
+from daomaiui.views._shared.tree_set_open import _dvw_tree_set_open
+from daomaiui.views._shared.tsel_set import _dvw_tsel_set
+from daomaiui.views.constants import DVW_ROOT
+from daomaiui.views.header import DvwHeader, _dvw_hdr_names, _dvw_header_paint, _dvw_header_run
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_ALL, _DVW_ASKED, _DVW_KIDS, _DVW_OPEN, _DVW_PROPS, _DVW_TREE
+from daomaiui.core.context import Ui
+
+def _dvw_mem_find(v: DvwView, key: int) -> int:
+    lo = 0
+    hi = len(v.t_mem_keys)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        k = v.t_mem_keys[mid]
+        if k == key:
+            return v.t_mem_vals[mid]
+        if k < key:
+            lo = mid + 1
+        else:
+            hi = mid
+    return 0
+
+def dvw_tree_ask(v: DvwView) -> bool:
+    """True while the tree wants the children of node `v.ask_key`
+    (`DVW_ROOT` for the top level): give each with `dvw_tree_child`, in
+    order. A node is asked once, when it is first opened (and again only
+    after `dvw_tree_reset`). Call after `dvw_tree_begin`, until False."""
+    if v.asking:
+        n = v.ask_node
+        cnt = len(v.t_key) - v.ask_first
+        if n < 0:
+            v.t_root_first = v.ask_first
+            v.t_root_count = cnt
+            v.t_root_asked = True
+        else:
+            v.t_first[n] = v.ask_first
+            v.t_count[n] = cnt
+            f = v.t_flags[n] | _DVW_ASKED
+            if cnt == 0:
+                if (f & _DVW_KIDS) != 0:
+                    f = f - _DVW_KIDS
+                if (f & _DVW_OPEN) != 0:
+                    f = f - _DVW_OPEN
+            v.t_flags[n] = f
+        v.asking = False
+        v.t_dirty = True
+    while v.t_qpos < len(v.t_queue):
+        n2 = v.t_queue[v.t_qpos]
+        v.t_qpos += 1
+        start = False
+        if n2 < 0:
+            start = not v.t_root_asked
+        elif (v.t_flags[n2] & _DVW_ASKED) == 0 and (v.t_flags[n2] & _DVW_OPEN) != 0:
+            start = True
+        if start:
+            v.asking = True
+            v.ask_node = n2
+            v.ask_key = DVW_ROOT
+            if n2 >= 0:
+                v.ask_key = v.t_key[n2]
+            v.ask_first = len(v.t_key)
+            v.asks += 1
+            return True
+    if v.t_qpos > 0:
+        q: list[int] = []
+        v.t_queue = q
+        v.t_qpos = 0
+    if v.t_dirty:
+        _dvw_tree_rebuild(v)
+    return False
+
+def dvw_tree_child(v: DvwView, key: int, has_children: bool):
+    """One child of `v.ask_key` (inside the `dvw_tree_ask` loop). `key` is
+    the application's id of the node; `has_children` shows the expand arrow
+    (a node that turns out to have none loses it when opened)."""
+    assert v.asking, "dvw_tree_child outside the dvw_tree_ask loop"
+    p = v.ask_node
+    depth = 0
+    pf = 0
+    chk = 0
+    if p >= 0:
+        depth = v.t_depth[p] + 1
+        pf = v.t_flags[p]
+        if v.t_check[p] == 2:
+            chk = 2
+    f = 0
+    if has_children:
+        f = _DVW_KIDS
+        if (pf & _DVW_ALL) != 0:
+            f = f | _DVW_OPEN | _DVW_ALL
+    mem = 0
+    if len(v.t_mem_keys) > 0:
+        mem = _dvw_mem_find(v, key)
+        if (mem & 1) != 0 and has_children:
+            f = f | _DVW_OPEN
+        if (mem & 16) != 0:
+            chk = (mem >> 5) & 3
+    v.t_key.append(key)
+    v.t_parent.append(p)
+    v.t_depth.append(depth)
+    v.t_first.append(0)
+    v.t_count.append(0)
+    v.t_flags.append(f)
+    v.t_check.append(chk)
+    v.t_sel.append(0)
+    n = len(v.t_key) - 1
+    if (f & _DVW_OPEN) != 0:
+        v.t_queue.append(n)
+    if (mem & 2) != 0:
+        _dvw_tsel_set(v, n, True)
+    if (mem & 4) != 0:
+        v.cur_node = n
+    if (mem & 8) != 0:
+        v.anchor_node = n
+
+def _dvw_tree_sort_mem(keys: list[int], vals: list[int]) -> list[int]:
+    """Indexes of `keys` in ascending key order (merge sort)."""
+    n = len(keys)
+    a: list[int] = []
+    i = 0
+    while i < n:
+        a.append(i)
+        i += 1
+    return _dvw_msort_int(a, keys, False)
+
+def dvw_tree_reset(v: DvwView):
+    """Forget every node (the application changed its tree). The top level
+    and the nodes that were open are asked for again by the next
+    `dvw_tree_ask` loop; open, selected, current and checked nodes keep
+    their state by key."""
+    keys: list[int] = []
+    vals: list[int] = []
+    n = len(v.t_key)
+    i = 0
+    while i < n:
+        b = 0
+        if (v.t_flags[i] & _DVW_OPEN) != 0:
+            b = b | 1
+        if v.t_sel[i] != 0:
+            b = b | 2
+        if i == v.cur_node:
+            b = b | 4
+        if i == v.anchor_node:
+            b = b | 8
+        if v.t_check[i] != 0:
+            b = b | 16 | (v.t_check[i] << 5)
+        if b != 0:
+            keys.append(v.t_key[i])
+            vals.append(b)
+        i += 1
+    order = _dvw_tree_sort_mem(keys, vals)
+    mk: list[int] = []
+    mv: list[int] = []
+    for j in order:
+        mk.append(keys[j])
+        mv.append(vals[j])
+    v.t_mem_keys = mk
+    v.t_mem_vals = mv
+    e1: list[int] = []
+    v.t_key = e1
+    e2: list[int] = []
+    v.t_parent = e2
+    e3: list[int] = []
+    v.t_depth = e3
+    e4: list[int] = []
+    v.t_first = e4
+    e5: list[int] = []
+    v.t_count = e5
+    e6: list[int] = []
+    v.t_flags = e6
+    e7: list[int] = []
+    v.t_check = e7
+    e8: list[int] = []
+    v.t_sel = e8
+    e9: list[int] = []
+    v.t_sel_list = e9
+    e10: list[int] = []
+    v.t_vis = e10
+    q: list[int] = [DVW_ROOT]
+    v.t_queue = q
+    v.t_qpos = 0
+    v.t_root_asked = False
+    v.t_root_first = 0
+    v.t_root_count = 0
+    v.cur_node = -1
+    v.anchor_node = -1
+    v.cur_row = -1
+    v.asking = False
+    v.t_dirty = True
+    v.editing = False
+
+def dvw_tree_find(v: DvwView, key: int) -> int:
+    """Internal index of the node with `key`, -1 if not known (linear)."""
+    i = 0
+    n = len(v.t_key)
+    while i < n:
+        if v.t_key[i] == key:
+            return i
+        i += 1
+    return -1
+
+def dvw_tree_expand(v: DvwView, key: int, is_open: bool):
+    """Open or close the node with `key` from code. [ONO-0479] A key the
+    tree does not know yet (its parent was not asked for) is remembered as
+    a pending expansion: the node opens when `dvw_tree_child` gives it, and
+    its children are asked for in the same `dvw_tree_ask` loop. So a branch
+    several levels deep opens in the first frame when its keys are expanded
+    before the loop (at start: right after creating the view), as far as the
+    data source answers in that loop. Closing a pending key forgets it."""
+    n = dvw_tree_find(v, key)
+    if n >= 0:
+        _dvw_tree_set_open(v, n, is_open)
+        return
+    b = 0
+    if is_open:
+        b = 1
+    _dvw_mem_put(v, key, 1, b)
+
+def dvw_tree_expand_keys(v: DvwView, keys: list[int]):
+    """[ONO-0479] `dvw_tree_expand(v, key, True)` for each key, known or
+    pending (a path from the top: `[1, 13]` opens node 1 and its child 13)."""
+    for k in keys:
+        dvw_tree_expand(v, k, True)
+
+def dvw_tree_pending(v: DvwView, key: int) -> bool:
+    """[ONO-0479] True when `key` is not known yet and waits to be opened."""
+    if dvw_tree_find(v, key) >= 0:
+        return False
+    return (_dvw_mem_find(v, key) & 1) != 0
+
+def _dvw_mem_put(v: DvwView, key: int, mask: int, bits: int):
+    """Set the bits `mask` of the kept state of `key` (the sorted store
+    `dvw_tree_reset` fills and `dvw_tree_child` reads) to `bits`."""
+    lo = 0
+    hi = len(v.t_mem_keys)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if v.t_mem_keys[mid] < key:
+            lo = mid + 1
+        else:
+            hi = mid
+    if lo < len(v.t_mem_keys) and v.t_mem_keys[lo] == key:
+        old = v.t_mem_vals[lo]
+        v.t_mem_vals[lo] = old - (old & mask) + (bits & mask)
+        return
+    if (bits & mask) == 0:
+        return
+    mk: list[int] = []
+    mv: list[int] = []
+    i = 0
+    n = len(v.t_mem_keys)
+    while i < n:
+        if i == lo:
+            mk.append(key)
+            mv.append(bits & mask)
+        mk.append(v.t_mem_keys[i])
+        mv.append(v.t_mem_vals[i])
+        i += 1
+    if lo == n:
+        mk.append(key)
+        mv.append(bits & mask)
+    v.t_mem_keys = mk
+    v.t_mem_vals = mv
+
+def dvw_tree_is_open(v: DvwView, key: int) -> bool:
+    n = dvw_tree_find(v, key)
+    if n < 0:
+        return False
+    return (v.t_flags[n] & _DVW_OPEN) != 0
+
+def dvw_tree_check(v: DvwView, key: int) -> int:
+    """Check state of the node with `key`: 0 off, 1 partial, 2 on."""
+    n = dvw_tree_find(v, key)
+    if n < 0:
+        return 0
+    return v.t_check[n]
+
+def dvw_tree_set_check(v: DvwView, key: int, state: int):
+    """Set a node's check state (0 / 2); its branch and parents follow."""
+    n = dvw_tree_find(v, key)
+    if n >= 0:
+        _dvw_tree_check_set(v, n, state)
+
+def dvw_tree_is_selected(v: DvwView, key: int) -> bool:
+    n = dvw_tree_find(v, key)
+    if n < 0:
+        return False
+    return v.t_sel[n] != 0
+
+def dvw_tree_selected_keys(v: DvwView) -> list[int]:
+    out: list[int] = []
+    for n in v.t_sel_list:
+        if v.t_sel[n] != 0:
+            out.append(v.t_key[n])
+    return out
+
+def dvw_tree_current_key(v: DvwView) -> int:
+    """Key of the current node, DVW_ROOT when there is none."""
+    if v.cur_node < 0 or v.cur_node >= len(v.t_key):
+        return DVW_ROOT
+    return v.t_key[v.cur_node]
+
+def dvw_tree_visible_count(v: DvwView) -> int:
+    return len(v.t_vis)
+
+# ===================================================================== tree ===
+
+def dvw_tree_begin(ui: Ui, v: DvwView, hdr: DvwHeader, label: str, w_pt: int, h_pt: int, row_h_pt: int, cls: str):
+    """Start a tree; logical column 0 of `hdr` holds the tree (a tree with
+    no other columns: one column, `hdr.visible = False`). Then the
+    `dvw_tree_ask` loop, then `while dvw_tree_next(ui, v):`."""
+    if len(v.t_key) == 0 and not v.t_root_asked and len(v.t_queue) == 0:
+        q: list[int] = [DVW_ROOT]
+        v.t_queue = q
+        v.t_qpos = 0
+    kind = _DVW_TREE
+    if v.kind == _DVW_PROPS:
+        kind = _DVW_PROPS
+    _dvw_setup(ui, v, kind, label, len(v.t_vis), w_pt, h_pt, row_h_pt, hdr.visible, len(hdr.titles), cls)
+    _dvw_hdr_names(hdr, v.tname)
+    hdr.cls = cls
+    _dvw_fit(ui, v, hdr, True)
+    if hdr.visible:
+        _dvw_header_run(ui, hdr, v.hid, v.x, v.y, v.w, v.hh, v.scroll_x, False, v.bw, v.fit_prev)
+        if hdr.resized or hdr.moved:
+            _dvw_fit(ui, v, hdr, True)
+        _dvw_header_paint(ui, hdr, v.x, v.y, v.w, v.hh, v.scroll_x, False, v.bw)
+    if v.cur_row >= len(v.t_vis):
+        v.cur_row = -1
+    _dvw_body(ui, v)
+
+def dvw_tree_next(ui: Ui, v: DvwView) -> bool:
+    """Next visible cell of the tree: `v.key` (the node), `v.depth`, `v.row`
+    (visible row), `v.col`. The first column's rectangle starts after the
+    indentation, arrow and check box."""
+    return _dvw_next(ui, v)
+
+def dvw_tree_end(ui: Ui, v: DvwView):
+    _dvw_end(ui, v)

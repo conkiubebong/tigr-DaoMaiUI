@@ -1,0 +1,492 @@
+from daomaiui.containers._shared.arrow import _dct_arrow
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.hover import _dct_hover
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.menu_close import _dct_menu_close
+from daomaiui.containers._shared.menu_open import _dct_menu_open
+from daomaiui.containers._shared.mpanel_id import _dct_mpanel_id
+from daomaiui.containers._shared.msub_close import _dct_msub_close
+from daomaiui.containers._shared.msub_open import _dct_msub_open
+from daomaiui.containers._shared.mtitle_id import _dct_mtitle_id
+from daomaiui.containers._shared.outline import _dct_outline
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.rrect import _dct_rrect
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.strip_amp import _dct_strip_amp
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers._shared.upper import _dct_upper
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_K_C, _DCT_K_D, _DCT_K_E, _DCT_K_H, _DCT_K_ITEM, _DCT_K_ITEMC, _DCT_LAYER_MENU, _DCT_MI_ENABLED, _DCT_MI_SEP, _DCT_MI_SUB, _DCT_M_MBAR, _DCT_M_MENU, _DCT_SUB_MS
+from daomaiui.theme.style_sheet import DSS_CHECKED, DSS_DISABLED, DSS_HEIGHT, DSS_HOVER, DSS_MARGIN, DSS_MIN_W, DSS_PADDING, dss_begin, dss_box_begin, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_is_set, dss_outer_h, dss_outer_w, dss_px
+from daomaiui.kit.constants import DK_ICON_CHECK, DK_ICON_NONE
+from daomaiui.kit.icon import dk_icon
+from daomaiui.render.paint import dui_color_with_alpha
+from daomaiui.text.labels import dui_hash_int, dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_EV_STRIDE
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, DUI_SHADOW_POPUP, DUI_SHADOW_SMALL, Ui
+
+def _dct_mnemonic(label: str) -> int:
+    """Upper-case code of the character after the first single '&' in the
+    label ("&File" -> 'F'), or 0."""
+    n = len(label)
+    i = 0
+    while i < n - 1:
+        if label[i] == "&":
+            nx = label[i + 1]
+            if nx != "&":
+                return _dct_upper(ord(nx))
+            i += 1
+        i += 1
+    return 0
+
+def _dct_mnemonic_pos(text: str) -> int:
+    """Index, in the stripped text, of the mnemonic character, or -1."""
+    n = len(text)
+    i = 0
+    j = 0
+    while i < n:
+        ch = text[i]
+        if ch == "&" and i + 1 < n:
+            if text[i + 1] != "&":
+                return j
+            i += 2
+            j += 1
+        else:
+            i += 1
+            j += 1
+    return -1
+
+def _dct_paint_mnemonic(ui: Ui, label: str, x: int, y: int, h: int, font: int, color: int, underline: bool) -> int:
+    """Paint a label with '&' markers, underlining the mnemonic character
+    when `underline`. Returns the width."""
+    text = _dct_strip_amp(label)
+    tw = _dct_text(ui, x, y, h, text, font, color)
+    if underline:
+        k = _dct_mnemonic_pos(label)
+        if k >= 0:
+            pre = text[0:k]
+            one = text[k:k + 1]
+            ux = x + dui_text_width(pre, font)
+            uw = dui_text_width(one, font)
+            th = dui_text_height(font)
+            uy = y + (h - th) // 2 + th - 1
+            t = ui.px(1)
+            if t < 1:
+                t = 1
+            _dct_rect(ui, ux, uy, uw, t, color)
+    return tw
+
+def dct_menu_begin(ui: Ui, title: str) -> bool:
+    """A menu title in the bar; True while its menu is open: then submit its
+    items and call `dct_menu_end` (only then)."""
+    mr = _dct_base(ui, _DCT_M_MBAR)
+    mb = _dct_g(ui, mr)
+    y = _dct_g(ui, mr + 2)
+    h = _dct_g(ui, mr + 4)
+    cx = _dct_g(ui, mr + 5)
+    i = _dct_g(ui, mr + 6)
+    _dct_s(ui, mr + 6, i + 1)
+    font = ui.font
+    text = _dct_strip_amp(title)
+    padx = ui.px(ui.style.pad_x_pt)
+    bw = dui_text_width(text, font) + 2 * padx
+    tid = dui_hash_int(mb, 3000 + i)
+    m2 = ui.px(2)
+    ty0 = y + m2
+    th0 = h - 2 * m2
+    open_i = ui.mem_get(mb, _DCT_K_A, -1)
+    # --- ONO-0453: `menu-bar::item` (`:on` / `:checked` while its menu is open)
+    isty = _dct_style(ui, "menu-bar::item", "", text, tid, _dct_st(ui, tid, open_i == i))
+    if isty:
+        font = dss_font(ui)
+        bw = dss_outer_w(ui, dui_text_width(text, font))
+        ty0 = _dct_g(ui, mr + 8)
+        th0 = _dct_g(ui, mr + 9)
+        dss_box_begin(ui, cx, ty0, bw, th0)
+    _dct_s(ui, mr + 5, cx + bw)
+    ui.interact(tid, cx, ty0, bw, th0, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    clicked = ui.last.clicked
+    hovered = ui.last.hovered
+    open_i = ui.mem_get(mb, _DCT_K_A, -1)
+    if clicked:
+        if open_i == i:
+            _dct_menu_close(ui, mb)
+        else:
+            _dct_menu_open(ui, mb, i, False)
+    elif hovered and open_i >= 0 and open_i != i:
+        _dct_menu_open(ui, mb, i, False)
+    ui.mem_set(_dct_mtitle_id(mb), _DCT_K_ITEM + i, _dct_mnemonic(title))
+    is_open = ui.mem_get(mb, _DCT_K_A, -1) == i
+    r = ui.px(ui.style.radius_pt)
+    ink = ui.style.col_text
+    if isty:
+        ink = dss_color(ui)
+        _dct_paint_mnemonic(ui, title, dss_content_x(), dss_content_y(), dss_content_h(), font, ink, True)
+        dss_box_end(ui)
+    else:
+        if is_open or hovered:
+            _dct_rrect(ui, cx, y + m2, bw, h - 2 * m2, r, _dct_hover(ui))
+        if not ui.is_enabled():
+            ink = ui.style.col_text_dim
+        _dct_paint_mnemonic(ui, title, cx + padx, y, h, font, ink, True)
+    if is_open:
+        _dct_mpanel_begin(ui, mb, 0, cx, y + h)
+        return True
+    return False
+
+def dct_menu_end(ui: Ui):
+    _dct_mpanel_end(ui)
+
+def _dct_mrow_h(ui: Ui) -> int:
+    if ui.style.kit_look:
+        return ui.px(ui.style.menu_row_h_pt)
+    return _dct_row_h(ui)
+
+def _dct_mpanel_begin(ui: Ui, mb: int, level: int, x: int, y: int):
+    pid = _dct_mpanel_id(mb, level)
+    minw = ui.px(ui.style.menu_min_w_pt)
+    w = ui.mem_get(pid, _DCT_K_C, minw)
+    h = ui.mem_get(pid, _DCT_K_D, 0)
+    if x + w > ui.screen_w:
+        x = ui.screen_w - w
+    if x < 0:
+        x = 0
+    if y + h > ui.screen_h:
+        y = ui.screen_h - h
+    if y < 0:
+        y = 0
+    pad = ui.px(4)
+    if ui.style.kit_look:
+        pad = ui.px(ui.style.menu_margin_pt)
+    if _dct_style(ui, "menu", "", "menu", pid, 0):
+        # --- ONO-0453: `menu` (the panel): its padding is the room round the items
+        if dss_is_set(DSS_PADDING + 3):
+            pad = dss_px(ui, DSS_PADDING + 3)
+        if dss_is_set(DSS_MIN_W):
+            minw = dss_px(ui, DSS_MIN_W)
+            if w < minw:
+                w = minw
+    ui.begin_layer(_DCT_LAYER_MENU + 2 * level + 1, mb)
+    _dct_scope_begin("menu", "", "menu")
+    rec: list[int] = [mb, level, pid, x, y, y + pad, w, 0, 0, 0, pad]
+    _dct_push(ui, rec, _DCT_M_MENU)
+
+def _dct_micon_w(ui: Ui) -> int:
+    return ui.px(26)
+
+def _dct_marrow_w(ui: Ui) -> int:
+    return ui.px(18)
+
+def _dct_mpanel_end(ui: Ui):
+    b = _dct_base(ui, _DCT_M_MENU)
+    mb = _dct_g(ui, b)
+    level = _dct_g(ui, b + 1)
+    pid = _dct_g(ui, b + 2)
+    x = _dct_g(ui, b + 3)
+    y = _dct_g(ui, b + 4)
+    cy = _dct_g(ui, b + 5)
+    n = _dct_g(ui, b + 7)
+    maxl = _dct_g(ui, b + 8)
+    maxs = _dct_g(ui, b + 9)
+    pad = _dct_g(ui, b + 10)
+    _dct_drop(ui, _DCT_M_MENU)
+    ui.end_layer()
+    _dct_scope_end()
+    gap = 0
+    if maxs > 0:
+        gap = ui.px(24)
+    w = 2 * pad + _dct_micon_w(ui) + maxl + gap + maxs + _dct_marrow_w(ui) + ui.px(4)
+    minw = ui.px(ui.style.menu_min_w_pt)
+    msty = _dct_style(ui, "menu", "", "menu", pid, 0)
+    if msty and dss_is_set(DSS_MIN_W):
+        minw = dss_px(ui, DSS_MIN_W)
+    if w < minw:
+        w = minw
+    h = cy - y + pad
+    ui.begin_layer(_DCT_LAYER_MENU + 2 * level, mb)
+    ui.interact(dui_hash_str(pid, "##body"), x, y, w, h, DUI_SENSE_HOVER)
+    r = ui.px(ui.style.radius_pt)
+    if msty:
+        dss_box_begin(ui, x, y, w, h)
+        dss_box_end(ui)
+    else:
+        if ui.style.kit_look:
+            r = ui.px(ui.style.radius_modal_pt)
+            ui.paint_shadow_preset(x * 256, y * 256, w * 256, h * 256, r * 256, DUI_SHADOW_POPUP, True)
+            _dct_rrect(ui, x, y, w, h, r, ui.style.col_modal)
+        else:
+            ui.paint_shadow_preset(x * 256, y * 256, w * 256, h * 256, r * 256, DUI_SHADOW_SMALL, True)
+            _dct_rrect(ui, x, y, w, h, r, ui.style.col_panel)
+        _dct_outline(ui, x, y, w, h, r, _dct_line(ui))
+    ui.end_layer()
+    ui.mem_set(pid, _DCT_K_A, x)
+    ui.mem_set(pid, _DCT_K_B, y)
+    _dct_mem_store(ui, pid, _DCT_K_C, w)
+    _dct_mem_store(ui, pid, _DCT_K_D, h)
+    ui.mem_set(pid, _DCT_K_H, n)
+    ui.last.reset(pid, x, y, w, h)
+
+def _dct_pointer_moved(ui: Ui) -> bool:
+    i = 0
+    n = len(ui.events)
+    while i < n:
+        if ui.events[i] == 1:
+            return True
+        i += DUI_EV_STRIDE
+    return False
+
+def _dct_mitem(ui: Ui, label: str, shortcut: str, icon: int, kind: int, state: bool, enabled: bool) -> bool:
+    """One menu row. kind: 0 command, 1 check, 2 radio, 3 sub-menu.
+    Returns True when it was chosen (by click or keyboard) this frame."""
+    b = _dct_base(ui, _DCT_M_MENU)
+    mb = _dct_g(ui, b)
+    level = _dct_g(ui, b + 1)
+    pid = _dct_g(ui, b + 2)
+    x = _dct_g(ui, b + 3)
+    cy = _dct_g(ui, b + 5)
+    w = _dct_g(ui, b + 6)
+    idx = _dct_g(ui, b + 7)
+    pad = _dct_g(ui, b + 10)
+    if not ui.is_enabled():
+        enabled = False
+    font = ui.font
+    text = _dct_strip_amp(label)
+    # --- ONO-0453: `menu::item` (`:hover` the lit row, `:disabled`, `:checked`
+    # for a ticked check / radio item or an open sub-menu)
+    iid = dui_hash_int(pid, 2000 + idx)
+    ist0 = 0
+    if not enabled:
+        ist0 = DSS_DISABLED
+    if (kind == 1 or kind == 2) and state:
+        ist0 = ist0 | DSS_CHECKED
+    isty = _dct_style(ui, "menu::item", "", text, iid, ist0)
+    xpad = 0
+    if isty:
+        font = dss_font(ui)
+        xpad = dss_px(ui, DSS_PADDING + 1) + dss_px(ui, DSS_PADDING + 3)
+    lw = dui_text_width(text, font) + xpad
+    sw = 0
+    if len(shortcut) > 0:
+        sw = dui_text_width(shortcut, font)
+    if lw > _dct_g(ui, b + 8):
+        _dct_s(ui, b + 8, lw)
+    if sw > _dct_g(ui, b + 9):
+        _dct_s(ui, b + 9, sw)
+    rh = _dct_mrow_h(ui)
+    if isty:
+        rh = dss_outer_h(ui, dui_text_height(font))
+    _dct_s(ui, b + 5, cy + rh)
+    _dct_s(ui, b + 7, idx + 1)
+    rx = x + pad
+    rw = w - 2 * pad
+    flags = 0
+    if enabled:
+        flags = _DCT_MI_ENABLED
+    if kind == 3:
+        flags = flags | _DCT_MI_SUB
+    mn = _dct_mnemonic(label)
+    ui.mem_set(pid, _DCT_K_ITEM + idx, flags | (mn << 8))
+    ui.mem_str_set(pid, _DCT_K_ITEM + idx, text)
+    sense = DUI_SENSE_HOVER
+    if enabled:
+        sense = DUI_SENSE_HOVER | DUI_SENSE_CLICK
+    ui.interact(iid, rx, cy, rw, rh, sense)
+    hovered = ui.last.hovered
+    clicked = ui.last.clicked
+    hk = _DCT_K_ITEMC + level
+    hl = ui.mem_get(mb, hk, -1)
+    if hl == -2 and enabled:
+        hl = idx
+        ui.mem_set(mb, hk, idx)
+    depth = ui.mem_get(mb, _DCT_K_B, 1)
+    chain = ui.mem_get(mb, _DCT_K_ITEM + level, -1)
+    activated = False
+    if hovered:
+        if _dct_pointer_moved(ui) and hl != idx:
+            hl = idx
+            ui.mem_set(mb, hk, idx)
+            ui.request_repaint(0)
+        want = -1
+        if kind == 3 and enabled:
+            want = idx
+        cand = level * 1000 + idx + 1
+        sub_ok = chain == want and (want < 0 and depth == level + 1 or want >= 0 and depth >= level + 2)
+        if not sub_ok:
+            if ui.mem_get(mb, _DCT_K_D, 0) != cand:
+                ui.mem_set(mb, _DCT_K_D, cand)
+                ui.mem_set(mb, _DCT_K_C, ui.time_ms)
+                ui.request_repaint(_DCT_SUB_MS)
+            else:
+                el = ui.time_ms - ui.mem_get(mb, _DCT_K_C, 0)
+                if el >= _DCT_SUB_MS:
+                    ui.mem_set(mb, _DCT_K_D, 0)
+                    if want >= 0:
+                        _dct_msub_open(ui, mb, level, idx, False)
+                    else:
+                        _dct_msub_close(ui, mb, level)
+                    depth = ui.mem_get(mb, _DCT_K_B, 1)
+                    chain = ui.mem_get(mb, _DCT_K_ITEM + level, -1)
+                else:
+                    ui.request_repaint(_DCT_SUB_MS - el)
+        elif ui.mem_get(mb, _DCT_K_D, 0) == cand:
+            ui.mem_set(mb, _DCT_K_D, 0)
+    if clicked and enabled:
+        if kind == 3:
+            _dct_msub_open(ui, mb, level, idx, False)
+            depth = ui.mem_get(mb, _DCT_K_B, 1)
+            chain = idx
+        else:
+            activated = True
+    act = ui.mem_get(mb, _DCT_K_E, 0)
+    if act == level * 1000 + idx + 1:
+        ui.mem_set(mb, _DCT_K_E, 0)
+        if enabled and kind != 3:
+            activated = True
+    # paint
+    r = ui.px(ui.style.radius_pt)
+    lit = hl == idx or (kind == 3 and chain == idx and depth >= level + 2)
+    ink = ui.style.col_text
+    # content box of the row: the whole row, or inside the sheet's padding
+    ix = rx
+    iy0 = cy
+    ih = rh
+    iwid = rw
+    if isty:
+        ist = ist0
+        if lit and enabled:
+            ist = ist | DSS_HOVER
+        if kind == 3 and chain == idx and depth >= level + 2:
+            ist = ist | DSS_CHECKED
+        dss_begin(ui, "menu::item", "", text, iid, ist)
+        dss_box_begin(ui, rx, cy, rw, rh)
+        ix = dss_content_x()
+        iy0 = dss_content_y()
+        ih = dss_content_h()
+        iwid = dss_content_w()
+        ink = dss_color(ui)
+    else:
+        if lit:
+            _dct_rrect(ui, rx, cy, rw, rh, r, _dct_hover(ui))
+        if not enabled:
+            ink = ui.style.col_text_dim
+    iw = _dct_micon_w(ui)
+    icx = ix + iw // 2
+    icy = iy0 + ih // 2
+    isz = ui.px(14)
+    if kind == 1:
+        if state:
+            dk_icon(ui, DK_ICON_CHECK, icx * 256, icy * 256, isz * 256, ink)
+    elif kind == 2:
+        ring = ui.px(5)
+        ui.paint_circle_stroke(icx * 256, icy * 256, ring * 256 - 128, 256, ink)
+        if state:
+            dot = ui.px(3)
+            ui.paint_circle(icx * 256, icy * 256, dot * 256, ink)
+    elif icon != DK_ICON_NONE:
+        dk_icon(ui, icon, icx * 256, icy * 256, isz * 256, ink)
+    _dct_paint_mnemonic(ui, label, ix + iw, iy0, ih, font, ink, True)
+    aw = _dct_marrow_w(ui)
+    if sw > 0:
+        if isty:
+            _dct_text(ui, ix + iwid - aw - sw, iy0, ih, shortcut, font, dui_color_with_alpha(ink, 150))
+        else:
+            _dct_text(ui, rx + rw - aw - sw, cy, rh, shortcut, font, ui.style.col_text_dim)
+    if kind == 3:
+        _dct_arrow(ui, ix + iwid - aw // 2, icy, ui.px(8), 0, ink)
+    if isty:
+        dss_box_end(ui)
+    if activated:
+        _dct_menu_close(ui, mb)
+    return activated
+
+def dct_menu_item(ui: Ui, label: str, shortcut: str, icon: int, enabled: bool) -> bool:
+    """A command: True on the frame it is chosen (the menus then close).
+    `label` may mark its mnemonic with '&'; `shortcut` is only shown, right
+    aligned ("Ctrl+S"; the application handles the key itself); `icon` a
+    `DK_ICON_*` (DK_ICON_NONE: none)."""
+    return _dct_mitem(ui, label, shortcut, icon, 0, False, enabled)
+
+def dct_menu_check(ui: Ui, label: str, shortcut: str, checked: bool, enabled: bool) -> bool:
+    """A check item: returns the new state (flipped on the frame it is
+    chosen): `wrap = dct_menu_check(ui, "&Word wrap", "", wrap, True)`."""
+    if _dct_mitem(ui, label, shortcut, DK_ICON_NONE, 1, checked, enabled):
+        return not checked
+    return checked
+
+def dct_menu_radio(ui: Ui, label: str, selected: bool, enabled: bool) -> bool:
+    """A radio item (one of a group the caller keeps): True on the frame it
+    is chosen."""
+    return _dct_mitem(ui, label, "", DK_ICON_NONE, 2, selected, enabled)
+
+def dct_menu_separator(ui: Ui):
+    b = _dct_base(ui, _DCT_M_MENU)
+    pid = _dct_g(ui, b + 2)
+    x = _dct_g(ui, b + 3)
+    cy = _dct_g(ui, b + 5)
+    w = _dct_g(ui, b + 6)
+    idx = _dct_g(ui, b + 7)
+    pad = _dct_g(ui, b + 10)
+    h = ui.px(7)
+    t = ui.px(1)
+    if t < 1:
+        t = 1
+    if _dct_style(ui, "menu::separator", "", "separator", dui_hash_int(pid, 2000 + idx), 0):
+        # --- ONO-0453: a box `height` thick (default 1 px) between its margins
+        sh = t
+        if dss_is_set(DSS_HEIGHT):
+            sh = dss_px(ui, DSS_HEIGHT)
+        mt = dss_px(ui, DSS_MARGIN)
+        mb2 = dss_px(ui, DSS_MARGIN + 2)
+        ml = dss_px(ui, DSS_MARGIN + 3)
+        mr2 = dss_px(ui, DSS_MARGIN + 1)
+        sh2 = sh + mt + mb2
+        _dct_s(ui, b + 5, cy + sh2)
+        _dct_s(ui, b + 7, idx + 1)
+        ui.mem_set(pid, _DCT_K_ITEM + idx, _DCT_MI_SEP)
+        ui.mem_str_set(pid, _DCT_K_ITEM + idx, "")
+        dss_box_begin(ui, x + pad + ml, cy + mt, w - 2 * pad - ml - mr2, sh)
+        dss_box_end(ui)
+        return
+    _dct_s(ui, b + 5, cy + h)
+    _dct_s(ui, b + 7, idx + 1)
+    ui.mem_set(pid, _DCT_K_ITEM + idx, _DCT_MI_SEP)
+    ui.mem_str_set(pid, _DCT_K_ITEM + idx, "")
+    lx = x + pad + ui.px(4)
+    lw = w - 2 * pad - ui.px(8)
+    _dct_rect(ui, lx, cy + h // 2, lw, t, _dct_line(ui))
+
+def dct_submenu_begin(ui: Ui, label: str, icon: int, enabled: bool) -> bool:
+    """An item that opens a sub-menu beside the panel; True while it is
+    open: then submit its items and call `dct_submenu_end` (only then)."""
+    b = _dct_base(ui, _DCT_M_MENU)
+    mb = _dct_g(ui, b)
+    level = _dct_g(ui, b + 1)
+    x = _dct_g(ui, b + 3)
+    iy = _dct_g(ui, b + 5)
+    w = _dct_g(ui, b + 6)
+    idx = _dct_g(ui, b + 7)
+    pad = _dct_g(ui, b + 10)
+    _dct_mitem(ui, label, "", icon, 3, False, enabled)
+    if ui.mem_get(mb, _DCT_K_A, -1) < 0:
+        return False
+    depth = ui.mem_get(mb, _DCT_K_B, 1)
+    if ui.mem_get(mb, _DCT_K_ITEM + level, -1) != idx or depth < level + 2:
+        return False
+    spid = _dct_mpanel_id(mb, level + 1)
+    sw = ui.mem_get(spid, _DCT_K_C, ui.px(ui.style.menu_min_w_pt))
+    sx = x + w - ui.px(2)
+    if sx + sw > ui.screen_w:
+        sx = x - sw + ui.px(2)
+    _dct_mpanel_begin(ui, mb, level + 1, sx, iy - pad)
+    return True
+
+def dct_submenu_end(ui: Ui):
+    _dct_mpanel_end(ui)

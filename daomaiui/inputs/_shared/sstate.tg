@@ -1,0 +1,5 @@
+from daomaiui.theme.style_sheet import dss_state
+from daomaiui.core.context import Ui
+
+def _din_sstate(ui: Ui, wid: int, extra: int) -> int:
+    return dss_state(ui, wid, False) | extra

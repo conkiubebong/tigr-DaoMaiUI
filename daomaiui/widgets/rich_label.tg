@@ -1,0 +1,249 @@
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_x, dss_content_y, dss_fit_h, dss_fit_w, dss_state, dss_widget
+from daomaiui.render.paint import DUI_CAP_BUTT
+from daomaiui.text.labels import dui_hash_int, dui_text_height, dui_text_width
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------------- rich label ---
+
+def _dcl_hex_digit(c: int) -> int:
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 97 and c <= 102:
+        return c - 87
+    if c >= 65 and c <= 70:
+        return c - 55
+    return 0
+
+def _dcl_slant_text(ui: Ui, x: int, y: int, s: str, font: int, color: int):
+    """Faux italic: the text painted in bands two pixels high, each shifted
+    sideways in proportion to its height above the baseline (about 11
+    degrees of slant)."""
+    th = dui_text_height(font)
+    tw = dui_text_width(s, font)
+    asc = (th * 78) // 100
+    band = ui.px(2)
+    if band < 1:
+        band = 1
+    dy = 0
+    while dy < th:
+        hgt = band
+        if dy + band > th:
+            hgt = th - dy
+        off = (asc - (dy + hgt // 2)) // 5
+        ui.push_clip(x - 8, y + dy, tw + 16, hgt)
+        ui.paint_text(x + off, y, s, font, color)
+        ui.pop_clip()
+        dy += band
+
+def dcl_rich_label(ui: Ui, markup: str, cls: str = "") -> int:
+    """Wrapped text with a small markup: `<b>bold</b>`, `<i>italic</i>`,
+    `<c=RRGGBB>coloured</c>`, `<a>link</a>`, `<br>` for a line break, and
+    `&lt; &gt; &amp;` for the characters of the markup. The width is what is
+    left in the layout (or `ui.set_next_width`). Links are underlined, brighter
+    when hovered, Tab stops, and the hand cursor shows over them. Returns the
+    index (0, 1, ... in order of appearance) of the link clicked on this
+    frame, else -1."""
+    wid = ui.make_id(markup)
+    fr = ui.font_of(ui.style.font_button_pt, False)
+    fb = ui.font_of(ui.style.font_button_pt, True)
+    lh = dui_text_height(fr) + ui.px(5)
+    sp_w = dui_text_width("a a", fr) - dui_text_width("aa", fr)
+    if sp_w < 2:
+        sp_w = ui.px(4)
+    # --- parse into word tokens ---
+    tt: list[str] = []      # token text ("" with brk = line break)
+    tf: list[int] = []      # 1 bold, 2 italic
+    tc: list[int] = []      # colour, 0 = default
+    tl: list[int] = []      # link index, -1 none
+    ts: list[int] = []      # 1 when a space follows
+    tb: list[int] = []      # 1 = line break token
+    bold = 0
+    ital = 0
+    col = 0
+    link = -1
+    links = 0
+    cur = ""
+    n = len(markup)
+    i = 0
+    while i < n:
+        ch = markup[i:i + 1]
+        if ch == "<":
+            j = markup.find(">", i)
+            if j > i:
+                if len(cur) > 0:
+                    tt.append(cur)
+                    tf.append(bold + 2 * ital)
+                    tc.append(col)
+                    tl.append(link)
+                    ts.append(0)
+                    tb.append(0)
+                    cur = ""
+                tag = markup[i + 1:j]
+                if tag == "b":
+                    bold = 1
+                elif tag == "/b":
+                    bold = 0
+                elif tag == "i":
+                    ital = 1
+                elif tag == "/i":
+                    ital = 0
+                elif tag == "a":
+                    link = links
+                    links += 1
+                elif tag == "/a":
+                    link = -1
+                elif tag == "/c":
+                    col = 0
+                elif tag == "br":
+                    tt.append("")
+                    tf.append(0)
+                    tc.append(0)
+                    tl.append(-1)
+                    ts.append(0)
+                    tb.append(1)
+                elif len(tag) >= 8 and tag[0:2] == "c=":
+                    v = 0
+                    k = 2
+                    while k < 8:
+                        v = v * 16 + _dcl_hex_digit(ord(tag[k:k + 1]))
+                        k += 1
+                    col = 0xFF000000 | v
+                i = j + 1
+                continue
+        if ch == "&":
+            if markup[i:i + 4] == "&lt;":
+                cur = cur + "<"
+                i += 4
+                continue
+            if markup[i:i + 4] == "&gt;":
+                cur = cur + ">"
+                i += 4
+                continue
+            if markup[i:i + 5] == "&amp;":
+                cur = cur + "&"
+                i += 5
+                continue
+        if ch == " " or ch == "\n":
+            if len(cur) > 0:
+                tt.append(cur)
+                tf.append(bold + 2 * ital)
+                tc.append(col)
+                tl.append(link)
+                ts.append(1)
+                tb.append(0)
+                cur = ""
+            elif len(tt) > 0 and tb[len(tt) - 1] == 0:
+                ts[len(tt) - 1] = 1
+            i += 1
+            continue
+        cur = cur + ch
+        i += 1
+    if len(cur) > 0:
+        tt.append(cur)
+        tf.append(bold + 2 * ital)
+        tc.append(col)
+        tl.append(link)
+        ts.append(0)
+        tb.append(0)
+    # --- layout: wrap into lines ---
+    maxw = ui.take_width(ui.available_width())
+    # --- ONO-0451: type `rich-label` (its box; `color` is the plain text) ---
+    sty = dss_widget(ui, "rich-label", cls, markup, wid, dss_state(ui, wid, False))
+    outw = maxw
+    plain = ui.style.col_text
+    if sty:
+        plain = dss_color_or(plain)
+        maxw = outw - dss_fit_w(ui, 0, 0)
+    # --- end ONO-0451 ---
+    tx: list[int] = []
+    tline: list[int] = []
+    cx = 0
+    line = 0
+    m = len(tt)
+    k2 = 0
+    while k2 < m:
+        if tb[k2] == 1:
+            tx.append(cx)
+            tline.append(line)
+            line += 1
+            cx = 0
+            k2 += 1
+            continue
+        f = fr
+        if (tf[k2] & 1) != 0:
+            f = fb
+        tw = dui_text_width(tt[k2], f)
+        if cx > 0 and cx + tw > maxw:
+            line += 1
+            cx = 0
+        tx.append(cx)
+        tline.append(line)
+        cx += tw
+        if ts[k2] == 1:
+            cx += sp_w
+        k2 += 1
+    total_h = (line + 1) * lh
+    if sty:
+        # --- ONO-0451 ---
+        sh = dss_fit_h(ui, total_h, total_h)
+        ui.allocate(outw, sh)
+        dss_box_begin(ui, ui.ax, ui.ay, outw, sh)
+        x0 = dss_content_x()
+        y0 = dss_content_y()
+        # --- end ONO-0451 ---
+    else:
+        ui.allocate(maxw, total_h)
+        x0 = ui.ax
+        y0 = ui.ay
+    # --- links: one rectangle per word ---
+    hov_link = -1
+    clicked = -1
+    k3 = 0
+    while k3 < m:
+        if tl[k3] >= 0 and tb[k3] == 0:
+            f3 = fr
+            if (tf[k3] & 1) != 0:
+                f3 = fb
+            w3 = dui_text_width(tt[k3], f3)
+            if ts[k3] == 1 and k3 + 1 < m and tl[k3 + 1] == tl[k3] and tline[k3 + 1] == tline[k3]:
+                w3 += sp_w
+            sense = DUI_SENSE_HOVER | DUI_SENSE_CLICK
+            if k3 == 0 or tl[k3 - 1] != tl[k3]:
+                sense = sense | DUI_SENSE_FOCUS
+            ui.interact(dui_hash_int(wid, k3), x0 + tx[k3], y0 + tline[k3] * lh, w3, lh, sense)
+            if ui.last.hovered or ui.last.pressed or ui.last.focused:
+                hov_link = tl[k3]
+            if ui.last.clicked:
+                clicked = tl[k3]
+        k3 += 1
+    # --- paint ---
+    k4 = 0
+    while k4 < m:
+        if tb[k4] == 0:
+            f4 = fr
+            if (tf[k4] & 1) != 0:
+                f4 = fb
+            c4 = tc[k4]
+            if c4 == 0:
+                c4 = plain
+                if tl[k4] >= 0:
+                    c4 = ui.style.col_accent
+                    if tl[k4] == hov_link:
+                        c4 = ui.style.col_accent_strong
+            px_ = x0 + tx[k4]
+            py_ = y0 + tline[k4] * lh + (lh - dui_text_height(f4)) // 2
+            if (tf[k4] & 2) != 0:
+                _dcl_slant_text(ui, px_, py_, tt[k4], f4, c4)
+            else:
+                ui.paint_text(px_, py_, tt[k4], f4, c4)
+            if tl[k4] >= 0:
+                w4 = dui_text_width(tt[k4], f4)
+                if ts[k4] == 1 and k4 + 1 < m and tl[k4 + 1] == tl[k4] and tline[k4 + 1] == tline[k4]:
+                    w4 += sp_w
+                uy = py_ + dui_text_height(f4) + 1
+                ui.paint_line(px_ * 256, uy * 256, (px_ + w4) * 256, uy * 256, 256, DUI_CAP_BUTT, c4)
+        k4 += 1
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(wid, x0, y0, maxw, total_h)
+    return clicked

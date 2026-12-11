@@ -1,0 +1,220 @@
+from daomaiui.dialogs._shared.begin import _ddl_begin
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.footer_ex import _ddl_footer_ex
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs._shared.styled_on import _ddl_styled_on
+from daomaiui.dialogs.constants import DDL_BTN_BACK, DDL_BTN_CANCEL, DDL_BTN_NEXT, DDL_BTN_OK
+from daomaiui.dialogs.modal import ddl_open
+from daomaiui.dialogs.shared_state import _DDL_K_G
+from daomaiui.theme.style_sheet import DSS_HEIGHT, dss_begin, dss_box_begin, dss_box_end, dss_color, dss_is_set, dss_px, dss_state, dss_styled
+from daomaiui.kit.constants import DK_ICON_CHECK
+from daomaiui.kit.icon import dk_icon
+from daomaiui.render.paint import DUI_CAP_ROUND
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.text.layout import DUI_ALIGN_LEFT
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------------ wizard ---
+#
+# A wizard has pages; the application draws the body of the current page, the
+# dialog draws the rest (header, step indicator, page title and subtitle, the
+# Back / Next / Finish / Cancel buttons):
+#
+#     ddl_wizard_open(ui, "setup", wz)                        # when asked for
+#     ...every frame:
+#     w = ddl_wizard_begin(ui, "setup", wz, "New device", 120, "")
+#     if w == 1:                                              # open: draw the page
+#         if wz.page == 0:
+#             name = dk_text_field(ui, "##name", name, "Name")
+#         ...
+#         r = ddl_wizard_end(ui, "setup", wz, name != "", "")  # is this page valid?
+#         if r == DDL_BTN_OK: finish()                        # Finish
+#         if r == DDL_BTN_CANCEL: cancel()
+#     elif w == 2:                                            # closed by Escape / the X
+#         cancel()
+#
+# Next (and Finish on the last page) is disabled while the page is not valid.
+
+class DdlWizard:
+    """The pages of a wizard (`ddl_wizard_add_page`) and the current one."""
+    page: int
+    steps: list[str]
+    heads: list[str]
+    subs: list[str]
+    y0: int
+
+    def __init__(self):
+        self.page = 0
+        self.steps = []
+        self.heads = []
+        self.subs = []
+        self.y0 = 0
+
+def ddl_wizard_clear(st: DdlWizard):
+    st.steps = []
+    st.heads = []
+    st.subs = []
+    st.page = 0
+
+def ddl_wizard_add_page(st: DdlWizard, step: str, title: str, subtitle: str):
+    """A page: `step` is its short name in the step indicator, `title` and
+    `subtitle` head the page."""
+    st.steps.append(step)
+    st.heads.append(title)
+    st.subs.append(subtitle)
+
+def ddl_wizard_open(ui: Ui, id: str, st: DdlWizard):
+    """Open the wizard `id` on its first page."""
+    st.page = 0
+    ddl_open(ui, id)
+
+def ddl_wizard_go(st: DdlWizard, page: int):
+    """Go to page `page` (the application may skip pages)."""
+    if page >= 0 and page < len(st.steps):
+        st.page = page
+
+def _ddl_steps(ui: Ui, st: DdlWizard):
+    """The step indicator: a numbered circle per page (a check once passed,
+    filled for the current page), joined by lines, the step names under."""
+    n = len(st.steps)
+    if n == 0:
+        return
+    h = ui.px(52)
+    ui.allocate(ui.available_width(), h)
+    x0 = ui.ax
+    y0 = ui.ay
+    w = ui.aw
+    cw = w // n
+    r = ui.px(11)
+    cy = y0 + r + ui.px(2)
+    small = ui.font_of(ui.style.font_small_pt, False)
+    bold = ui.font_of(ui.style.font_small_pt, True)
+    th = dui_text_height(small)
+    i = 0
+    while i < n:
+        cx = x0 + cw * i + cw // 2
+        sink = 0
+        sline = False
+        if _ddl_styled_on():
+            # --- ONO-0453: the steps from the sheet ---
+            if i < n - 1:
+                lx0 = cx + r + ui.px(4)
+                lx1 = cx + cw - r - ui.px(4)
+                dss_begin(ui, "dialog::step-line", "", "line", 0x57E0 + i, dss_state(ui, 0x57E0 + i, i < st.page))
+                if dss_styled():
+                    lh = ui.px(2)
+                    if dss_is_set(DSS_HEIGHT):
+                        lh = dss_px(ui, DSS_HEIGHT)
+                    dss_box_begin(ui, lx0, cy - lh // 2, lx1 - lx0, lh)
+                    dss_box_end(ui)
+                    sline = True
+            dss_begin(ui, "dialog::step", "", "step", 0x57F0 + i, dss_state(ui, 0x57F0 + i, i <= st.page))
+            if dss_styled():
+                dss_box_begin(ui, cx - r, cy - r, 2 * r, 2 * r)
+                dss_box_end(ui)
+                sink = dss_color(ui)
+        if i < n - 1 and not sline:
+            col = ui.style.col_line
+            if i < st.page:
+                col = ui.style.col_accent
+            ui.paint_line((cx + r + ui.px(4)) * 256, cy * 256, (cx + cw - r - ui.px(4)) * 256, cy * 256, 2 * 256, DUI_CAP_ROUND, col)
+        if sink == 0:
+            if i <= st.page:
+                ui.paint_circle(cx * 256, cy * 256, r * 256, ui.style.col_accent)
+            else:
+                ui.paint_circle(cx * 256, cy * 256, r * 256, ui.style.col_widget)
+        if i < st.page:
+            if sink == 0:
+                dk_icon(ui, DK_ICON_CHECK, cx * 256, cy * 256, ui.px(12) * 256, ui.style.col_on_accent)
+            else:
+                dk_icon(ui, DK_ICON_CHECK, cx * 256, cy * 256, ui.px(12) * 256, sink)
+        else:
+            num = str(i + 1)
+            ink = ui.style.col_text2
+            if i == st.page:
+                ink = ui.style.col_on_accent
+            if sink != 0:
+                ink = sink
+            nwid = dui_text_width(num, bold)
+            ui.paint_text(cx - nwid // 2, cy - dui_text_height(bold) // 2, num, bold, ink)
+        lab = st.steps[i]
+        lw = dui_text_width(lab, small)
+        ink2 = ui.style.col_text2
+        if i == st.page:
+            ink2 = ui.style.col_label
+        ui.push_clip(x0 + cw * i, y0, cw, h)
+        lx = cx - lw // 2
+        if lx < x0 + cw * i:
+            lx = x0 + cw * i
+        ui.paint_text(lx, cy + r + ui.px(5), lab, small, ink2)
+        ui.pop_clip()
+        i += 1
+
+def ddl_wizard_begin(ui: Ui, id: str, st: DdlWizard, title: str, body_h_pt: int, cls: str = "") -> int:
+    """Start the wizard `id` (`title` in its header). Returns 0 while it is
+    closed, 1 while it is open (then draw the body of page `st.page` and call
+    `ddl_wizard_end`; the body is kept at least `body_h_pt` points high so the
+    dialog does not change size from page to page), 2 on the one frame it was
+    closed with Escape or the header button (treat as Cancel)."""
+    s = _ddl_begin(ui, id, title, 560, "wizard", cls)
+    if s == 0:
+        return 0
+    if s == 2:
+        return 2
+    ui.mem_set(_ddl_key(ui, id), _DDL_K_G, body_h_pt)
+    if len(st.steps) == 0:
+        ddl_wizard_add_page(st, "Page", "Page", "")
+    if st.page >= len(st.steps):
+        st.page = len(st.steps) - 1
+    _ddl_steps(ui, st)
+    ui.add_space(10)
+    hf = ui.font_of(ui.style.font_heading_pt, True)
+    hw = dui_text_width(st.heads[st.page], hf)
+    ui.allocate(hw, dui_text_height(hf))
+    ui.paint_text(ui.ax, ui.ay, st.heads[st.page], hf, ui.style.col_label)
+    if st.subs[st.page] != "":
+        ui.label_wrap(st.subs[st.page], DUI_ALIGN_LEFT)
+    ui.add_space(4)
+    b = len(ui.layouts) - 8
+    st.y0 = ui.layouts[b + 4]
+    return 1
+
+def ddl_wizard_end(ui: Ui, id: str, st: DdlWizard, valid: bool, cls: str = "") -> int:
+    """Finish the body and draw the buttons: Back (disabled on the first
+    page), Next (Finish on the last page; disabled while `valid` is False)
+    and Cancel. Returns OK on Finish, Cancel on Cancel (also Escape and the
+    header button), else 0; Back and Next change `st.page`."""
+    b = len(ui.layouts) - 8
+    used = ui.layouts[b + 4] - st.y0
+    want = ui.px(ui.mem_get(_ddl_key(ui, id), _DDL_K_G, 0))
+    if used < want:
+        ui.add_space_px(want - used)
+    last = st.page == len(st.steps) - 1
+    buttons = DDL_BTN_BACK | DDL_BTN_CANCEL
+    dflt = DDL_BTN_NEXT
+    olab = ""
+    if last:
+        buttons = buttons | DDL_BTN_OK
+        dflt = DDL_BTN_OK
+        olab = "Finish"
+    else:
+        buttons = buttons | DDL_BTN_NEXT
+    dis = 0
+    if st.page == 0:
+        dis = DDL_BTN_BACK
+    if not valid:
+        dis = dis | dflt
+    res = _ddl_footer_ex(ui, id, buttons, dflt, dis, False, olab, cls)
+    _ddl_end(ui)
+    if res == DDL_BTN_BACK:
+        st.page = st.page - 1
+        ui.request_repaint(0)
+        return 0
+    if res == DDL_BTN_NEXT:
+        st.page = st.page + 1
+        ui.request_repaint(0)
+        return 0
+    if res != 0:
+        return _ddl_finish(ui, id, res)
+    return 0

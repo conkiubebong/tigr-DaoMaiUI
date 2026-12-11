@@ -1,0 +1,22 @@
+from daomaiui.views._shared.col_editable import _dvw_col_editable
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views.model import DvwView
+
+# ----------------------------------------------------------------- editing ---
+
+def _dvw_edit_request(v: DvwView, row: int, col: int, init: str, use_init: bool):
+    """Ask the cell helper of (row, col) to open the editor (it is the
+    helper that knows whether its cell kind edits as text)."""
+    if row < 0 or col < 0 or not _dvw_col_editable(v, col):
+        return
+    ref = row
+    if _dvw_is_tree(v):
+        if row >= len(v.t_vis):
+            return
+        ref = v.t_vis[row]
+    v.edit_req = True
+    v.req_row = ref
+    v.req_col = col
+    v.req_init = init
+    v.req_use_init = use_init
+    v.scroll_to_cur = True

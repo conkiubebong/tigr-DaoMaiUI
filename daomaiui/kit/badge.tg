@@ -1,0 +1,23 @@
+from daomaiui.kit._shared.sheet_text import _dk_sheet_text
+from daomaiui.kit._shared.text_in import _dk_text_in
+from daomaiui.theme.style_sheet import dss_widget
+from daomaiui.render.paint import dui_color_tint
+from daomaiui.text.labels import dui_text_width
+from daomaiui.core.context import Ui
+
+def dk_badge(ui: Ui, text: str, color: int, cls: str = ""):
+    """Status badge 22 high: `color` at 0.14 behind semibold text in it.
+    [ONO-0451] Sheet type `badge` (`color` replaces the text colour)."""
+    font = ui.font_of(12, True)
+    if dss_widget(ui, "badge", cls, text, ui.make_id(text), 0):    # ONO-0451
+        _dk_sheet_text(ui, text, font, color, 1)
+        return
+    tw = dui_text_width(text, font)
+    h = ui.px(22)
+    w = tw + ui.px(18)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    bg = dui_color_tint(color, 140)
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, h * 128, bg)
+    _dk_text_in(ui, x, y, w, h, text, font, color, 1)

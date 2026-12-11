@@ -1,0 +1,173 @@
+from daomaiui.views._shared.check_box import _dvw_check_box
+from daomaiui.views._shared.check_size import _dvw_check_size
+from daomaiui.views._shared.done_here import _dvw_done_here
+from daomaiui.views._shared.paint_text import _dvw_paint_text
+from daomaiui.views._shared.part_cs import _dvw_part_cs
+from daomaiui.views._shared.run_editor import _dvw_run_editor
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views._shared.take_edit import _dvw_take_edit
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_PC_CHUNK, _DVW_PC_PROG
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_HOVER, dss_box_begin, dss_box_end, dss_box_fx, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_is_set, dss_px, dss_use
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.text.layout import DUI_ALIGN_LEFT, DUI_ALIGN_RIGHT, dui_text_ellipsis
+from daomaiui.core.context import Ui
+
+def dvw_cell_text(ui: Ui, v: DvwView, s: str) -> str:
+    """A text cell (left-aligned unless the column says otherwise), cut with
+    "..." to fit. An editable cell returns the new text on the frame its
+    in-place edit is committed, else `s`."""
+    if _dvw_take_edit(ui, v):
+        return _dvw_run_editor(ui, v, s)
+    out = s
+    if _dvw_done_here(v):
+        out = v.edit_done_text
+    _dvw_paint_text(ui, v, out, v.cell_align)
+    return out
+
+def dvw_cell_number(ui: Ui, v: DvwView, s: str) -> str:
+    """A number cell: the caller's formatted text, right-aligned. Editing
+    works as for `dvw_cell_text` (the caller parses what comes back)."""
+    if _dvw_take_edit(ui, v):
+        return _dvw_run_editor(ui, v, s)
+    out = s
+    if _dvw_done_here(v):
+        out = v.edit_done_text
+    _dvw_paint_text(ui, v, out, DUI_ALIGN_RIGHT)
+    return out
+
+def dvw_cell_check(ui: Ui, v: DvwView, on: bool) -> bool:
+    """A check box cell; a click on the box or Space on the current cell
+    toggles it. Returns the new value. [ONO-0477] Under a sheet: part
+    `<type>::check` (`:checked`, `:hover` of its row, `:disabled`; `width`
+    is its size, `color` the mark)."""
+    size = v.cb
+    hov = v.row == v.hover_row
+    if v.sheet:
+        size = _dvw_check_size(ui, v, on, hov)      # ONO-0477
+    bx = v.cell_x + (v.cell_w - size) // 2
+    if v.cell_align == DUI_ALIGN_LEFT:
+        bx = v.cell_x + v.pad
+    elif v.cell_align == DUI_ALIGN_RIGHT:
+        bx = v.cell_x + v.cell_w - v.pad - size
+    by = v.cell_y + (v.cell_h - size) // 2
+    val = on
+    ref = v.row
+    hit = v.press_now and v.press_row == ref and v.press_col == v.col and v.press_px >= bx and v.press_px < bx + size and v.press_py >= by and v.press_py < by + size
+    space = v.space_now and v.row == v.cur_row and v.col == v.cur_col
+    if hit or space:
+        val = not on
+        v.check_changed = True
+        ui.request_repaint(0)
+    st = 0
+    if val:
+        st = 2
+    if not _dvw_check_box(ui, v, bx, by, size, st, hov):    # ONO-0477
+        ui.paint_check(bx, by, size, st, hov)
+    if v.col >= 0 and v.col < len(v.fit_cur) and size > v.fit_cur[v.col]:
+        v.fit_cur[v.col] = size
+    return val
+
+def dvw_cell_progress(ui: Ui, v: DvwView, permille: int):
+    """A progress bar (0..1000) with its percentage."""
+    p = permille
+    if p < 0:
+        p = 0
+    if p > 1000:
+        p = 1000
+    pad = v.pad
+    bw = v.cell_w - 2 * pad
+    if bw <= 0:
+        return
+    bh = v.cell_h - ui.px(8)
+    if bh > ui.px(16):
+        bh = ui.px(16)
+    if bh < 2:
+        bh = 2
+    # --- ONO-0477: parts `<type>::progress` (the track; `height`, `color` and
+    # font of the percentage) and `<type>::progress::chunk` (the fill) ---
+    if v.sheet:
+        pst = _dvw_sheet_state(ui)
+        if v.row == v.hover_row:
+            pst = pst | DSS_HOVER
+        tcs = _dvw_part_cs(v, _DVW_PC_PROG, v.n_prog, pst)
+        if tcs >= 0:
+            _dvw_progress_sheet(ui, v, tcs, pst, p, pad, bw, bh)
+            return
+    # --- end ONO-0477 ---
+    x = v.cell_x + pad
+    y = v.cell_y + (v.cell_h - bh) // 2
+    r = (bh * 256) // 2
+    ui.paint_rrect(x * 256, y * 256, bw * 256, bh * 256, r, ui.style.col_widget)
+    fw = (bw * p) // 1000
+    if fw > 0:
+        ui.paint_rrect(x * 256, y * 256, fw * 256, bh * 256, r, ui.style.col_accent)
+    s = str(p // 10) + "%"
+    font = ui.font
+    tw = dui_text_width(s, font)
+    th = dui_text_height(font)
+    if tw + 4 <= bw:
+        ui.paint_text(x + (bw - tw) // 2, v.cell_y + (v.cell_h - th) // 2, s, font, ui.style.col_text)
+
+# --- ONO-0477 ---
+def _dvw_progress_sheet(ui: Ui, v: DvwView, tcs: int, pst: int, p: int, pad: int, bw: int, bh: int):
+    """`dvw_cell_progress` under the sheet: the track style `tcs` (resolved
+    for this frame), the chunk over `p` permille of its content box, the
+    percentage centred in the track's `color` and font."""
+    dss_use(tcs, pst)
+    h = bh
+    if dss_is_set(DSS_HEIGHT):
+        h = dss_px(ui, DSS_HEIGHT)
+        if h > v.cell_h:
+            h = v.cell_h
+    ink = dss_color_or(ui.style.col_text)
+    font = dss_font(ui)
+    x = v.cell_x + pad
+    y = v.cell_y + (v.cell_h - h) // 2
+    dss_box_begin(ui, x, y, bw, h)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    ch = dss_content_h()
+    fw = (cw * 256 * p) // 1000
+    if fw > 0:
+        ccs = _dvw_part_cs(v, _DVW_PC_CHUNK, v.n_chunk, pst)
+        if ccs >= 0:
+            dss_use(ccs, pst)
+            dss_box_fx(ui, cx * 256, cy * 256, fw, ch * 256)
+            dss_box_end(ui)
+        else:
+            ui.paint_rrect(cx * 256, cy * 256, fw, ch * 256, ch * 128, ui.style.col_accent)
+    s = str(p // 10) + "%"
+    tw = dui_text_width(s, font)
+    th = dui_text_height(font)
+    if tw + 4 <= bw:
+        ui.paint_text(x + (bw - tw) // 2, v.cell_y + (v.cell_h - th) // 2, s, font, ink)
+    dss_box_end(ui)
+
+# --- end ONO-0477 ---
+
+
+def dvw_cell_icon(ui: Ui, v: DvwView, text: str, color: int, image: int):
+    """An icon-mode item: a rounded square of `color` (or image `image` of
+    the application's UiImages when > 0) over its label, cut to fit."""
+    pad = v.pad
+    font = ui.font
+    th = dui_text_height(font)
+    isz = v.cell_h - th - 3 * pad
+    if isz > v.cell_w - 2 * pad:
+        isz = v.cell_w - 2 * pad
+    if isz < 4:
+        isz = 4
+    ix = v.cell_x + (v.cell_w - isz) // 2
+    iy = v.cell_y + pad
+    r = ui.px(6) * 256
+    if image > 0:
+        ui.paint_image(image, ix * 256, iy * 256, isz * 256, isz * 256, r, 0xFFFFFFFF, 1)
+    else:
+        ui.paint_rrect(ix * 256, iy * 256, isz * 256, isz * 256, r, color)
+    avail = v.cell_w - 2 * pad
+    t = dui_text_ellipsis(text, font, avail)
+    tw = dui_text_width(t, font)
+    if tw > 0:
+        ui.paint_text(v.cell_x + (v.cell_w - tw) // 2, iy + isz + pad, t, font, v.cell_ink)

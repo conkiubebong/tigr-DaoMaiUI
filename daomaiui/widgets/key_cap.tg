@@ -1,0 +1,78 @@
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_part, dss_state, dss_text_in, dss_widget
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.text.labels import dui_hash_int, dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ---------------------------------------------------------------- key cap ---
+
+def dcl_key_cap(ui: Ui, combo: str, cls: str = "") -> int:
+    """A keyboard shortcut drawn as keys: "Ctrl + K" gives two caps with a
+    plus between. Not interactive. Returns the number of keys."""
+    font = ui.font_of(ui.style.font_small_pt, False)
+    th = dui_text_height(font)
+    keys: list[str] = []
+    cur = ""
+    n = len(combo)
+    i = 0
+    while i < n:
+        ch = combo[i:i + 1]
+        if ch == "+" and len(cur) > 0:
+            keys.append(cur)
+            cur = ""
+        elif ch == " ":
+            if len(cur) > 0 and i + 1 < n and combo[i + 1:i + 2] != "+" and combo[i + 1:i + 2] != " ":
+                cur = cur + ch
+        else:
+            cur = cur + ch
+        i += 1
+    if len(cur) > 0:
+        keys.append(cur)
+    nk = len(keys)
+    padx = ui.px(7)
+    kh = th + ui.px(10)
+    ledge = ui.px(2)
+    plus_w = dui_text_width("+", font) + ui.px(8)
+    total = 0
+    k = 0
+    while k < nk:
+        kw = dui_text_width(keys[k], font) + 2 * padx
+        if kw < kh:
+            kw = kh
+        total += kw
+        if k < nk - 1:
+            total += plus_w
+        k += 1
+    ui.allocate(total, kh + ledge)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `key-cap` (the whole combination), part `key-cap::key` (each key) ---
+    kid = dui_hash_str(0, combo)
+    sty = dss_widget(ui, "key-cap", cls, combo, kid, dss_state(ui, kid, False))
+    if sty:
+        dss_box_begin(ui, x, y, total, kh + ledge)
+    # --- end ONO-0451 ---
+    cx = x
+    k2 = 0
+    while k2 < nk:
+        kw2 = dui_text_width(keys[k2], font) + 2 * padx
+        if kw2 < kh:
+            kw2 = kh
+        r = ui.px(5) * 256
+        tw = dui_text_width(keys[k2], font)
+        if sty and dss_part(ui, "key-cap::key", cls, combo, dui_hash_int(kid, k2), 0, cx, y, kw2, kh):
+            dss_text_in(ui, cx, y, kw2, kh, keys[k2], font, dss_color_or(ui.style.col_text), 1)
+            dss_box_end(ui)          # ONO-0451
+        else:
+            ui.paint_rrect(cx * 256, (y + ledge) * 256, kw2 * 256, kh * 256, r, ui.style.col_border)
+            ui.paint_rrect(cx * 256, y * 256, kw2 * 256, kh * 256, r, ui.style.col_field)
+            ui.paint_stroke(cx * 256, y * 256, kw2 * 256, kh * 256, r, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+            ui.paint_text(cx + (kw2 - tw) // 2, y + (kh - th) // 2, keys[k2], font, ui.style.col_text)
+        cx += kw2
+        if k2 < nk - 1:
+            ui.paint_text(cx + (plus_w - dui_text_width("+", font)) // 2, y + (kh - th) // 2, "+", font, ui.style.col_text_dim)
+            cx += plus_w
+        k2 += 1
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    ui.last.reset(0, x, y, total, kh + ledge)
+    return nk

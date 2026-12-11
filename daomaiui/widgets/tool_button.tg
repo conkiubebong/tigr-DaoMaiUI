@@ -1,0 +1,124 @@
+from daomaiui.widgets._shared.arrow_glyph import _dcl_arrow_glyph
+from daomaiui.widgets._shared.content import _dcl_content
+from daomaiui.widgets._shared.face4 import _dcl_face4
+from daomaiui.widgets._shared.menu_sheet import _dcl_menu_sheet
+from daomaiui.widgets.constants import DCL_R_CHECKED, DCL_R_CLICK, DCL_R_MENU, DCL_TB_ARROW, DCL_TB_AUTORAISE, DCL_TB_CHECKABLE, DCL_TB_ICON_ONLY, DCL_TB_MENU, DCL_TB_TEXT_BESIDE, DCL_TB_TEXT_ONLY, DCL_TB_TEXT_UNDER
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_fit_h, dss_fit_w, dss_state, dss_widget
+from daomaiui.kit.constants import DK_ICON_NONE
+from daomaiui.render.paint import DUI_STROKE_INSIDE, dui_color_with_alpha
+from daomaiui.text.labels import dui_label_text, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+def dcl_tool_button(ui: Ui, label: str, icon: int, opts: int, checked: bool, cls: str = "") -> int:
+    """A tool button: an icon (DK_ICON_* / DCL_ICON_*), optionally with the
+    text of `label` beside it or under it (`opts & 3`: DCL_TB_ICON_ONLY,
+    _TEXT_BESIDE, _TEXT_UNDER, _TEXT_ONLY), an arrow glyph (DCL_TB_ARROW), a
+    checkable state (DCL_TB_CHECKABLE), the face only on hover
+    (DCL_TB_AUTORAISE) and a separate popup part (DCL_TB_MENU: its click is
+    DCL_R_MENU in the result). Result bits as `dcl_push_button`."""
+    wid = ui.make_id(label)
+    text = dui_label_text(label)
+    font = ui.font_of(ui.style.font_button_pt, False)
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    mode = opts & 3
+    if mode == DCL_TB_ICON_ONLY:
+        tw = 0
+        text = ""
+    ico = icon
+    if mode == DCL_TB_TEXT_ONLY:
+        ico = DK_ICON_NONE
+    isz = ui.px(ui.style.font_button_pt + 2)
+    gap = ui.px(ui.style.icon_gap_pt)
+    ch = ui.px(ui.style.control_h_pt)
+    pad = ui.px(8)
+    h = ch
+    cw = isz
+    if mode == DCL_TB_TEXT_BESIDE:
+        cw = isz + gap + tw
+    elif mode == DCL_TB_TEXT_ONLY:
+        cw = tw
+    elif mode == DCL_TB_TEXT_UNDER:
+        cw = tw
+        if isz > cw:
+            cw = isz
+        h = isz + gap // 2 + th + 2 * pad
+    w = cw + 2 * pad
+    if mode == DCL_TB_ICON_ONLY and w < ch:
+        w = ch
+    arrow_w = 0
+    if (opts & DCL_TB_MENU) != 0:
+        arrow_w = ui.px(16)
+    elif (opts & DCL_TB_ARROW) != 0:
+        w += ui.px(12)
+    w += arrow_w
+    # --- ONO-0451 ---
+    tcls = cls
+    if len(cls) == 0 and (opts & DCL_TB_AUTORAISE) != 0:
+        tcls = "autoraise"
+    sty = dss_widget(ui, "tool-button", tcls, label, wid, dss_state(ui, wid, (opts & DCL_TB_CHECKABLE) != 0 and checked))
+    if sty:
+        w = dss_fit_w(ui, w - arrow_w - 2 * pad, w - arrow_w) + arrow_w
+        h = dss_fit_h(ui, h - 2 * pad, h)
+    # --- end ONO-0451 ---
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    mw = w - arrow_w
+    if sty:
+        dss_box_begin(ui, x, y, mw, h)       # ONO-0451
+    ui.interact(wid, x, y, mw, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    fired = ui.last.clicked
+    menu_key = ui.last.focused and ui.key_count(DUI_KEY_DOWN) > 0 and arrow_w > 0
+    nowc = checked
+    on_state = 0
+    if (opts & DCL_TB_CHECKABLE) != 0:
+        if fired:
+            nowc = not checked
+        if nowc:
+            on_state = 2
+    flat = (opts & DCL_TB_AUTORAISE) != 0
+    r = ui.px(ui.style.radius_pt) * 256
+    rr = r
+    if arrow_w > 0:
+        rr = 0
+    # --- ONO-0451 ---
+    fg = 0
+    if sty:
+        fg = dss_color_or(ui.style.col_text)
+        sx = dss_content_x()
+        sw = dss_content_w()
+        if arrow_w == 0 and (opts & DCL_TB_ARROW) != 0:
+            sw = sw - ui.px(12)
+            _dcl_arrow_glyph(ui, 1, (sx + sw) * 256 + ui.px(6) * 256, y * 256 + h * 128, ui.px(3) * 256, 256, fg)
+        _dcl_content(ui, sx, dss_content_y(), sw, dss_content_h(), text, ico, font, fg, mode == DCL_TB_TEXT_UNDER)
+        dss_box_end(ui)
+    else:
+        # --- end ONO-0451 ---
+        fg = _dcl_face4(ui, wid, x, y, mw, h, r, rr, rr, r, flat, on_state)
+        cwid = mw
+        if arrow_w == 0 and (opts & DCL_TB_ARROW) != 0:
+            cwid = mw - ui.px(12)
+            _dcl_arrow_glyph(ui, 1, (x + mw - ui.px(12)) * 256 + ui.px(6) * 256, y * 256 + h * 128, ui.px(3) * 256, 256, fg)
+        _dcl_content(ui, x, y, cwid, h, text, ico, font, fg, mode == DCL_TB_TEXT_UNDER)
+        if on_state != 0:
+            ui.paint_stroke(x * 256, y * 256, mw * 256, h * 256, rr, 256, DUI_STROKE_INSIDE, dui_color_with_alpha(ui.style.col_accent, 150))
+        ui.focus_ring()
+    menu_hit = False
+    if arrow_w > 0:
+        face = 0
+        if flat:
+            face = -1
+        menu_hit = _dcl_menu_sheet(ui, wid, "tool-button::menu", tcls, label, x + mw, y, arrow_w, h, r, fg, face)
+    res = 0
+    if fired:
+        res = DCL_R_CLICK
+    if menu_hit or menu_key:
+        res = res | DCL_R_MENU
+    if nowc:
+        res = res | DCL_R_CHECKED
+    chg = nowc != checked
+    ui.last.reset(wid, x, y, w, h)
+    ui.last.set_changed(chg)
+    return res

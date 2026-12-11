@@ -1,0 +1,8 @@
+from daomaiui.theme.style_sheet import DSS_BORDER_W, DSS_PADDING, dss_outer_w, dss_px
+from daomaiui.core.context import Ui
+
+def _dct_fit_w(ui: Ui, w: int) -> int:
+    """The width `w` of a box as the style just begun sets it (`width`,
+    `min-width`, `max-width` of the sheet; else `w`)."""
+    hp = dss_px(ui, DSS_PADDING + 1) + dss_px(ui, DSS_PADDING + 3) + dss_px(ui, DSS_BORDER_W + 1) + dss_px(ui, DSS_BORDER_W + 3)
+    return dss_outer_w(ui, w - hp)

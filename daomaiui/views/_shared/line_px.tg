@@ -1,0 +1,11 @@
+from daomaiui.theme.style_sheet import DSS_UNSET
+from daomaiui.core.context import Ui
+
+def _dvw_line_px(ui: Ui, raw: int) -> int:
+    """A raw length field (24.8 points) in pixels; a percentage or an em
+    count counts as one pixel."""
+    if raw == DSS_UNSET:
+        return 0
+    if raw >= 274877906944 or raw <= -274877906944:
+        return ui.px(1)
+    return (raw * ui.scale_permille + 128000) // 256000

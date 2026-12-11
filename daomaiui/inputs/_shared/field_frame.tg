@@ -1,0 +1,29 @@
+from daomaiui.inputs.constants import DIN_STATE_INTERMEDIATE, DIN_STATE_INVALID
+from daomaiui.render.paint import DUI_STROKE_INSIDE, dui_color_mix
+from daomaiui.core.context import Ui
+
+def _din_field_frame(ui: Ui, x: int, y: int, w: int, h: int, focused: bool, hovered: bool, state: int, read_only: bool, sty: bool = False):
+    """Field background and border (pixels): accent while focused, amber for
+    an intermediate value, red for an invalid one."""
+    if sty:
+        return          # ONO-0452: the sheet's box was painted by dss_box_begin`r
+    r = ui.px(ui.style.radius_pt) * 256
+    fill = ui.style.col_field
+    if read_only:
+        fill = dui_color_mix(ui.style.col_field, ui.style.col_window, 128)
+    bc = ui.style.col_border
+    bw = ui.px(1) * 256
+    if bw < 256:
+        bw = 256
+    if state == DIN_STATE_INVALID:
+        bc = ui.style.col_danger
+        bw = bw + bw // 2
+    elif state == DIN_STATE_INTERMEDIATE:
+        bc = ui.style.col_warn
+        bw = bw + bw // 2
+    elif focused:
+        bc = ui.style.col_accent
+    elif hovered:
+        bc = ui.style.col_field_border_hover
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, r, fill)
+    ui.paint_stroke(x * 256, y * 256, w * 256, h * 256, r, bw, DUI_STROKE_INSIDE, bc)

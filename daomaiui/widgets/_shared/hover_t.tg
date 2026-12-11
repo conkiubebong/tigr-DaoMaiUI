@@ -1,0 +1,8 @@
+from daomaiui.widgets._shared.t256 import _dcl_t256
+from daomaiui.core.context import Ui
+
+def _dcl_hover_t(ui: Ui, wid: int, hov: bool) -> int:
+    """Hover progress 0..256 (animated, so an idle widget asks for nothing)."""
+    a1 = ui.anim_id(wid, 1)
+    ht = ui.animate_bool(a1, hov, ui.style.anim_fast_ms)
+    return _dcl_t256(ht)

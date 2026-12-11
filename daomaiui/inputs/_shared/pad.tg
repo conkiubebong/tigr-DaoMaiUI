@@ -1,0 +1,7 @@
+
+
+def _din_pad(v: int, width: int) -> str:
+    s = str(v)
+    while len(s) < width:
+        s = "0" + s
+    return s

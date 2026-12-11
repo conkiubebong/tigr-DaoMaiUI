@@ -1,0 +1,63 @@
+from daomaiui.kit.constants import DK_ICON_CHECK, DK_ICON_CHEVRON, DK_ICON_CLOSE, DK_ICON_COPY, DK_ICON_GEAR, DK_ICON_INFO, DK_ICON_MINUS, DK_ICON_PIN, DK_ICON_PLUS, DK_ICON_SEARCH, DK_ICON_TRASH
+from daomaiui.render.paint import DUI_CAP_BUTT, DUI_CAP_ROUND, DUI_STROKE_INSIDE
+from daomaiui.core.context import Ui
+
+# -------------------------------------------------------------------- icons ---
+
+def dk_icon(ui: Ui, kind: int, cx: int, cy: int, size: int, color: int):
+    """A painted stand-in for an icon-font glyph centred on (cx, cy), `size`
+    across, all 24.8; strokes of the icon font's weight."""
+    h = size // 2
+    sw = size // 12 + 64
+    if kind == DK_ICON_PLUS:
+        ui.paint_line(cx - h + sw, cy, cx + h - sw, cy, sw, DUI_CAP_ROUND, color)
+        ui.paint_line(cx, cy - h + sw, cx, cy + h - sw, sw, DUI_CAP_ROUND, color)
+    elif kind == DK_ICON_MINUS:
+        ui.paint_line(cx - h + sw, cy, cx + h - sw, cy, sw, DUI_CAP_ROUND, color)
+    elif kind == DK_ICON_CLOSE:
+        d = (h * 7) // 10
+        ui.paint_line(cx - d, cy - d, cx + d, cy + d, sw, DUI_CAP_ROUND, color)
+        ui.paint_line(cx - d, cy + d, cx + d, cy - d, sw, DUI_CAP_ROUND, color)
+    elif kind == DK_ICON_CHECK:
+        xs: list[int] = [cx - (h * 6) // 10, cx - h // 6, cx + (h * 7) // 10]
+        ys: list[int] = [cy, cy + (h * 5) // 10, cy - (h * 5) // 10]
+        ui.paint_polyline(xs, ys, sw, False, color)
+    elif kind == DK_ICON_SEARCH:
+        r = (h * 6) // 10
+        ox = cx - h // 6
+        oy = cy - h // 6
+        ui.paint_circle_stroke(ox, oy, r, sw, color)
+        k = (r * 7) // 10
+        ui.paint_line(ox + k, oy + k, cx + (h * 9) // 10, cy + (h * 9) // 10, sw, DUI_CAP_ROUND, color)
+    elif kind == DK_ICON_CHEVRON:
+        xs2: list[int] = [cx - h // 3, cx + h // 3, cx - h // 3]
+        ys2: list[int] = [cy - (h * 6) // 10, cy, cy + (h * 6) // 10]
+        ui.paint_polyline(xs2, ys2, sw, False, color)
+    elif kind == DK_ICON_GEAR:
+        ui.paint_circle_stroke(cx, cy, (h * 7) // 10, sw, color)
+        ui.paint_circle(cx, cy, h // 4, color)
+        a = 0
+        while a < 360:
+            ui.paint_arc(cx, cy, (h * 9) // 10, sw + sw // 2, (a - 9) * 256, (a + 9) * 256, DUI_CAP_BUTT, color)
+            a += 60
+    elif kind == DK_ICON_INFO:
+        ui.paint_circle_stroke(cx, cy, (h * 8) // 10, sw, color)
+        ui.paint_line(cx, cy - h // 8, cx, cy + (h * 4) // 10, sw, DUI_CAP_ROUND, color)
+        ui.paint_circle(cx, cy - (h * 4) // 10, (sw * 6) // 10, color)
+    elif kind == DK_ICON_TRASH:
+        ui.paint_line(cx - (h * 8) // 10, cy - (h * 5) // 10, cx + (h * 8) // 10, cy - (h * 5) // 10, sw, DUI_CAP_ROUND, color)
+        ui.paint_line(cx - h // 4, cy - (h * 8) // 10, cx + h // 4, cy - (h * 8) // 10, sw, DUI_CAP_ROUND, color)
+        xs3: list[int] = [cx - (h * 6) // 10, cx - h // 2, cx + h // 2, cx + (h * 6) // 10]
+        ys3: list[int] = [cy - (h * 5) // 10, cy + (h * 8) // 10, cy + (h * 8) // 10, cy - (h * 5) // 10]
+        ui.paint_polyline(xs3, ys3, sw, False, color)
+    elif kind == DK_ICON_COPY:
+        q = (h * 5) // 10
+        ui.paint_stroke(cx - h // 4, cy - h // 4, q * 2 + h // 8, q * 2 + h // 8, h // 5, sw, DUI_STROKE_INSIDE, color)
+        xs4: list[int] = [cx - h // 4, cx - (h * 8) // 10, cx - (h * 8) // 10, cx + h // 4, cx + h // 4]
+        ys4: list[int] = [cy + (h * 3) // 10, cy + (h * 3) // 10, cy - (h * 8) // 10, cy - (h * 8) // 10, cy - h // 4]
+        ui.paint_polyline(xs4, ys4, sw, False, color)
+    elif kind == DK_ICON_PIN:
+        ui.paint_circle(cx, cy - h // 4, (h * 5) // 10, color)
+        xs5: list[int] = [cx - (h * 4) // 10, cx + (h * 4) // 10, cx]
+        ys5: list[int] = [cy, cy, cy + (h * 9) // 10]
+        ui.paint_polygon(xs5, ys5, color)

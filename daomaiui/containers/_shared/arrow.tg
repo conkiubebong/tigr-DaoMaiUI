@@ -1,0 +1,23 @@
+from daomaiui.core.context import Ui
+
+# ---------------------------------------------------------- tab widget ---
+
+def _dct_arrow(ui: Ui, cx: int, cy: int, size: int, direction: int, color: int):
+    """A chevron centred on (cx, cy) pixels, `size` across; direction 0
+    right, 1 left, 2 down, 3 up."""
+    h = (size * 256) // 2
+    q = h // 2
+    sw = (size * 256) // 12 + 64
+    x = cx * 256
+    y = cy * 256
+    xs: list[int] = [x - q, x + q, x - q]
+    ys: list[int] = [y - h, y, y + h]
+    if direction == 1:
+        xs = [x + q, x - q, x + q]
+    elif direction == 2:
+        xs = [x - h, x, x + h]
+        ys = [y - q, y + q, y - q]
+    elif direction == 3:
+        xs = [x - h, x, x + h]
+        ys = [y + q, y - q, y + q]
+    ui.paint_polyline(xs, ys, sw, False, color)

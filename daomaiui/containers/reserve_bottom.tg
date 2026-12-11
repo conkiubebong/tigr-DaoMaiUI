@@ -1,0 +1,8 @@
+from daomaiui.containers._shared.bottom import _dct_bottom
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.core.context import Ui
+
+def dct_reserve_bottom(ui: Ui, h: int):
+    """Take `h` pixels off the bottom of the current region for what is
+    painted there (a status bar): `DCT_FILL` heights after this stop above it."""
+    _dct_set_bottom(ui, _dct_bottom(ui) - h)

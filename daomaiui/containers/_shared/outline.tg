@@ -1,0 +1,6 @@
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.core.context import Ui
+
+def _dct_outline(ui: Ui, x: int, y: int, w: int, h: int, r: int, color: int):
+    if w > 0 and h > 0:
+        ui.paint_stroke(x * 256, y * 256, w * 256, h * 256, r * 256, 256, DUI_STROKE_INSIDE, color)

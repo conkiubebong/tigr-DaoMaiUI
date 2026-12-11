@@ -1,0 +1,83 @@
+from daomaiui.widgets.constants import DCL_ELIDE_LEFT, DCL_ELIDE_MIDDLE
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_text, dss_content_w, dss_fit_h, dss_font_or, dss_state, dss_widget
+from daomaiui.text.labels import dui_text_fit, dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ================================================================== display ===
+
+def _dcl_tail_fit(s: str, font: int, max_w: int) -> int:
+    """How many trailing characters of `s` fit in `max_w` pixels."""
+    n = len(s)
+    lo = 0
+    hi = n
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if dui_text_width(s[n - mid:n], font) <= max_w:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+def dcl_elide_text(s: str, font: int, max_w: int, mode: int) -> str:
+    """`s` shortened to fit `max_w` pixels with "..." where characters were
+    taken out: at the start (DCL_ELIDE_LEFT), the middle or the end."""
+    if dui_text_width(s, font) <= max_w:
+        return s
+    dots = "..."
+    ew = dui_text_width(dots, font)
+    budget = max_w - ew
+    if budget <= 0:
+        return dots
+    n = len(s)
+    if mode == DCL_ELIDE_LEFT:
+        k = _dcl_tail_fit(s, font, budget)
+        return dots + s[n - k:n]
+    if mode == DCL_ELIDE_MIDDLE:
+        a = dui_text_fit(s, font, budget // 2)
+        wa = dui_text_width(s[0:a], font)
+        k2 = _dcl_tail_fit(s, font, budget - wa)
+        if a + k2 > n:
+            k2 = n - a
+        return s[0:a] + dots + s[n - k2:n]
+    a2 = dui_text_fit(s, font, budget)
+    return s[0:a2] + dots
+
+def dcl_label_elide(ui: Ui, text: str, mode: int, color: int, cls: str = "") -> bool:
+    """One line of text that is shortened with "..." when it does not fit the
+    width left in the layout (or `ui.set_next_width`): DCL_ELIDE_LEFT keeps
+    the end (file paths), _MIDDLE both ends, _RIGHT the start. `color` 0 is
+    the text colour. The full text is the tooltip of an elided label. Returns
+    True when it was elided."""
+    font = ui.font_of(ui.style.font_button_pt, False)
+    col = color
+    if col == 0:
+        col = ui.style.col_text
+    # --- ONO-0451: type `label-elide` ---
+    if dss_widget(ui, "label-elide", cls, text, 0, dss_state(ui, 0, False)):
+        font = dss_font_or(ui, font)
+        col = dss_color_or(col)
+        sh = dss_fit_h(ui, dui_text_height(font), 0)
+        sw = ui.take_width(ui.available_width())
+        ui.allocate(sw, sh)
+        dss_box_begin(ui, ui.ax, ui.ay, sw, sh)
+        sshown = dcl_elide_text(text, font, dss_content_w(), mode)
+        dss_content_text(ui, sshown, font, col, 0)
+        dss_box_end(ui)
+        ui.last.reset(0, ui.ax, ui.ay, sw, sh)
+        if sshown != text:
+            ui.tooltip(text)
+            return True
+        return False
+    # --- end ONO-0451 ---
+    th = dui_text_height(font)
+    w = ui.take_width(ui.available_width())
+    ui.allocate(w, th)
+    x = ui.ax
+    y = ui.ay
+    shown = dcl_elide_text(text, font, w, mode)
+    ui.paint_text(x, y, shown, font, col)
+    ui.last.reset(0, x, y, w, th)
+    cut = shown != text
+    if cut:
+        ui.tooltip(text)
+    return cut

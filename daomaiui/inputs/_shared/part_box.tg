@@ -1,0 +1,16 @@
+from daomaiui.theme.style_sheet import DSS_MARGIN, dss_begin, dss_box_begin, dss_px, dss_styled
+from daomaiui.core.context import Ui
+
+def _din_part_box(ui: Ui, part: str, cls: str, label: str, wid: int, slot: int, state: int, x: int, y: int, w: int, h: int) -> bool:
+    """Paint a part's box (a button, a tag, a cell) at the pixel rectangle;
+    False (nothing painted) when the sheet does not
+    style the part. Close a True with `dss_box_end(ui)` after the content."""
+    dss_begin(ui, part, cls, label, ui.anim_id(wid, slot), state)
+    if not dss_styled():
+        return False
+    ml = dss_px(ui, DSS_MARGIN + 3)
+    mt = dss_px(ui, DSS_MARGIN)
+    mw = w - ml - dss_px(ui, DSS_MARGIN + 1)
+    mh = h - mt - dss_px(ui, DSS_MARGIN + 2)
+    dss_box_begin(ui, x + ml, y + mt, mw, mh)
+    return True

@@ -1,0 +1,16 @@
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, Ui
+
+def _din_btn_hit(ui: Ui, bid: int, x: int, y: int, w: int, h: int) -> int:
+    """A click-only rectangle; bits: 1 clicked, 2 hovered, 4 pressed,
+    8 press began this frame."""
+    ui.interact(bid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    r = 0
+    if ui.last.clicked:
+        r = r | 1
+    if ui.last.hovered:
+        r = r | 2
+    if ui.last.pressed:
+        r = r | 4
+    if ui.last.press_began:
+        r = r | 8
+    return r

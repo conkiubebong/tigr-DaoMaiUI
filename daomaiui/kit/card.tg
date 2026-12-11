@@ -1,0 +1,40 @@
+from daomaiui.kit.shared_state import _DK_CARDS
+from daomaiui.theme.style_sheet import dss_card_begin, dss_card_end, dss_widget
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.core.context import DUI_SHADOW_SMALL, Ui
+
+def dk_card_begin(ui: Ui, label: str, w_pt: int, cls: str = ""):
+    """A settings card `w_pt` wide (0: the width left): the small two-layer
+    shadow, panel fill, 1 px line, radius 10, 16 px padding. Its content
+    goes between this and `dk_card_end` (laid out vertically); the card is
+    as high as that content measured last frame. [ONO-0451] When the sheet
+    styles type `card` it is `dss_card_begin` (`:hover` while the pointer
+    is over it; `card .title` and `card button` match inside)."""
+    # --- ONO-0451 ---
+    if dss_widget(ui, "card", cls, label, ui.make_id(label), 0):
+        _DK_CARDS.append(1)
+        dss_card_begin(ui, label, cls, w_pt)
+        return
+    _DK_CARDS.append(0)
+    # --- end ONO-0451 ---
+    w = 0
+    if w_pt > 0:
+        w = ui.px(w_pt)
+    pad = ui.px(16)
+    ui.begin_group(label, w, pad)
+    x = ui.cont_x * 256
+    y = ui.cont_y * 256
+    cw = ui.cont_w * 256
+    ch = ui.cont_h * 256
+    r = ui.px(ui.style.radius_card_pt) * 256
+    ui.paint_shadow_preset(x, y, cw, ch, r, DUI_SHADOW_SMALL, True)
+    ui.paint_rrect(x, y, cw, ch, r, ui.style.col_panel)
+    ui.paint_stroke(x, y, cw, ch, r, 256, DUI_STROKE_INSIDE, ui.style.col_line)
+
+def dk_card_end(ui: Ui):
+    # --- ONO-0451 ---
+    if len(_DK_CARDS) > 0 and _DK_CARDS.pop() == 1:
+        dss_card_end(ui)
+        return
+    # --- end ONO-0451 ---
+    ui.end_group()

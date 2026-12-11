@@ -1,0 +1,16 @@
+
+
+# --- ONO-0453: style sheet wiring ----------------------------------------
+# Rule of the module: with no sheet loaded (or no rule matching a widget) a
+# container paints what it always did; with a matching rule the sheet decides
+# the box (background, border, radius, shadows, padding, size, transform,
+# opacity, motion) and the text colour / font. Containers open a scope
+# (`dss_scope_begin`) round their children, so `group-box button` and
+# `tab-widget::pane label` match; parts are `type::part`.
+
+def _dct_cls(cls: str, extra: str) -> str:
+    """Class list `cls` plus the built-in class `extra` (no allocation when
+    `cls` is empty: the literal comes back)."""
+    if cls == "":
+        return extra
+    return cls + " " + extra

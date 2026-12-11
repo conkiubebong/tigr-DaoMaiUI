@@ -1,0 +1,140 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_M_FORM, _DCT_M_FROW
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.text.layout import dui_text_wrap
+from daomaiui.core.context import DUI_DIR_VERTICAL, Ui
+
+# --- form ---
+
+def dct_form_begin(ui: Ui, label: str, wrap_below_pt: int, cls: str):
+    """A two-column form: labels on the left, aligned to the widest label,
+    fields on the right taking the rest of the width. When the width left
+    is under `wrap_below_pt`, each label goes above its field instead.
+
+        dct_form_begin(ui, "acct", 360, "")
+        dct_form_row(ui, "Name", True)            # True: required mark
+        name = ui.text_edit("##name", name)
+        dct_form_row_end(ui, "As on your ID card", err)   # help, error ("" = none)
+        dct_form_end(ui)
+
+    Sizing: the label column is as wide as the widest label measured last
+    frame (in the first frame each row uses the widest label so far); the
+    field column is exact. A changed label width asks for one more frame."""
+    fid = ui.make_id(label)
+    w = ui.available_width()
+    wrap = 0
+    if w < ui.px(wrap_below_pt):
+        wrap = 1
+    lw = ui.mem_get(fid, _DCT_K_A, 0)
+    x = _dct_lay(ui, 3)
+    ui.begin_column()
+    rec: list[int] = [fid, wrap, lw, 0, x, 0, 0]
+    _dct_push(ui, rec, _DCT_M_FORM)
+    _dct_scope_begin("form", cls, label)
+
+def _dct_form_label_w(ui: Ui, text: str, required: bool) -> int:
+    tw = dui_text_width(text, ui.font)
+    if required:
+        tw += dui_text_width(" *", ui.font)
+    return tw
+
+def dct_form_row(ui: Ui, text: str, required: bool):
+    """Start a row: paint its label (with a red " *" when `required`) and
+    open the field column, laid out vertically. Close with
+    `dct_form_row_end`."""
+    fb = _dct_base(ui, _DCT_M_FORM)
+    wrap = _dct_g(ui, fb + 1)
+    lw = _dct_g(ui, fb + 2)
+    cur = _dct_g(ui, fb + 3)
+    tw = _dct_form_label_w(ui, text, required)
+    if tw > cur:
+        cur = tw
+        _dct_s(ui, fb + 3, cur)
+    if cur > lw:
+        lw = cur
+    font = ui.font
+    th = dui_text_height(font)
+    col = ui.style.col_text
+    star = ui.style.col_danger
+    rh = _dct_row_h(ui)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    br = _dct_lay(ui, 7)
+    gap = ui.px(ui.style.spacing_pt) * 2
+    if wrap != 0:
+        ui.allocate(tw, th)
+        lx = ui.ax
+        ly = ui.ay
+        w1 = ui.paint_text(lx, ly, text, font, col)
+        if required:
+            ui.paint_text(lx + w1, ly, " *", font, star)
+        fx = x
+        fy = _dct_lay(ui, 4)
+    else:
+        w1 = _dct_text(ui, x, y, rh, text, font, col)
+        if required:
+            _dct_text(ui, x + w1, y, rh, " *", font, star)
+        fx = x + lw + gap
+        fy = y
+    ui.push_layout_at(DUI_DIR_VERTICAL, fx, fy, br)
+    rec: list[int] = [x, fy, rh]
+    _dct_push(ui, rec, _DCT_M_FROW)
+
+def dct_form_row_end(ui: Ui, help: str, error: str):
+    """Close a row; `help` (muted) and `error` (in the danger colour) are
+    wrapped under the field when not empty."""
+    rb = _dct_base(ui, _DCT_M_FROW)
+    x = _dct_g(ui, rb)
+    fy = _dct_g(ui, rb + 1)
+    rh = _dct_g(ui, rb + 2)
+    _dct_drop(ui, _DCT_M_FROW)
+    if help != "":
+        _dct_note(ui, help, ui.style.col_text_dim)
+    if error != "":
+        _dct_note(ui, error, ui.style.col_danger)
+    br = _dct_lay(ui, 7)
+    ui.pop_layout_measure()
+    fx = ui.ax
+    ch = ui.ah
+    h = ch
+    if h < rh:
+        h = rh
+    # the row occupies [x, br) x [fy, fy + h) in the form's column
+    top = _dct_lay(ui, 4)
+    ui.allocate(br - x, fy + h - top)
+    ui.last.reset(0, fx, fy, br - fx, ch)
+
+def _dct_note(ui: Ui, text: str, color: int):
+    """Wrapped small text in the current vertical layout."""
+    font = ui.font_of(ui.style.font_small_pt, False)
+    w = ui.available_width()
+    lines = dui_text_wrap(text, font, w)
+    th = dui_text_height(font)
+    for ln in lines:
+        lw = dui_text_width(ln, font)
+        ui.allocate(lw, th)
+        ui.paint_text(ui.ax, ui.ay, ln, font, color)
+
+def dct_form_end(ui: Ui):
+    _dct_scope_end()
+    fb = _dct_base(ui, _DCT_M_FORM)
+    fid = _dct_g(ui, fb)
+    cur = _dct_g(ui, fb + 3)
+    _dct_drop(ui, _DCT_M_FORM)
+    _dct_mem_store(ui, fid, _DCT_K_A, cur)
+    ui.end_column()
+
+def dct_form_label_width(ui: Ui, label: str) -> int:
+    """The label column width of form `label` (last frame's measurement)."""
+    fid = ui.make_id(label)
+    return ui.mem_get(fid, _DCT_K_A, 0)

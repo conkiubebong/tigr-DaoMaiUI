@@ -1,0 +1,10 @@
+from daomaiui.containers.constants import DCT_SIDE_BOTTOM, DCT_SIDE_RIGHT, DCT_SIDE_TOP
+
+def _dct_side_name(side: int) -> str:
+    if side == DCT_SIDE_RIGHT:
+        return "right"
+    if side == DCT_SIDE_TOP:
+        return "top"
+    if side == DCT_SIDE_BOTTOM:
+        return "bottom"
+    return "left"

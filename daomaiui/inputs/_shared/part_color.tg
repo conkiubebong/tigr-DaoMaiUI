@@ -1,0 +1,18 @@
+from daomaiui.theme.style_sheet import DSS_BG, DSS_COLOR, DSS_UNSET, dss_begin, dss_get, dss_styled
+from daomaiui.core.context import Ui
+
+def _din_part_color(ui: Ui, part: str, cls: str, label: str, wid: int, slot: int, state: int, use_bg: bool, dflt: int) -> int:
+    """Colour of a part of the sheet: its `background-color` (`use_bg`) or
+    `color`, else `dflt` (the part has no rule or does not say)."""
+    dss_begin(ui, part, cls, label, ui.anim_id(wid, slot), state)
+    if not dss_styled():
+        return dflt
+    if use_bg:
+        c = dss_get(DSS_BG)
+        if ((c >> 24) & 255) == 0:
+            return dflt
+        return c
+    c2 = dss_get(DSS_COLOR)
+    if c2 == DSS_UNSET:
+        return dflt
+    return c2

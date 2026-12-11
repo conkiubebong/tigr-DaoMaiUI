@@ -1,0 +1,105 @@
+
+
+# --- ONO-0452: the shipped style sheet of this module ---------------------
+# `din_sheet()` (light) / `din_sheet_dark()` (dark): rules for every widget
+# of this module, built from `--din-*` variables so that an application can
+# put its own `:root { ... }` after them. Types: line-edit, completer,
+# combo-edit, spin-box, date-edit, time-edit, datetime-edit, font-combo,
+# key-sequence, tag-edit, text-area (the field boxes), calendar, pin-edit.
+
+def _din_vars_light() -> str:
+    return ":root { --din-field: #ffffff; --din-ro: #f1f3f8; --din-ink: #1f2633; --din-muted: #6b7489; --din-hint: #98a1b8; --din-line: #d5dbe8; --din-line-hi: #94a1c2; --din-accent: #4f6bff; --din-ring: #b9c5ff; --din-hover: #e9edfa; --din-press: #d9e0f6; --din-sel: #c7d4ff; --din-sel-dim: #dde3f7; --din-sel-ink: #14214d; --din-on: #ffffff; --din-danger: #d64545; --din-danger-bg: #fbe0e0; --din-warn: #d9921c; --din-head: #f3f5fa; --din-shadow: rgba(20, 30, 60, 0.16); }\n"
+
+def _din_vars_dark() -> str:
+    return ":root { --din-field: #1b2030; --din-ro: #232a3b; --din-ink: #e6e9f2; --din-muted: #98a1b8; --din-hint: #6b7489; --din-line: #313a50; --din-line-hi: #5d6c96; --din-accent: #7a90ff; --din-ring: #3b4a8c; --din-hover: #2a3248; --din-press: #36405d; --din-sel: #33468a; --din-sel-dim: #2b3558; --din-sel-ink: #e8edff; --din-on: #10142a; --din-danger: #ef6b6b; --din-danger-bg: #4a2630; --din-warn: #e8a93c; --din-head: #232a3b; --din-shadow: rgba(0, 0, 0, 0.45); }\n"
+
+def _din_rules() -> str:
+    s = ""
+    fields: list[str] = ["line-edit", "completer", "combo-edit", "spin-box", "date-edit", "time-edit", "datetime-edit", "font-combo", "key-sequence", "tag-edit", "text-area"]
+    for t in fields:
+        s += t + " { background: var(--din-field); color: var(--din-ink); border: 1px solid var(--din-line); border-radius: 6px; padding-left: 10px; transition: border-color 140ms ease-out, background 140ms ease-out; }\n"
+        s += t + ":hover { border-color: var(--din-line-hi); }\n"
+        s += t + ":focus { border-color: var(--din-accent); outline: 2px solid var(--din-ring); outline-offset: 0px; }\n"
+        s += t + ":read-only { background: var(--din-ro); }\n"
+        s += t + ":intermediate { border-color: var(--din-warn); }\n"
+        s += t + ":invalid { border-color: var(--din-danger); outline-color: var(--din-danger-bg); }\n"
+        s += t + ":disabled { background: var(--din-ro); color: var(--din-muted); }\n"
+    # the caret, the selection and the placeholder of the text parts
+    texts: list[str] = ["line-edit", "spin-box", "text-area", "tag-edit"]
+    for t in texts:
+        s += t + "::selection { background: var(--din-sel); }\n"
+        s += t + "::caret { background: var(--din-accent); }\n"
+        s += t + "::placeholder { color: var(--din-hint); }\n"
+    s += "key-sequence::placeholder { color: var(--din-hint); }\n"
+    s += "key-sequence:focus key-sequence::placeholder { color: var(--din-accent); }\n"
+    s += "spin-box::affix { color: var(--din-muted); }\n"
+    # buttons inside a field (clear, reveal, icons, drop-down, calendar)
+    btns: list[str] = ["line-edit::button", "key-sequence::button", "date-edit::button", "time-edit::button", "datetime-edit::button", "spin-box::up-button", "spin-box::down-button"]
+    for b in btns:
+        s += b + " { color: var(--din-muted); border-radius: 4px; margin: 2px; transition: background 120ms ease-out, color 120ms ease-out; }\n"
+        s += b + ":hover { background: var(--din-hover); color: var(--din-ink); }\n"
+        s += b + ":pressed { background: var(--din-press); color: var(--din-ink); }\n"
+        s += b + ":disabled { color: var(--din-line); background: transparent; }\n"
+    s += "font-combo::arrow { color: var(--din-muted); }\n"
+    s += "font-combo:hover font-combo::arrow { color: var(--din-ink); }\n"
+    # the current section of a date or time editor
+    secs: list[str] = ["date-edit::section", "time-edit::section", "datetime-edit::section"]
+    for t in secs:
+        s += t + " { background: var(--din-sel); }\n"
+    # rows of the popups
+    rows: list[str] = ["completer::item", "font-combo::item"]
+    for t in rows:
+        s += t + " { color: var(--din-ink); border-radius: 4px; margin: 1px; padding-left: 8px; transition: background 100ms ease-out; }\n"
+        s += t + ":hover { background: var(--din-hover); }\n"
+        s += t + ":pressed { background: var(--din-press); }\n"
+        s += t + ":checked { background: var(--din-sel-dim); color: var(--din-sel-ink); }\n"
+    # shortcut key caps, tags
+    s += "key-sequence::key { background: var(--din-head); color: var(--din-ink); border: 1px solid var(--din-line); border-radius: 4px; box-shadow: 0 1px 0 var(--din-line); }\n"
+    s += "tag-edit::tag { background: var(--din-sel-dim); color: var(--din-sel-ink); border-radius: 12px; transition: background 120ms ease-out; }\n"
+    s += "tag-edit::tag:hover { background: var(--din-danger-bg); }\n"
+    # the text area's gutter and scroll thumb
+    s += "text-area::gutter { background: var(--din-head); color: var(--din-hint); }\n"
+    s += "text-area::scroll-thumb { background: var(--din-line); border-radius: 4px; }\n"
+    s += "text-area::scroll-thumb:hover { background: var(--din-muted); }\n"
+    # the calendar
+    s += "calendar { background: var(--din-field); border: 1px solid var(--din-line); border-radius: 10px; padding-left: 6px; box-shadow: 0 4px 14px var(--din-shadow); transition: border-color 140ms ease-out; }\n"
+    s += "calendar:focus { border-color: var(--din-accent); }\n"
+    s += "calendar:disabled { background: var(--din-ro); }\n"
+    s += "calendar::header { color: var(--din-ink); }\n"
+    s += "calendar::weekday { color: var(--din-muted); }\n"
+    s += "calendar::range { background: var(--din-sel-dim); }\n"
+    s += "calendar::nav { color: var(--din-muted); border-radius: 6px; margin: 2px; transition: background 120ms ease-out, color 120ms ease-out; }\n"
+    s += "calendar::nav:hover { background: var(--din-hover); color: var(--din-ink); }\n"
+    s += "calendar::nav:pressed { background: var(--din-press); color: var(--din-ink); }\n"
+    s += "calendar::day { color: var(--din-ink); border-radius: 50%; transition: background 120ms ease-out, color 120ms ease-out; }\n"
+    s += "calendar::day:hover { background: var(--din-hover); }\n"
+    s += "calendar::day:alt { color: var(--din-hint); }\n"
+    s += "calendar::day:disabled { color: var(--din-line); }\n"
+    s += "calendar::day:today { border: 2px solid var(--din-accent); }\n"
+    s += "calendar::day:checked { background: var(--din-accent); color: var(--din-on); }\n"
+    s += "calendar::day:focus { outline: 1px solid var(--din-ring); outline-offset: 1px; }\n"
+    # the PIN boxes
+    s += "pin-edit::cell { background: var(--din-field); color: var(--din-ink); border: 1px solid var(--din-line); border-radius: 8px; transition: border-color 140ms ease-out, background 140ms ease-out; }\n"
+    s += "pin-edit::cell:hover { border-color: var(--din-line-hi); }\n"
+    s += "pin-edit::cell:checked { background: var(--din-head); }\n"
+    s += "pin-edit::cell:focus { border: 2px solid var(--din-accent); outline: 2px solid var(--din-ring); }\n"
+    s += "pin-edit::cell:disabled { background: var(--din-ro); color: var(--din-muted); }\n"
+    # --- ONO-0477: the widget itself (its label; the box round the cells stays clear) ---
+    s += "pin-edit { color: var(--din-ink); border-radius: 10px; transition: color 140ms ease-out; }\n"
+    s += "pin-edit:disabled { color: var(--din-muted); }\n"
+    # --- end ONO-0477 ---
+    return s
+
+def din_sheet(dark: bool = False) -> str:
+    """The style sheet of the input widgets of this module (every type and
+    part listed in docs/css_types_inputs.md), light or `dark`.
+    `dss_load(din_sheet())`; the colours are `--din-*` variables, so an
+    application can load its own `:root` after it."""
+    if dark:
+        return _din_vars_dark() + _din_rules()
+    return _din_vars_light() + _din_rules()
+
+def din_sheet_dark() -> str:
+    """The same sheet in dark colours: `din_sheet(True)` (kept for older
+    callers)."""
+    return din_sheet(True)

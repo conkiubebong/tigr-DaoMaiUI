@@ -1,0 +1,34 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_ASKED, _DVW_OPEN
+
+def _dvw_tree_rebuild(v: DvwView):
+    """The flattened list of visible rows, from the open flags."""
+    out: list[int] = []
+    si: list[int] = []
+    se: list[int] = []
+    cur = -1
+    if v.t_root_asked and v.t_root_count > 0:
+        si.append(v.t_root_first)
+        se.append(v.t_root_first + v.t_root_count)
+    while len(si) > 0:
+        top = len(si) - 1
+        i = si[top]
+        if i >= se[top]:
+            si.pop()
+            se.pop()
+        else:
+            si[top] = i + 1
+            if i == v.cur_node:
+                cur = len(out)
+            out.append(i)
+            f = v.t_flags[i]
+            if (f & _DVW_OPEN) != 0 and (f & _DVW_ASKED) != 0 and v.t_count[i] > 0:
+                fi = v.t_first[i]
+                si.append(fi)
+                se.append(fi + v.t_count[i])
+    cnt = len(out)
+    v.t_vis = out
+    v.t_dirty = False
+    v.cur_row = cur
+    v.n_rows = cnt
+    v.n_flat = cnt

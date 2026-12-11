@@ -1,0 +1,130 @@
+from daomaiui.core.context import DUI_LAYER_POPUP
+
+# Retained-store keys (under the container's id). Ranges of 200 are per
+# track / pane / item index.
+_DCT_K_CW = 4801         # content width measured last frame
+
+_DCT_K_CH = 4802         # content height measured last frame
+
+_DCT_K_A = 4803          # generic slots
+
+_DCT_K_B = 4804
+
+_DCT_K_C = 4805
+
+_DCT_K_D = 4806
+
+_DCT_K_E = 4807
+
+_DCT_K_F = 4808
+
+_DCT_K_G = 4809
+
+_DCT_K_H = 4810
+
+_DCT_K_STR = 4811        # retained text
+
+_DCT_K_BOTTOM = 4812
+
+_DCT_K_FRAME = 4813
+
+_DCT_K_COL = 5000        # + i: grid column content size (last frame)
+
+_DCT_K_ROW = 5200        # + i: grid row content size (last frame)
+
+_DCT_K_COLC = 5400       # + i: this frame's measurement
+
+_DCT_K_ROWC = 5600
+
+_DCT_K_PANE = 5800       # + i: splitter pane share (parts per million)
+
+_DCT_K_SAVED = 6000      # + i: splitter pane share before it was collapsed
+
+_DCT_K_ITEM = 6200       # + i: menu / tool bar item facts (last frame)
+
+_DCT_K_ITEMC = 6400      # + i: this frame's
+
+_DCT_PPM = 1000000       # splitter shares are parts per million
+
+# Records on ui.lay_stack: [fields..., field count, mark].
+_DCT_M_GRID = -4801
+
+_DCT_M_CELL = -4802
+
+_DCT_M_FORM = -4803
+
+_DCT_M_FROW = -4804
+
+_DCT_M_FLOW = -4805
+
+_DCT_M_FITEM = -4806
+
+_DCT_M_LINE = -4807
+
+_DCT_M_ALIGN = -4808
+
+_DCT_M_SPLIT = -4809
+
+_DCT_M_PAGE = -4810
+
+_DCT_M_GROUP = -4811
+
+_DCT_M_FRAME = -4812
+
+_DCT_M_TBOX = -4813
+
+_DCT_M_TPAGE = -4814
+
+_DCT_M_STACK = -4815
+
+_DCT_M_MBAR = -4816
+
+_DCT_M_MENU = -4817
+
+_DCT_M_TBAR = -4818
+
+_DCT_M_SBAR = -4819
+
+_DCT_M_DAREA = -4820
+
+_DCT_M_DOCK = -4821
+
+_DCT_M_DRAWER = -4822
+
+_DCT_M_CAROUSEL = -4823
+
+_DCT_M_CPAGE = -4824
+
+_DCT_M_TABW = -4825
+
+_DCT_ROOT = 1145262162   # pseudo id for module-wide values ("DCTR")
+
+# ------------------------------------------------------------ menu bar ---
+#
+# The bar's menus are panels of this module (not the core's single popup), so
+# that sub-menus can stay open beside their parents. Everything is kept under
+# the bar's id: K_A the open menu (-1), K_B how many panels are open, K_C /
+# K_D the item hovered and since when (sub-menu delay), K_E an item chosen
+# by the keyboard (level * 1000 + index + 1), K_F the focus before opening,
+# K_G the number of menus last frame; ITEM + level the item of that panel
+# whose sub-menu is open (-1), ITEMC + level its highlighted item (-1; -2 =
+# the first that can be chosen). Each panel (one id per level) keeps its
+# rectangle (K_A..K_D), its item count (K_H) and per item its flags and
+# mnemonic (ITEM + i) and its text (string store), from last frame, which
+# the keyboard handling at the start of the bar reads.
+
+_DCT_LAYER_MENU = DUI_LAYER_POPUP + 64
+
+_DCT_SUB_MS = 250        # hover time before a sub-menu opens or closes
+
+_DCT_TYPE_MS = 1000      # type-ahead: letters typed within this time add up
+
+_DCT_MI_ENABLED = 1
+
+_DCT_MI_SUB = 2
+
+_DCT_MI_SEP = 4
+
+_DCT_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+_DCT_DIGITS = "0123456789"

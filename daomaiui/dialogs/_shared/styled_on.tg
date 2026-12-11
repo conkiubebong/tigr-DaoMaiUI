@@ -1,0 +1,9 @@
+from daomaiui.dialogs.shared_state import _DDL_STACK
+
+def _ddl_styled_on() -> bool:
+    """True when the dialog being submitted paints its chrome from the sheet
+    (the parts inside it then follow the sheet too)."""
+    n = len(_DDL_STACK)
+    if n == 0:
+        return False
+    return _DDL_STACK[n - 1] == 1

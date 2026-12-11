@@ -1,0 +1,160 @@
+from daomaiui.dialogs._shared.begin import _ddl_begin
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.footer import _ddl_footer
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs._shared.styled_on import _ddl_styled_on
+from daomaiui.dialogs.constants import DDL_BTN_CANCEL
+from daomaiui.dialogs.modal import ddl_close, ddl_open
+from daomaiui.dialogs.shared_state import _DDL_K_B, _DDL_K_C, _DDL_K_CLOSING, _DDL_K_OPEN, _DDL_K_T0
+from daomaiui.theme.style_sheet import DSS_HEIGHT, dss_begin, dss_box_begin, dss_box_end, dss_is_set, dss_px, dss_styled
+from daomaiui.kit.progress import dk_progress
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.text.layout import DUI_ALIGN_LEFT
+from daomaiui.core.context import Ui
+
+# --------------------------------------------------- progress, error log ---
+
+def ddl_progress_open(ui: Ui, id: str, min_ms: int):
+    """Start the progress dialog `id`. It appears only when `min_ms`
+    milliseconds have passed without `ddl_progress_finish` (a short job never
+    shows it); 0 shows it at once. Keep calling `ddl_progress` every frame."""
+    k = _ddl_key(ui, id)
+    if min_ms <= 0:
+        ddl_open(ui, id)
+        ui.mem_set(k, _DDL_K_C, 0)
+        return
+    ui.mem_set(k, _DDL_K_C, 1)
+    ui.mem_set(k, _DDL_K_B, min_ms)
+    ui.mem_set(k, _DDL_K_T0, ui.time_ms)
+    ui.mem_set(k, _DDL_K_OPEN, 0)
+    ui.mem_set(k, _DDL_K_CLOSING, 0)
+    ui.request_repaint(min_ms)
+
+def ddl_progress_active(ui: Ui, id: str) -> bool:
+    """True from `ddl_progress_open` until the job is finished or cancelled
+    (also while the dialog is still waiting for its minimum duration)."""
+    k = _ddl_key(ui, id)
+    if ui.mem_get(k, _DDL_K_C, 0) == 1:
+        return True
+    return ui.modal_is_open(id)
+
+def ddl_progress_shown(ui: Ui, id: str) -> bool:
+    """True while the dialog is on screen."""
+    return ui.modal_is_open(id)
+
+def ddl_progress_finish(ui: Ui, id: str):
+    """The job is done: the dialog goes away (nothing is reported)."""
+    k = _ddl_key(ui, id)
+    ui.mem_set(k, _DDL_K_C, 0)
+    ddl_close(ui, id)
+
+def _ddl_bar_styled(ui: Ui, x: int, y: int, w: int, h: int, permille: int, moving: bool) -> bool:
+    """The progress bar from the sheet (`dialog::progress` track,
+    `dialog::progress-bar` fill); False when no rule styles it. `permille`
+    is the filled part; `moving` slides a third of the track along it."""
+    if not _ddl_styled_on():
+        return False
+    dss_begin(ui, "dialog::progress", "", "progress", 0x9A11, 0)
+    if not dss_styled():
+        return False
+    bh = h
+    if dss_is_set(DSS_HEIGHT):
+        bh = dss_px(ui, DSS_HEIGHT)
+    by = y + (h - bh) // 2
+    dss_box_begin(ui, x, by, w, bh)
+    dss_box_end(ui)
+    dss_begin(ui, "dialog::progress-bar", "", "bar", 0x9A12, 0)
+    if not dss_styled():
+        return True
+    fw = w * permille // 1000
+    fx = x
+    if moving:
+        fw = w // 3
+        period = 1400
+        t = ui.time_ms % period
+        fx = x + (t * (w + fw)) // period - fw
+        ui.request_repaint(33)
+        ui.push_clip(x, by, w, bh)
+    if fw < bh and not moving:
+        fw = bh
+    if permille <= 0 and not moving:
+        fw = 0
+    if fw > 0:
+        dss_box_begin(ui, fx, by, fw, bh)
+        dss_box_end(ui)
+    if moving:
+        ui.pop_clip()
+    return True
+
+def _ddl_indeterminate(ui: Ui, x: int, y: int, w: int, h: int):
+    if _ddl_bar_styled(ui, x, y, w, h, 0, True):
+        return
+    ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, h * 128, ui.style.col_line)
+    bw = w // 3
+    period = 1400
+    t = ui.time_ms % period
+    pos = (t * (w + bw)) // period - bw
+    ui.push_clip(x, y, w, h)
+    ui.paint_rrect((x + pos) * 256, y * 256, bw * 256, h * 256, h * 128, ui.style.col_accent)
+    ui.pop_clip()
+    ui.request_repaint(33)
+
+def ddl_progress(ui: Ui, id: str, title: str, label: str, permille: int, cancelable: bool, indeterminate: bool, cls: str = "") -> int:
+    """A progress dialog (QProgressDialog): `label`, a bar at `permille`
+    (0..1000) with the percentage, or a moving bar when `indeterminate`, and
+    a Cancel button when `cancelable` (Escape and the header button too; a
+    dialog that is not cancelable ignores them). Returns Cancel on the frame
+    the user cancels, else 0. Call `ddl_progress_finish` when the job is
+    done. It asks for frames only while it is shown and moving."""
+    k = _ddl_key(ui, id)
+    if ui.mem_get(k, _DDL_K_C, 0) == 1:
+        el = ui.time_ms - ui.mem_get(k, _DDL_K_T0, 0)
+        mn = ui.mem_get(k, _DDL_K_B, 0)
+        if el < mn:
+            ui.request_repaint(mn - el)
+            return 0
+        ui.mem_set(k, _DDL_K_C, 0)
+        ddl_open(ui, id)
+    s = _ddl_begin(ui, id, title, 380, "progress", cls)
+    if s == 2 and not cancelable:
+        # The dialog cannot be dismissed: bring it back.
+        ui.open_modal(id)
+        ui.mem_set(k, _DDL_K_OPEN, 1)
+        s = _ddl_begin(ui, id, title, 380, "progress", cls)
+    if s == 0:
+        return 0
+    if s == 2:
+        return DDL_BTN_CANCEL
+    ui.label_wrap(label, DUI_ALIGN_LEFT)
+    bh = ui.px(ui.style.progress_h_pt)
+    if indeterminate:
+        ui.allocate(ui.available_width(), bh)
+        _ddl_indeterminate(ui, ui.ax, ui.ay, ui.aw, bh)
+    else:
+        p = permille
+        if p < 0:
+            p = 0
+        if p > 1000:
+            p = 1000
+        if _ddl_styled_on():
+            ui.allocate(ui.available_width(), bh)
+            if not _ddl_bar_styled(ui, ui.ax, ui.ay, ui.aw, bh, p, False):
+                ui.paint_rrect(ui.ax * 256, ui.ay * 256, ui.aw * 256, bh * 256, bh * 128, ui.style.col_line)
+                ui.paint_rrect(ui.ax * 256, ui.ay * 256, (ui.aw * p // 1000) * 256, bh * 256, bh * 128, ui.style.col_accent)
+        else:
+            ui.set_next_width_fill()
+            dk_progress(ui, "##bar", p)
+        f = ui.font_of(ui.style.font_small_pt, False)
+        txt = str(p // 10) + "%"
+        tw = dui_text_width(txt, f)
+        th = dui_text_height(f)
+        ui.allocate(ui.available_width(), th)
+        ui.paint_text(ui.ax + ui.aw - tw, ui.ay, txt, f, ui.style.col_text_dim)
+    res = 0
+    if cancelable:
+        res = _ddl_footer(ui, id, DDL_BTN_CANCEL, 0 - 1, 0, False, cls)
+    _ddl_end(ui)
+    if res != 0:
+        return _ddl_finish(ui, id, res)
+    return 0

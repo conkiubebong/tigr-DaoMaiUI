@@ -1,0 +1,12 @@
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.core.context import Ui
+
+def _ddl_ring(ui: Ui, x: int, y: int, w: int, h: int, focused: bool):
+    """The keyboard focus outline of a custom-painted control."""
+    if not focused:
+        return
+    r = ui.px(ui.style.radius_pt)
+    if ui.style.kit_look:
+        ui._kit_ring(x, y, w, h, r)
+    else:
+        ui.paint_stroke((x - 1) * 256, (y - 1) * 256, (w + 2) * 256, (h + 2) * 256, r * 256, 256, DUI_STROKE_INSIDE, ui.style.col_focus)

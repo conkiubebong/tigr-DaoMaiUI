@@ -1,0 +1,117 @@
+from daomaiui.views._shared.edit_request import _dvw_edit_request
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.move_to import _dvw_move_to
+from daomaiui.views._shared.slot_of import _dvw_slot_of
+from daomaiui.views._shared.tree_key_lr import _dvw_tree_key_lr
+from daomaiui.views.constants import DVW_KEY_F2, DVW_SELECTION_EXTENDED
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import _dvw_select, dvw_is_selected, dvw_select_all
+from daomaiui.views.shared_state import _DVW_LIST, _DVW_TABLE
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_ENTER, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_RIGHT, DUI_KEY_SPACE, DUI_KEY_UP, DUI_MOD_CTRL, DUI_MOD_SHIFT
+from daomaiui.core.context import Ui
+
+def _dvw_key(ui: Ui, v: DvwView, a: int, mods: int):
+    shift = (mods & DUI_MOD_SHIFT) != 0
+    ctrl = (mods & DUI_MOD_CTRL) != 0
+    if a == DUI_KEY_ENTER:
+        if v.cur_row >= 0:
+            v.activated = True
+            v.activated_row = v.cur_row
+        return
+    if a == DVW_KEY_F2:
+        _dvw_edit_request(v, v.cur_row, v.cur_col, "", False)
+        return
+    if a == 65 and ctrl:
+        dvw_select_all(v)
+        return
+    if v.n_rows <= 0:
+        return
+    r = v.cur_row
+    fresh = r < 0
+    if fresh:
+        r = 0
+    if a == DUI_KEY_SPACE:
+        if fresh:
+            _dvw_move_to(ui, v, 0, v.cur_col, False, False)
+            return
+        v.space_now = True
+        if ctrl and v.selection == DVW_SELECTION_EXTENDED:
+            _dvw_select(v, r, v.cur_col, 1)
+        elif not dvw_is_selected(v, r, v.cur_col):
+            _dvw_select(v, r, v.cur_col, 4)
+        return
+    tree = _dvw_is_tree(v)
+    icon = v.kind == _DVW_LIST and v.icon_mode
+    table = v.kind == _DVW_TABLE
+    step = 1
+    if icon:
+        step = v.icon_cols
+        if step < 1:
+            step = 1
+    page = v.bh // v.row_h - 1
+    if page < 1:
+        page = 1
+    if icon:
+        page = page * step
+    k = _dvw_slot_of(v, v.cur_col)
+    if k < 0:
+        k = 0
+    nk = len(v.c_log)
+    mv = True
+    if a == DUI_KEY_UP:
+        if not fresh:
+            r -= step
+    elif a == DUI_KEY_DOWN:
+        if not fresh:
+            r += step
+    elif a == DUI_KEY_PAGE_UP:
+        r -= page
+    elif a == DUI_KEY_PAGE_DOWN:
+        r += page
+    elif a == DUI_KEY_HOME:
+        if table and not ctrl:
+            k = 0
+        else:
+            r = 0
+            if table:
+                k = 0
+    elif a == DUI_KEY_END:
+        if table and not ctrl:
+            k = nk - 1
+        else:
+            r = v.n_rows - 1
+            if table:
+                k = nk - 1
+    elif a == DUI_KEY_LEFT or a == DUI_KEY_RIGHT:
+        right = a == DUI_KEY_RIGHT
+        if tree:
+            if fresh:
+                _dvw_move_to(ui, v, 0, v.cur_col, False, False)
+            else:
+                _dvw_tree_key_lr(ui, v, right, mods)
+            mv = False
+        elif icon:
+            if not fresh:
+                if right:
+                    r += 1
+                else:
+                    r -= 1
+        elif table:
+            if right:
+                k += 1
+            else:
+                k -= 1
+        else:
+            mv = False
+    else:
+        mv = False
+    if not mv:
+        return
+    if k < 0:
+        k = 0
+    if k > nk - 1:
+        k = nk - 1
+    c = v.cur_col
+    if nk > 0 and table:
+        c = v.c_log[k]
+    _dvw_move_to(ui, v, r, c, shift, ctrl)

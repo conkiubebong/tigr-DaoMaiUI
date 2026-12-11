@@ -1,0 +1,10 @@
+
+
+def _din_is_letter(cp: int) -> bool:
+    """ASCII letters and everything from U+00C0 on that is not a symbol we
+    know of (Vietnamese letters, other scripts)."""
+    if cp >= 65 and cp <= 90:
+        return True
+    if cp >= 97 and cp <= 122:
+        return True
+    return cp >= 192 and cp != 215 and cp != 247

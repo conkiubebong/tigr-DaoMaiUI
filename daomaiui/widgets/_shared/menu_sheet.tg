@@ -1,0 +1,19 @@
+from daomaiui.widgets._shared.arrow_glyph import _dcl_arrow_glyph
+from daomaiui.widgets._shared.menu_part import _dcl_menu_part
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_state, dss_widget
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, Ui
+
+# --- ONO-0451: the drop-down part as a part of the sheet ---
+def _dcl_menu_sheet(ui: Ui, wid: int, part: str, cls: str, label: str, x: int, y: int, aw: int, h: int, r: int, fg: int, face: int) -> bool:
+    """`_dcl_menu_part`, or the part `part` (`tool-button::menu`,
+    `split-button::menu`) when the sheet styles it: its box, a down arrow
+    in its `color`."""
+    mid = dui_hash_str(wid, "menu")
+    if dss_widget(ui, part, cls, label, mid, dss_state(ui, mid, False)):
+        dss_box_begin(ui, x, y, aw, h)
+        ui.interact(mid, x, y, aw, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        _dcl_arrow_glyph(ui, 1, (x + aw // 2) * 256, y * 256 + h * 128, ui.px(4) * 256, 288, dss_color_or(fg))
+        dss_box_end(ui)
+        return ui.last.clicked
+    return _dcl_menu_part(ui, wid, x, y, aw, h, r, fg, face)

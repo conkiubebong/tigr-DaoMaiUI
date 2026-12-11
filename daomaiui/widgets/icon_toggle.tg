@@ -1,0 +1,66 @@
+from daomaiui.widgets._shared.clear import _dcl_clear
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets.icon import dcl_icon
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_WIDTH, dss_box_begin, dss_box_end, dss_color_or, dss_size_or, dss_state, dss_widget
+from daomaiui.render.paint import dui_color_mix
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+def dcl_icon_toggle(ui: Ui, label: str, icon_off: int, icon_on: int, on: bool, cls: str = "") -> bool:
+    """An icon-only toggle (a heart, a star, a bell): square, `icon_off`
+    while off and `icon_on` in the accent colour while on. `label` is its id
+    (and its accessible name). Pass the state, store the result."""
+    wid = ui.make_id(label)
+    s = ui.px(ui.style.control_h_pt)
+    # --- ONO-0451 ---
+    if dss_widget(ui, "icon-toggle", cls, label, wid, dss_state(ui, wid, on)):
+        bw = dss_size_or(ui, DSS_WIDTH, s)
+        bh = dss_size_or(ui, DSS_HEIGHT, s)
+        ui.allocate(bw, bh)
+        bx = ui.ax
+        by = ui.ay
+        ic = ui.style.col_icon
+        if on:
+            ic = ui.style.col_accent
+        ic = dss_color_or(ic)
+        dss_box_begin(ui, bx, by, bw, bh)
+        ui.interact(wid, bx, by, bw, bh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+        nv = on
+        if ui.last.clicked:
+            nv = not on
+        kind0 = icon_off
+        if nv:
+            kind0 = icon_on
+        dcl_icon(ui, kind0, bx * 256 + bw * 128, by * 256 + bh * 128, ui.px(18) * 256, ic)
+        dss_box_end(ui)
+        chg0 = nv != on
+        ui.last.set_changed(chg0)
+        return nv
+    # --- end ONO-0451 ---
+    ui.allocate(s, s)
+    x = ui.ax
+    y = ui.ay
+    ui.interact(wid, x, y, s, s, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    v = on
+    if ui.last.clicked:
+        v = not on
+    hov = ui.last.hovered or ui.last.pressed
+    t1 = _dcl_hover_t(ui, wid, hov)
+    bg = dui_color_mix(_dcl_clear(ui.style.col_hover), ui.style.col_hover, t1)
+    if ui.last.pressed:
+        bg = ui.style.col_widget_hover
+    ui.paint_rrect(x * 256, y * 256, s * 256, s * 256, s * 128, bg)
+    # the icon grows a little while it is on
+    pop = ui.animate_bool(ui.anim_id(wid, 3), v, ui.style.anim_fast_ms)
+    isz = ui.px(18) * 256 + (ui.px(3) * 256 * pop) // 1000
+    col = ui.style.col_icon
+    kind = icon_off
+    if v:
+        col = ui.style.col_accent
+        kind = icon_on
+    elif hov:
+        col = ui.style.col_accent
+    dcl_icon(ui, kind, x * 256 + s * 128, y * 256 + s * 128, isz, col)
+    ui.focus_ring()
+    chg = v != on
+    ui.last.set_changed(chg)
+    return v

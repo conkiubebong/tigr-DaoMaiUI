@@ -1,0 +1,8 @@
+from daomaiui.containers.shared_state import _DCT_K_BOTTOM, _DCT_K_FRAME, _DCT_ROOT
+from daomaiui.core.context import Ui
+
+def _dct_bottom(ui: Ui) -> int:
+    """Bottom (pixels) of the region the layout cursor is in."""
+    if ui.mem_get(_DCT_ROOT, _DCT_K_FRAME, -1) != ui.frame_no:
+        return ui.screen_h - ui.px(ui.style.margin_pt)
+    return ui.mem_get(_DCT_ROOT, _DCT_K_BOTTOM, 0)

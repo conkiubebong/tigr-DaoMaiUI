@@ -1,0 +1,73 @@
+from daomaiui.core.context import DUI_LAYER_MODAL
+
+DCT_FILL = -1
+
+# Grid tracks: > 0 fixed size in points; 0 content size; < 0 stretch with
+# weight -v (`dct_track_stretch(w)`).
+DCT_TRACK_CONTENT = 0
+
+# Alignment of a block in a box: one horizontal value plus one vertical.
+DCT_ALIGN_FILL = 0       # top-left, and widgets may use the whole width
+
+DCT_ALIGN_LEFT = 1
+
+DCT_ALIGN_HCENTER = 2
+
+DCT_ALIGN_RIGHT = 3
+
+DCT_ALIGN_TOP = 16
+
+DCT_ALIGN_VCENTER = 32
+
+DCT_ALIGN_BOTTOM = 48
+
+DCT_ALIGN_CENTER = 34    # HCENTER | VCENTER
+
+# Frame shapes and looks.
+DCT_FRAME_BOX = 1        # outline
+
+DCT_FRAME_PANEL = 2      # filled panel with an outline
+
+DCT_FRAME_STYLED = 3     # filled rounded panel, no outline (the kit's card without shadow)
+
+DCT_LOOK_PLAIN = 0
+
+DCT_LOOK_RAISED = 1
+
+DCT_LOOK_SUNKEN = 2
+
+# Tab bar flags, tab marks, positions.
+DCT_TABS_CLOSABLE = 1
+
+DCT_TABS_MOVABLE = 2
+
+DCT_TABS_ADD = 4         # a "+" button after the last tab
+
+DCT_TABS_MENU = 8        # a button listing every tab (always shown, not only on overflow)
+
+DCT_TABS_CTRL_TAB = 16   # this bar takes Ctrl+Tab / Ctrl+Shift+Tab
+
+DCT_TAB_MODIFIED = 1     # per-tab mark: a dot instead of the close button until hovered
+
+DCT_TAB_NO_CLOSE = 2     # per-tab mark: this tab has no close button
+
+DCT_TAB_TOP = 0
+
+DCT_TAB_BOTTOM = 1
+
+DCT_TAB_LEFT = 2
+
+DCT_TAB_RIGHT = 3
+
+# Dock and drawer sides.
+DCT_SIDE_LEFT = 0
+
+DCT_SIDE_RIGHT = 1
+
+DCT_SIDE_TOP = 2
+
+DCT_SIDE_BOTTOM = 3
+
+# Layer of drawers: above windows, below modals and popups (a combo inside a
+# drawer opens above it).
+DCT_LAYER_DRAWER = DUI_LAYER_MODAL - 4096

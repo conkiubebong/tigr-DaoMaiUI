@@ -1,0 +1,11 @@
+from daomaiui.views._shared.slot_of import _dvw_slot_of
+from daomaiui.views._shared.slot_x import _dvw_slot_x
+from daomaiui.views.model import DvwView
+
+# -------------------------------------------------------------------- tree ---
+
+def _dvw_tree_col0_x(v: DvwView) -> int:
+    k = _dvw_slot_of(v, 0)
+    if k < 0:
+        return v.bx
+    return _dvw_slot_x(v, k)

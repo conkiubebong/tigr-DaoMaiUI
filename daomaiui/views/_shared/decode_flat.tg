@@ -1,0 +1,27 @@
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_LIST
+
+def _dvw_decode_flat(v: DvwView, f: int):
+    """Laid-out row f of a list -> v.hit_row (item, -1 for a header) and
+    v.hit_section (the section whose header it is, else -1)."""
+    v.hit_section = -1
+    if v.kind != _DVW_LIST or len(v.sec_starts) == 0:
+        v.hit_row = f
+        return
+    lo = 0
+    hi = len(v.sec_starts)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if v.sec_starts[mid] + mid <= f:
+            lo = mid + 1
+        else:
+            hi = mid
+    s = lo - 1
+    if s < 0:
+        v.hit_row = f
+        return
+    if v.sec_starts[s] + s == f:
+        v.hit_row = -1
+        v.hit_section = s
+        return
+    v.hit_row = f - s - 1

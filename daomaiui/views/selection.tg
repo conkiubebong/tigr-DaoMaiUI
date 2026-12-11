@@ -1,0 +1,138 @@
+from daomaiui.views._shared.anchor_row import _dvw_anchor_row
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.op_add import _dvw_op_add
+from daomaiui.views._shared.sel_clear import _dvw_sel_clear
+from daomaiui.views._shared.sel_truncate import _dvw_sel_truncate
+from daomaiui.views._shared.set_anchor import _dvw_set_anchor
+from daomaiui.views._shared.set_current import _dvw_set_current
+from daomaiui.views._shared.tsel_set import _dvw_tsel_set
+from daomaiui.views.constants import DVW_SELECTION_EXTENDED, DVW_SELECTION_NONE, DVW_SELECTION_SINGLE, DVW_SELECT_ROWS
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_BIG, _DVW_LIST, _DVW_OP
+
+def dvw_is_selected(v: DvwView, row: int, col: int) -> bool:
+    """Whether view row `row`, logical column `col` is selected (a tree or a
+    list: the row; `col` is ignored)."""
+    if _dvw_is_tree(v):
+        if row < 0 or row >= len(v.t_vis):
+            return False
+        return v.t_sel[v.t_vis[row]] != 0
+    i = len(v.sel_ops) - _DVW_OP
+    while i >= 0:
+        if row >= v.sel_ops[i] and row <= v.sel_ops[i + 2] and col >= v.sel_ops[i + 1] and col <= v.sel_ops[i + 3]:
+            return v.sel_ops[i + 4] == 1
+        i -= _DVW_OP
+    return False
+
+def dvw_row_is_selected(v: DvwView, row: int) -> bool:
+    """Whether any cell of view row `row` is selected."""
+    if _dvw_is_tree(v) or v.kind == _DVW_LIST or v.select_mode == DVW_SELECT_ROWS:
+        return dvw_is_selected(v, row, 0)
+    k = 0
+    while k < len(v.c_log):
+        if dvw_is_selected(v, row, v.c_log[k]):
+            return True
+        k += 1
+    return False
+
+def dvw_selected_rows(v: DvwView) -> list[int]:
+    """View rows with a selected cell, ascending (cost: rows x selection
+    steps; call it when the selection changed, not every frame)."""
+    out: list[int] = []
+    r = 0
+    while r < v.n_rows:
+        if dvw_row_is_selected(v, r):
+            out.append(r)
+        r += 1
+    return out
+
+def dvw_clear_selection(v: DvwView):
+    _dvw_sel_clear(v)
+    v.sel_changed = True
+
+def dvw_select_all(v: DvwView):
+    if v.selection != DVW_SELECTION_EXTENDED:
+        return
+    if _dvw_is_tree(v):
+        _dvw_sel_clear(v)
+        for n in v.t_vis:
+            _dvw_tsel_set(v, n, True)
+    else:
+        _dvw_sel_clear(v)
+        v.sel_ops.append(0)
+        v.sel_ops.append(0)
+        v.sel_ops.append(_DVW_BIG)
+        v.sel_ops.append(_DVW_BIG)
+        v.sel_ops.append(1)
+    v.sel_changed = True
+
+def _dvw_select(v: DvwView, r: int, c: int, how: int):
+    """Selection step on row r / column c. how: 0 only this, 1 toggle this,
+    2 anchor..this only, 3 add anchor..this, 4 add this."""
+    if v.selection == DVW_SELECTION_NONE or r < 0:
+        return
+    if v.selection == DVW_SELECTION_SINGLE:
+        how = 0
+    tree = _dvw_is_tree(v)
+    if how == 0:
+        _dvw_sel_clear(v)
+        if tree:
+            _dvw_tsel_set(v, v.t_vis[r], True)
+        else:
+            _dvw_op_add(v, r, c, r, c, 1)
+        _dvw_set_anchor(v, r, c)
+    elif how == 1:
+        on = not dvw_is_selected(v, r, c)
+        if tree:
+            _dvw_tsel_set(v, v.t_vis[r], on)
+        else:
+            v.sel_base = len(v.sel_ops) // _DVW_OP
+            mode = 0
+            if on:
+                mode = 1
+            _dvw_op_add(v, r, c, r, c, mode)
+        _dvw_set_anchor(v, r, c)
+    elif how == 4:
+        if tree:
+            _dvw_tsel_set(v, v.t_vis[r], True)
+        else:
+            v.sel_base = len(v.sel_ops) // _DVW_OP
+            _dvw_op_add(v, r, c, r, c, 1)
+        _dvw_set_anchor(v, r, c)
+    else:
+        ar = _dvw_anchor_row(v)
+        ac = v.anchor_col
+        if ar < 0:
+            ar = r
+            ac = c
+            _dvw_set_anchor(v, r, c)
+        if tree:
+            if how == 2:
+                _dvw_sel_clear(v)
+            a = ar
+            b = r
+            if b < a:
+                a = r
+                b = ar
+            i = a
+            while i <= b:
+                _dvw_tsel_set(v, v.t_vis[i], True)
+                i += 1
+        else:
+            mode = 1
+            if how == 2:
+                _dvw_sel_clear(v)
+            else:
+                if v.sel_base * _DVW_OP + 4 < len(v.sel_ops):
+                    mode = v.sel_ops[v.sel_base * _DVW_OP + 4]
+                _dvw_sel_truncate(v, v.sel_base)
+            _dvw_op_add(v, ar, ac, r, c, mode)
+    v.sel_changed = True
+
+def dvw_set_current(v: DvwView, row: int, col: int):
+    """Make view row `row` (and logical column `col`) the current item and
+    select it alone; it is scrolled into view on the next layout."""
+    if row < 0 or row >= v.n_rows:
+        return
+    _dvw_set_current(v, row, col)
+    _dvw_select(v, row, col, 0)

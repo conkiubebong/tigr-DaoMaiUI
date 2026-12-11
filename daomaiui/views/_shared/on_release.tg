@@ -1,0 +1,25 @@
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.set_current import _dvw_set_current
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import _dvw_select
+from daomaiui.core.context import Ui
+
+def _dvw_on_release(ui: Ui, v: DvwView):
+    if v.drag_mode == 2 and v.drop_ok:
+        if _dvw_is_tree(v):
+            if v.drop_row >= 0 and v.drop_row < len(v.t_vis):
+                v.dropped = True
+                v.drop_src_key = v.t_key[v.drag_src]
+                v.drop_dst_key = v.t_key[v.t_vis[v.drop_row]]
+        else:
+            v.moved = True
+            v.move_from = v.drag_src
+            v.move_to = v.drop_row
+            to = v.drop_row
+            if to > v.drag_src:
+                to -= 1
+            _dvw_set_current(v, to, v.cur_col)
+            _dvw_select(v, to, v.cur_col, 0)
+        ui.request_repaint(0)
+    v.drag_mode = 0
+    v.drop_ok = False

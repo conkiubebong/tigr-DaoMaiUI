@@ -1,0 +1,8 @@
+from daomaiui.theme.style_sheet import DSS_BORDER_W, DSS_PADDING, dss_outer_h, dss_px
+from daomaiui.core.context import Ui
+
+def _din_sh(ui: Ui, h: int) -> int:
+    """A field height as the current style sets it (padding does not
+    change the default row height)."""
+    e = dss_px(ui, DSS_PADDING) + dss_px(ui, DSS_PADDING + 2) + dss_px(ui, DSS_BORDER_W) + dss_px(ui, DSS_BORDER_W + 2)
+    return dss_outer_h(ui, h - e)

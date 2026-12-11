@@ -1,0 +1,161 @@
+from daomaiui.widgets._shared.abs import _dcl_abs
+from daomaiui.widgets._shared.bubble import _dcl_bubble
+from daomaiui.widgets._shared.clamp import _dcl_clamp
+from daomaiui.widgets._shared.knob import _dcl_knob
+from daomaiui.widgets._shared.pos import _dcl_pos
+from daomaiui.widgets._shared.slider_ticks import _dcl_slider_ticks
+from daomaiui.widgets._shared.val import _dcl_val
+from daomaiui.widgets.constants import DCL_SL_BUBBLE, DCL_SL_LABELS, DCL_SL_TICKS, DCL_SL_VERTICAL
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_state, dss_widget
+from daomaiui.kit.slider import dk_slider_parts
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_RIGHT, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_DRAG, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+def dcl_slider_ex(ui: Ui, label: str, value: int, lo: int, hi: int, step: int, page: int, opts: int, tick_every: int, cls: str = "") -> int:
+    """A slider over `lo..hi` (inclusive), horizontal or (DCL_SL_VERTICAL;
+    `lo` at the bottom) vertical, with tick marks every `tick_every` units
+    (DCL_SL_TICKS), numbers under them (DCL_SL_LABELS) and a value bubble
+    while the knob is dragged (DCL_SL_BUBBLE). Drag the knob; a press on the
+    track beside the knob moves it one `page` towards the pointer; with
+    focus Left/Down and Right/Up step by `step`, PageDown/PageUp by `page`,
+    Home/End jump to the ends; the wheel steps while hovered. Length
+    `style.slider_w_pt` (160 pt vertical) unless `set_next_width`. Returns the
+    value; `ui.last.changed`, `ui.last` = the whole control."""
+    wid = ui.make_id(label)
+    vertical = (opts & DCL_SL_VERTICAL) != 0
+    ticks = (opts & DCL_SL_TICKS) != 0 and tick_every > 0
+    labels = ticks and (opts & DCL_SL_LABELS) != 0
+    font = ui.font_of(ui.style.font_small_pt, False)
+    th = dui_text_height(font)
+    d = ui.px(ui.style.slider_knob_pt)
+    base = ui.px(ui.style.slider_h_pt)
+    tick_len = ui.px(5)
+    extra = 0
+    if ticks:
+        extra = tick_len + ui.px(3)
+        if labels:
+            extra = extra + th + ui.px(2)
+            if vertical:
+                extra = tick_len + ui.px(6) + dui_text_width(str(hi), font)
+    length = ui.px(ui.style.slider_w_pt)
+    if vertical:
+        length = ui.px(160)
+    length = ui.take_width(length)
+    w = length
+    h = base + extra
+    if vertical:
+        w = base + extra
+        h = length
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451: type `slider`, parts `slider::groove`, `::fill`, `::handle` ---
+    sst = dss_state(ui, wid, False)
+    sty = dss_widget(ui, "slider", cls, label, wid, sst)
+    if sty:
+        dss_box_begin(ui, x, y, w, h)
+    # --- end ONO-0451 ---
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_DRAG | DUI_SENSE_FOCUS)
+    rng = hi - lo
+    span = length - d
+    a0 = x + d // 2
+    if vertical:
+        a0 = y + length - d // 2
+    cross = y + base // 2
+    if vertical:
+        cross = x + base // 2
+    v = value
+    kc = a0 + _dcl_pos(v, lo, rng, span)
+    if vertical:
+        kc = a0 - _dcl_pos(v, lo, rng, span)
+    pp = ui.pointer_x
+    if vertical:
+        pp = ui.pointer_y
+    if ui.last.press_began:
+        on_knob = _dcl_abs(pp - kc) <= d // 2 + ui.px(2)
+        if on_knob:
+            ui.mem_set(wid, 1, 1)
+            ui.mem_set(wid, 2, pp - kc)
+        else:
+            ui.mem_set(wid, 1, 0)
+            dirn = 1
+            if pp < kc:
+                dirn = -1
+            if vertical:
+                dirn = 0 - dirn
+            v = v + dirn * page
+    if ui.last.pressed and ui.mem_get(wid, 1, 0) == 1 and span > 0 and rng > 0:
+        grab = ui.mem_get(wid, 2, 0)
+        rel = pp - grab - a0
+        if vertical:
+            rel = a0 - (pp - grab)
+        v = _dcl_val(rel, lo, rng, span)
+    if ui.last.focused:
+        if vertical:
+            v = v + step * (ui.key_count(DUI_KEY_UP) + ui.key_count(DUI_KEY_RIGHT) - ui.key_count(DUI_KEY_DOWN) - ui.key_count(DUI_KEY_LEFT))
+        else:
+            v = v + step * (ui.key_count(DUI_KEY_RIGHT) + ui.key_count(DUI_KEY_UP) - ui.key_count(DUI_KEY_LEFT) - ui.key_count(DUI_KEY_DOWN))
+        v = v + page * (ui.key_count(DUI_KEY_PAGE_UP) - ui.key_count(DUI_KEY_PAGE_DOWN))
+        if ui.key_count(DUI_KEY_HOME) > 0:
+            v = lo
+        if ui.key_count(DUI_KEY_END) > 0:
+            v = hi
+    if ui.last.hovered:
+        wy = ui.take_wheel_y()
+        if wy > 0:
+            v = v + step
+        elif wy < 0:
+            v = v - step
+    v = _dcl_clamp(v, lo, hi)
+    hov = ui.last.hovered or ui.last.pressed
+    prs = ui.last.pressed and ui.mem_get(wid, 1, 0) == 1
+    foc = ui.last.focused
+    # paint
+    kc2 = a0 + _dcl_pos(v, lo, rng, span)
+    if vertical:
+        kc2 = a0 - _dcl_pos(v, lo, rng, span)
+    tk = ui.px(ui.style.slider_track_pt)
+    # --- ONO-0451 ---
+    if sty and not vertical:
+        dk_slider_parts(ui, cls, label, wid, "slider::groove", "slider::fill", "slider::handle", x + d // 2, cross - base // 2, length - d, base, kc2 * 256, d, sst)
+        if ticks:
+            _dcl_slider_ticks(ui, False, a0, span, lo, hi, tick_every, labels, cross + d // 2 + ui.px(2), tick_len, font)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs:
+            _dcl_bubble(ui, kc2, cross - d // 2, False, str(v), font)
+        dss_box_end(ui)
+        chg1 = v != value
+        ui.last.reset(wid, x, y, w, h)
+        ui.last.set_changed(chg1)
+        return v
+    # --- end ONO-0451 ---
+    if vertical:
+        tx0 = cross - tk // 2
+        ui.paint_rrect(tx0 * 256, y * 256 + (d // 2) * 256, tk * 256, (length - d) * 256, tk * 128, ui.style.col_border)
+        ui.paint_rrect(tx0 * 256, kc2 * 256, tk * 256, (a0 - kc2) * 256 + (d // 2) * 256, tk * 128, ui.style.col_accent)
+        if ticks:
+            _dcl_slider_ticks(ui, True, a0, span, lo, hi, tick_every, labels, cross + d // 2 + ui.px(2), tick_len, font)
+        _dcl_knob(ui, cross * 256, kc2 * 256, d, hov, prs)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs:
+            _dcl_bubble(ui, cross - d // 2, kc2, True, str(v), font)
+    else:
+        ty0 = cross - tk // 2
+        ui.paint_rrect((x + d // 2) * 256, ty0 * 256, (length - d) * 256, tk * 256, tk * 128, ui.style.col_border)
+        ui.paint_rrect(x * 256 + (d // 2) * 256, ty0 * 256, (kc2 - x - d // 2) * 256, tk * 256, tk * 128, ui.style.col_accent)
+        if ticks:
+            _dcl_slider_ticks(ui, False, a0, span, lo, hi, tick_every, labels, cross + d // 2 + ui.px(2), tick_len, font)
+        _dcl_knob(ui, kc2 * 256, cross * 256, d, hov, prs)
+        if (opts & DCL_SL_BUBBLE) != 0 and prs:
+            _dcl_bubble(ui, kc2, cross - d // 2, False, str(v), font)
+    if foc:
+        # the ring goes round the knob
+        if vertical:
+            ui.paint_circle_stroke(cross * 256, kc2 * 256, (d // 2 + ui.px(3)) * 256, 384, ui.style.col_focus)
+        else:
+            ui.paint_circle_stroke(kc2 * 256, cross * 256, (d // 2 + ui.px(3)) * 256, 384, ui.style.col_focus)
+    if sty:
+        dss_box_end(ui)              # ONO-0451 (vertical: the box round the stock look)
+    chg = v != value
+    ui.last.reset(wid, x, y, w, h)
+    ui.last.set_changed(chg)
+    return v

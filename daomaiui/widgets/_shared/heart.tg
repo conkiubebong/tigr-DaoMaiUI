@@ -1,0 +1,22 @@
+from daomaiui.render.paint import DUI_CAP_ROUND
+from daomaiui.core.context import Ui
+
+def _dcl_heart(ui: Ui, cx: int, cy: int, s: int, fill: int, edge: int):
+    """A heart that fits a box of about 2 s across (24.8)."""
+    r = (s * 5) // 10
+    lx = cx - (s * 45) // 100
+    rx = cx + (s * 45) // 100
+    ty = cy - (s * 25) // 100
+    xs: list[int] = [cx - s, cx, cx + s]
+    ys: list[int] = [ty + (s * 15) // 100, cy + s, ty + (s * 15) // 100]
+    if fill != 0:
+        ui.paint_circle(lx, ty, r, fill)
+        ui.paint_circle(rx, ty, r, fill)
+        ui.paint_polygon(xs, ys, fill)
+    if edge != 0:
+        w = 96 + s // 12
+        ui.paint_arc(lx, ty, r, w, 130 * 256, 360 * 256, DUI_CAP_ROUND, edge)
+        ui.paint_arc(rx, ty, r, w, 180 * 256, 410 * 256, DUI_CAP_ROUND, edge)
+        px: list[int] = [cx - s + s // 20, cx, cx + s - s // 20]
+        py: list[int] = [ty + (s * 45) // 100, cy + s, ty + (s * 45) // 100]
+        ui.paint_polyline(px, py, w, False, edge)

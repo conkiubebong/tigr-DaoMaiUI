@@ -1,0 +1,43 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_M_LINE
+from daomaiui.core.context import DUI_DIR_HORIZONTAL, DUI_DIR_VERTICAL, Ui
+
+def _dct_line_end(ui: Ui):
+    lb = _dct_base(ui, _DCT_M_LINE)
+    lid = _dct_g(ui, lb)
+    direction = _dct_g(ui, lb + 1)
+    x = _dct_g(ui, lb + 2)
+    y = _dct_g(ui, lb + 3)
+    size = _dct_g(ui, lb + 4)
+    acc = _dct_g(ui, lb + 7)
+    st = _dct_g(ui, lb + 9)
+    old = _dct_g(ui, lb + 10)
+    _dct_drop(ui, _DCT_M_LINE)
+    # What the widgets took: the cursor's travel (a spring at the end does
+    # not reach the extent) less the springs, less one trailing spacing.
+    used = _dct_lay(ui, 3) - x
+    if direction == DUI_DIR_VERTICAL:
+        used = _dct_lay(ui, 4) - y
+    ui.pop_layout_measure()
+    cw = ui.aw
+    ch = ui.ah
+    _dct_set_bottom(ui, old)
+    fixed = used - st - ui.px(ui.style.spacing_pt)
+    if fixed < 0:
+        fixed = 0
+    _dct_mem_store(ui, lid, _DCT_K_A, fixed)
+    _dct_mem_store(ui, lid, _DCT_K_B, acc)
+    if direction == DUI_DIR_HORIZONTAL:
+        w = size
+        if cw > w:
+            w = cw
+        ui.allocate(w, ch)
+        ui.last.reset(lid, x, y, w, ch)
+    else:
+        ui.allocate(cw, size)
+        ui.last.reset(lid, x, y, cw, size)

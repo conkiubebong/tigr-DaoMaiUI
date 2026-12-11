@@ -1,0 +1,8 @@
+from daomaiui.containers.shared_state import _DCT_K_B, _DCT_K_ITEM
+from daomaiui.core.context import Ui
+
+def _dct_msub_close(ui: Ui, mb: int, level: int):
+    """Close every panel above `level`."""
+    ui.mem_set(mb, _DCT_K_ITEM + level, -1)
+    ui.mem_set(mb, _DCT_K_B, level + 1)
+    ui.request_repaint(0)

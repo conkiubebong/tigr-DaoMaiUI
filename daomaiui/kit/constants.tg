@@ -1,0 +1,48 @@
+
+
+# --- end ONO-0451 ---
+
+# Button kinds.
+DK_BTN_DEFAULT = 0       # accent tint 0.16 / 0.24 / 0.32, accent text
+
+DK_BTN_PRIMARY = 1       # solid accent, white text
+
+DK_BTN_DANGER = 2        # red tint 0.12 / 0.20, red text
+
+DK_BTN_PLAIN = 3         # field fill, 1 px border that turns accent
+
+DK_BTN_GHOST = 4         # nothing until hovered (accent at 0.08)
+
+DK_BTN_ON_ACCENT = 5     # on the header gradient: white at 0.15 / 0.25, white text
+
+# Icons (painted placeholders for the application's icon font).
+DK_ICON_NONE = 0
+
+DK_ICON_PLUS = 1
+
+DK_ICON_MINUS = 2
+
+DK_ICON_CLOSE = 3
+
+DK_ICON_CHECK = 4
+
+DK_ICON_SEARCH = 5
+
+DK_ICON_CHEVRON = 6
+
+DK_ICON_GEAR = 7
+
+DK_ICON_INFO = 8
+
+DK_ICON_TRASH = 9
+
+DK_ICON_COPY = 10
+
+DK_ICON_PIN = 11
+
+# Device tile states.
+DK_TILE_LIVE = 0
+
+DK_TILE_OFFLINE = 1
+
+DK_TILE_RUNNING = 2

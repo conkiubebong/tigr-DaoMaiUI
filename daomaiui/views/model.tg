@@ -1,0 +1,418 @@
+from daomaiui.views._shared.lower import _dvw_lower
+
+# --- end ONO-0452 helpers ---
+
+def dvw_text_starts(text: str, prefix: str) -> bool:
+    """`text` starts with `prefix`, ignoring case (type-ahead)."""
+    return _dvw_lower(text).startswith(_dvw_lower(prefix))
+
+def dvw_text_contains(text: str, part: str) -> bool:
+    """`part` occurs in `text`, ignoring case (filters)."""
+    return _dvw_lower(text).find(_dvw_lower(part)) >= 0
+
+# ===================================================================== view ===
+
+class DvwView:
+    """State of one table, tree, list or property grid. Create once, set the
+    configuration fields, pass every frame."""
+    # Configuration (any time).
+    select_mode: int         # DVW_SELECT_ROWS (default), _CELLS, _COLUMNS (tables)
+    selection: int           # DVW_SELECTION_EXTENDED (default), _SINGLE, _NONE
+    alternate: bool          # alternating row colours (default True)
+    grid_lines: bool         # lines between cells (default False)
+    sticky_first: bool       # table: the first visible column does not scroll
+    checkable: bool          # tree: three-state check boxes in the first column
+    drag_items: bool         # tree: drag a node onto another; list: drag to reorder
+    icon_mode: bool          # list: icons in a grid (ui.grid_begin)
+    icon_w_pt: int
+    icon_h_pt: int
+    list_editable: bool      # list: F2 / double click / typing edits the item text
+    cls: str
+    # ONO-0452: style-sheet state of the frame.
+    n_kind: int
+    tname: str
+    n_row: str
+    n_cell: str
+    n_branch: str
+    sheet: bool              # a sheet is loaded
+    sty: bool                # the sheet styles the view itself
+    sty_bg: bool             # ... and gives it a background
+    scoped: bool             # a style scope is open until _dvw_end
+    r_sty: bool              # the current row is styled
+    r_state: int
+    r_ink: int               # the row's text colour (DSS_UNSET: none)
+    r_bg: int
+    row_id: int
+    cell_font: int
+    cell_pad: int
+    cell_sty: bool           # the current cell is styled (cell_font applies)
+    # ONO-0477: names of the cell parts and scroll bars, parts resolved this frame.
+    n_check: str
+    n_prog: str
+    n_chunk: str
+    n_sbar: str
+    n_shandle: str
+    pc: list[int]
+    # Geometry of the frame (pixels).
+    kind: int
+    vid: int
+    hid: int
+    sid: int
+    edit_id: int
+    edit_label: str
+    x: int
+    y: int
+    w: int
+    h: int
+    bx: int
+    by: int
+    bw: int
+    bh: int
+    hh: int
+    row_h: int
+    pad: int
+    ind: int
+    cb: int
+    need_v: bool
+    need_h: bool
+    content_w: int
+    content_h: int
+    scroll_x: int
+    scroll_y: int
+    n_rows: int              # navigable rows: table rows, visible tree rows, list items
+    n_flat: int              # rows laid out (a list: items + section headers)
+    n_cols: int              # logical columns
+    row_first: int           # laid-out rows of the frame (flat numbering)
+    row_last: int
+    icon_cols: int
+    # Columns of the frame, visual order, visible only.
+    c_log: list[int]
+    c_x: list[int]
+    c_w: list[int]
+    c_kind: list[int]
+    c_align: list[int]
+    c_edit: list[int]
+    # Interaction state.
+    cur_row: int
+    cur_col: int
+    anchor_row: int
+    anchor_col: int
+    sel_ops: list[int]
+    sel_base: int
+    focused: bool
+    hover_row: int
+    press_now: bool
+    ring_on: bool            # the focus ring of the frame, painted last
+    ring_x: int
+    ring_y: int
+    ring_w: int
+    ring_h: int
+    ring_clip: int
+    press_row: int
+    press_col: int
+    press_px: int
+    press_py: int
+    space_now: bool
+    drag_mode: int           # 0 none, 1 extending the selection, 2 dragging an item
+    drag_src: int
+    drop_row: int
+    drop_pos: int
+    drop_ok: bool
+    scroll_to_cur: bool
+    hit_row: int
+    hit_col: int
+    hit_flat: int
+    hit_dy: int
+    hit_section: int
+    # Events of the frame.
+    sel_changed: bool
+    cur_changed: bool
+    activated: bool
+    activated_row: int
+    clicked_row: int
+    context_row: int
+    dropped: bool
+    drop_src_key: int
+    drop_dst_key: int
+    moved: bool
+    move_from: int
+    move_to: int
+    check_changed: bool
+    check_key: int
+    open_changed: bool
+    # In-place editing.
+    editing: bool
+    edit_row: int            # table / list row, tree node index
+    edit_col: int
+    edit_new: bool
+    edit_seen: bool
+    edit_use_init: bool
+    edit_init: str
+    edit_text: str
+    edit_req: bool
+    req_row: int
+    req_col: int
+    req_init: str
+    req_use_init: bool
+    edit_done: bool
+    edit_done_row: int
+    edit_done_col: int
+    edit_done_text: str
+    edit_cancelled: bool
+    # Type-ahead.
+    ta_buf: str
+    ta_t: int
+    ta_pending: bool
+    seek_row: int
+    seek_left: int
+    seek_key: int
+    # Iteration over the visible cells.
+    it_on: bool
+    it_flat: int
+    it_k: int
+    it_slots: list[int]
+    it_clip: int
+    it_sticky_done: bool
+    it_node: int
+    row: int
+    col: int
+    key: int
+    depth: int
+    item: int
+    section: int
+    is_section: bool
+    is_sticky: bool
+    cell_x: int
+    cell_y: int
+    cell_w: int
+    cell_h: int
+    cell_sel: bool
+    cell_cur: bool
+    cell_ink: int
+    cell_align: int
+    fit_cur: list[int]
+    fit_prev: list[int]
+    # Tree: one entry per node the caller has given (children of a node are
+    # contiguous, in the order given).
+    t_key: list[int]
+    t_parent: list[int]
+    t_depth: list[int]
+    t_first: list[int]
+    t_count: list[int]
+    t_flags: list[int]
+    t_check: list[int]
+    t_sel: list[int]
+    t_sel_list: list[int]
+    t_vis: list[int]
+    t_root_first: int
+    t_root_count: int
+    t_root_asked: bool
+    t_queue: list[int]
+    t_qpos: int
+    t_dirty: bool
+    asking: bool
+    ask_node: int
+    ask_key: int
+    ask_first: int
+    asks: int
+    cur_node: int
+    anchor_node: int
+    t_mem_keys: list[int]
+    t_mem_vals: list[int]
+    # List sections: the item index where each section starts, ascending.
+    sec_starts: list[int]
+
+    def __init__(self):
+        self.select_mode = 1
+        self.selection = 2
+        self.alternate = True
+        self.grid_lines = False
+        self.sticky_first = False
+        self.checkable = False
+        self.drag_items = False
+        self.icon_mode = False
+        self.icon_w_pt = 96
+        self.icon_h_pt = 84
+        self.list_editable = False
+        self.cls = ""
+        self.n_kind = -1
+        self.tname = "table"
+        self.n_row = ""
+        self.n_cell = ""
+        self.n_branch = ""
+        self.sheet = False
+        self.sty = False
+        self.sty_bg = False
+        self.scoped = False
+        self.r_sty = False
+        self.r_state = 0
+        self.r_ink = -1099511627776
+        self.r_bg = 0
+        self.row_id = 0
+        self.cell_font = 0
+        self.cell_pad = 0
+        self.cell_sty = False
+        self.n_check = ""            # ONO-0477
+        self.n_prog = ""
+        self.n_chunk = ""
+        self.n_sbar = ""
+        self.n_shandle = ""
+        self.pc = []
+        self.kind = 0
+        self.vid = 0
+        self.hid = 0
+        self.sid = 0
+        self.edit_id = 0
+        self.edit_label = ""
+        self.x = 0
+        self.y = 0
+        self.w = 0
+        self.h = 0
+        self.bx = 0
+        self.by = 0
+        self.bw = 0
+        self.bh = 0
+        self.hh = 0
+        self.row_h = 1
+        self.pad = 0
+        self.ind = 0
+        self.cb = 0
+        self.need_v = False
+        self.need_h = False
+        self.content_w = 0
+        self.content_h = 0
+        self.scroll_x = 0
+        self.scroll_y = 0
+        self.n_rows = 0
+        self.n_flat = 0
+        self.n_cols = 0
+        self.row_first = 0
+        self.row_last = 0
+        self.icon_cols = 1
+        self.c_log = []
+        self.c_x = []
+        self.c_w = []
+        self.c_kind = []
+        self.c_align = []
+        self.c_edit = []
+        self.cur_row = -1
+        self.cur_col = 0
+        self.anchor_row = -1
+        self.anchor_col = 0
+        self.sel_ops = []
+        self.sel_base = 0
+        self.focused = False
+        self.hover_row = -1
+        self.press_now = False
+        self.ring_on = False
+        self.ring_x = 0
+        self.ring_y = 0
+        self.ring_w = 0
+        self.ring_h = 0
+        self.ring_clip = 2
+        self.press_row = -1
+        self.press_col = -1
+        self.press_px = 0
+        self.press_py = 0
+        self.space_now = False
+        self.drag_mode = 0
+        self.drag_src = -1
+        self.drop_row = -1
+        self.drop_pos = 0
+        self.drop_ok = False
+        self.scroll_to_cur = False
+        self.hit_row = -1
+        self.hit_col = -1
+        self.hit_flat = -1
+        self.hit_dy = 0
+        self.hit_section = -1
+        self.sel_changed = False
+        self.cur_changed = False
+        self.activated = False
+        self.activated_row = -1
+        self.clicked_row = -1
+        self.context_row = -1
+        self.dropped = False
+        self.drop_src_key = 0
+        self.drop_dst_key = 0
+        self.moved = False
+        self.move_from = -1
+        self.move_to = -1
+        self.check_changed = False
+        self.check_key = 0
+        self.open_changed = False
+        self.editing = False
+        self.edit_row = -1
+        self.edit_col = -1
+        self.edit_new = False
+        self.edit_seen = False
+        self.edit_use_init = False
+        self.edit_init = ""
+        self.edit_text = ""
+        self.edit_req = False
+        self.req_row = -1
+        self.req_col = -1
+        self.req_init = ""
+        self.req_use_init = False
+        self.edit_done = False
+        self.edit_done_row = -1
+        self.edit_done_col = -1
+        self.edit_done_text = ""
+        self.edit_cancelled = False
+        self.ta_buf = ""
+        self.ta_t = 0
+        self.ta_pending = False
+        self.seek_row = -1
+        self.seek_left = -1
+        self.seek_key = 0
+        self.it_on = False
+        self.it_flat = 0
+        self.it_k = 0
+        self.it_slots = []
+        self.it_clip = 0
+        self.it_sticky_done = False
+        self.it_node = -1
+        self.row = -1
+        self.col = -1
+        self.key = 0
+        self.depth = 0
+        self.item = -1
+        self.section = -1
+        self.is_section = False
+        self.is_sticky = False
+        self.cell_x = 0
+        self.cell_y = 0
+        self.cell_w = 0
+        self.cell_h = 0
+        self.cell_sel = False
+        self.cell_cur = False
+        self.cell_ink = 0
+        self.cell_align = 0
+        self.fit_cur = []
+        self.fit_prev = []
+        self.t_key = []
+        self.t_parent = []
+        self.t_depth = []
+        self.t_first = []
+        self.t_count = []
+        self.t_flags = []
+        self.t_check = []
+        self.t_sel = []
+        self.t_sel_list = []
+        self.t_vis = []
+        self.t_root_first = 0
+        self.t_root_count = 0
+        self.t_root_asked = False
+        self.t_queue = []
+        self.t_qpos = 0
+        self.t_dirty = False
+        self.asking = False
+        self.ask_node = -1
+        self.ask_key = 0
+        self.ask_first = 0
+        self.asks = 0
+        self.cur_node = -1
+        self.anchor_node = -1
+        self.t_mem_keys = []
+        self.t_mem_vals = []
+        self.sec_starts = []

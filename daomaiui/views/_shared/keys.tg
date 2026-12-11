@@ -1,0 +1,18 @@
+from daomaiui.views._shared.key import _dvw_key
+from daomaiui.views._shared.text import _dvw_text
+from daomaiui.views.model import DvwView
+from daomaiui.core.context import Ui
+
+def _dvw_keys(ui: Ui, v: DvwView):
+    n = len(ui.key_ev)
+    i = 0
+    while i < n:
+        kind = ui.key_ev[i]
+        a = ui.key_ev[i + 1]
+        b = ui.key_ev[i + 2]
+        if kind == 1:
+            _dvw_key(ui, v, a, b)
+        elif kind == 2:
+            s = ui.key_strs[a]
+            _dvw_text(ui, v, s)
+        i += 3

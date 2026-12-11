@@ -1,0 +1,17 @@
+from daomaiui.core.context import Ui
+
+def _dcl_arrow_glyph(ui: Ui, dir: int, cx: int, cy: int, s: int, width: int, color: int):
+    """A chevron of half-size `s` (24.8) centred on (cx, cy); dir 0 right,
+    1 down, 2 left, 3 up."""
+    xs: list[int] = [cx - s // 2, cx + s // 2, cx - s // 2]
+    ys: list[int] = [cy - s, cy, cy + s]
+    if dir == 1:
+        xs = [cx - s, cx, cx + s]
+        ys = [cy - s // 2, cy + s // 2, cy - s // 2]
+    elif dir == 2:
+        xs = [cx + s // 2, cx - s // 2, cx + s // 2]
+        ys = [cy - s, cy, cy + s]
+    elif dir == 3:
+        xs = [cx - s, cx, cx + s]
+        ys = [cy + s // 2, cy - s // 2, cy + s // 2]
+    ui.paint_polyline(xs, ys, width, False, color)

@@ -1,0 +1,60 @@
+from daomaiui.containers._shared.align_x import _dct_align_x
+from daomaiui.containers._shared.align_y import _dct_align_y
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.mem_store import _dct_mem_store
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.width import _dct_width
+from daomaiui.containers.constants import DCT_FILL
+from daomaiui.containers.shared_state import _DCT_K_CH, _DCT_K_CW, _DCT_M_ALIGN
+from daomaiui.containers.space_below import dct_space_below
+from daomaiui.core.context import DUI_DIR_VERTICAL, Ui
+
+# --- alignment ---
+
+def dct_align_begin(ui: Ui, label: str, align: int, w_pt: int, h_pt: int, cls: str):
+    """Place a block (laid out vertically) inside a box `w_pt` x `h_pt`
+    (width `DCT_FILL` / 0: the width left; height 0: the block's own
+    height, `DCT_FILL`: the room below) by `align` (`DCT_ALIGN_*`). The box
+    is what the layout reserves. Sizing: the box is exact; the block's
+    position uses its size measured last frame (first frame: top-left)."""
+    aid = ui.make_id(label)
+    w = _dct_width(ui, w_pt)
+    h = 0
+    if h_pt == DCT_FILL:
+        h = dct_space_below(ui)
+    elif h_pt > 0:
+        h = ui.px(h_pt)
+    x = _dct_lay(ui, 3)
+    y = _dct_lay(ui, 4)
+    ox = _dct_align_x(ui, aid, x, w, align)
+    oy = y
+    if h > 0:
+        oy = _dct_align_y(ui, aid, y, h, align)
+    ui.push_layout_at(DUI_DIR_VERTICAL, ox, oy, x + w)
+    rec: list[int] = [aid, x, y, w, h]
+    _dct_push(ui, rec, _DCT_M_ALIGN)
+    _dct_scope_begin("align", cls, label)
+
+def dct_align_end(ui: Ui):
+    _dct_scope_end()
+    ab = _dct_base(ui, _DCT_M_ALIGN)
+    aid = _dct_g(ui, ab)
+    x = _dct_g(ui, ab + 1)
+    y = _dct_g(ui, ab + 2)
+    w = _dct_g(ui, ab + 3)
+    h = _dct_g(ui, ab + 4)
+    _dct_drop(ui, _DCT_M_ALIGN)
+    ui.pop_layout_measure()
+    cw = ui.aw
+    ch = ui.ah
+    _dct_mem_store(ui, aid, _DCT_K_CW, cw)
+    _dct_mem_store(ui, aid, _DCT_K_CH, ch)
+    if h <= 0:
+        h = ch
+    ui.allocate(w, h)
+    ui.last.reset(aid, x, y, w, h)

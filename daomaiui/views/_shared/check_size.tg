@@ -1,0 +1,23 @@
+from daomaiui.views._shared.part_cs import _dvw_part_cs
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_PC_CHECK
+from daomaiui.theme.style_sheet import DSS_CHECKED, DSS_HOVER, DSS_WIDTH, dss_is_set, dss_px, dss_use
+from daomaiui.core.context import Ui
+
+def _dvw_check_size(ui: Ui, v: DvwView, on: bool, hov: bool) -> int:
+    """`width` of `<type>::check` for this state, else the view's size."""
+    if not v.sheet:
+        return v.cb
+    st = _dvw_sheet_state(ui)
+    if on:
+        st = st | DSS_CHECKED
+    if hov:
+        st = st | DSS_HOVER
+    cs = _dvw_part_cs(v, _DVW_PC_CHECK, v.n_check, st)
+    if cs < 0:
+        return v.cb
+    dss_use(cs, st)
+    if dss_is_set(DSS_WIDTH):
+        return dss_px(ui, DSS_WIDTH)
+    return v.cb

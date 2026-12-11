@@ -1,0 +1,113 @@
+from daomaiui.views._shared.bg_col import _dvw_bg_col
+from daomaiui.views._shared.clip_to import _dvw_clip_to
+from daomaiui.views._shared.is_tree import _dvw_is_tree
+from daomaiui.views._shared.line_col import _dvw_line_col
+from daomaiui.views._shared.line_px import _dvw_line_px
+from daomaiui.views._shared.ring import _dvw_ring
+from daomaiui.views._shared.sel_col import _dvw_sel_col
+from daomaiui.views._shared.slot_x import _dvw_slot_x
+from daomaiui.views._shared.sticky import _dvw_sticky
+from daomaiui.views._shared.tint import _dvw_tint
+from daomaiui.views._shared.tree_paint_col0 import _dvw_tree_paint_col0
+from daomaiui.views.constants import DVW_SELECT_ROWS
+from daomaiui.views.model import DvwView
+from daomaiui.views.selection import dvw_is_selected
+from daomaiui.views.shared_state import _DVW_TABLE
+from daomaiui.theme.style_sheet import DSS_BG, DSS_BORDER_C, DSS_BORDER_W, DSS_CHECKED, DSS_COLOR, DSS_FOCUS, DSS_OUTLINE_C, DSS_OUTLINE_W, DSS_PADDING, DSS_UNSET, dss_begin, dss_font, dss_get, dss_is_set, dss_px, dss_styled
+from daomaiui.core.context import Ui
+
+def _dvw_cell_setup(ui: Ui, v: DvwView, k: int):
+    c = v.c_log[k]
+    sticky = _dvw_sticky(v)
+    sticky_slot = sticky and k == 0
+    x = _dvw_slot_x(v, k)
+    w = v.c_w[k]
+    y = v.by + v.it_flat * v.row_h - v.scroll_y
+    if sticky and not sticky_slot:
+        _dvw_clip_to(ui, v, 1)
+    else:
+        _dvw_clip_to(ui, v, 2)
+    v.col = c
+    v.cell_x = x
+    v.cell_y = y
+    v.cell_w = w
+    v.cell_h = v.row_h
+    v.cell_align = v.c_align[k]
+    v.cell_ink = ui.style.col_text
+    row_mode = v.kind != _DVW_TABLE or v.select_mode == DVW_SELECT_ROWS
+    v.cell_sel = dvw_is_selected(v, v.row, c)
+    v.cell_cur = v.row == v.cur_row and c == v.cur_col
+    # --- ONO-0452: `<type>::cell` (:hover and :alt of its row, :checked = selected cell, :focus = current cell) ---
+    v.cell_sty = False
+    v.cell_pad = v.pad
+    cbg = 0
+    cst = 0
+    if v.sheet:
+        # a cell is :checked / :focus only in cell mode (a selected row is the row's business)
+        cst = v.r_state & 51
+        if not row_mode:
+            if v.cell_sel:
+                cst = cst | DSS_CHECKED
+            if v.cell_cur and v.focused and not v.editing:
+                cst = cst | DSS_FOCUS
+        dss_begin(ui, v.n_cell, v.cls, "", ui.anim_id(v.row_id, c + 1), cst)
+        if v.r_ink != DSS_UNSET:
+            v.cell_ink = v.r_ink
+        if dss_styled():
+            v.cell_sty = True
+            if dss_get(DSS_COLOR) != DSS_UNSET:
+                v.cell_ink = dss_get(DSS_COLOR)
+            v.cell_font = dss_font(ui)
+            if dss_is_set(DSS_PADDING + 3):
+                v.cell_pad = dss_px(ui, DSS_PADDING + 3)
+            cbg = dss_get(DSS_BG)
+    if sticky_slot:
+        bg = _dvw_bg_col(ui)
+        ui.draw.rect(x, y, w, v.row_h, bg, 0)
+        if v.r_sty:
+            if ((v.r_bg >> 24) & 255) != 0:
+                ui.draw.rect(x, y, w, v.row_h, v.r_bg, 0)
+        else:
+            if v.alternate and (v.row % 2) == 1:
+                ac = _dvw_tint(ui.style.col_text, 10)
+                ui.draw.rect(x, y, w, v.row_h, ac, 0)
+            if row_mode and v.cell_sel:
+                sc0 = _dvw_sel_col(ui, v)
+                ui.draw.rect(x, y, w, v.row_h, sc0, 0)
+            lc = _dvw_line_col(ui)
+            ui.draw.rect(x + w - 1, y, 1, v.row_h, lc, 0)
+    if v.cell_sty:
+        if ((cbg >> 24) & 255) != 0:
+            ui.draw.rect(x, y, w, v.row_h, cbg, 0)
+        bwr = _dvw_line_px(ui, dss_get(DSS_BORDER_W + 1))
+        if bwr > 0:
+            bcr = dss_get(DSS_BORDER_C + 1)
+            if bcr == DSS_UNSET:
+                bcr = v.cell_ink
+            ui.draw.rect(x + w - bwr, y, bwr, v.row_h, bcr, 0)
+        bwb = _dvw_line_px(ui, dss_get(DSS_BORDER_W + 2))
+        if bwb > 0:
+            bcb = dss_get(DSS_BORDER_C + 2)
+            if bcb == DSS_UNSET:
+                bcb = v.cell_ink
+            ui.draw.rect(x, y + v.row_h - bwb, w, bwb, bcb, 0)
+        ow = _dvw_line_px(ui, dss_get(DSS_OUTLINE_W))
+        if ow > 0 and (cst & DSS_FOCUS) != 0 and not row_mode:
+            oc = dss_get(DSS_OUTLINE_C)
+            if oc == DSS_UNSET:
+                oc = v.cell_ink
+            ui.draw.rect_stroke(x, y, w, v.row_h, oc, 0, ow)
+    else:
+        if not row_mode and v.cell_sel:
+            sc = _dvw_sel_col(ui, v)
+            ui.draw.rect(x, y, w, v.row_h, sc, 0)
+        if v.kind == _DVW_TABLE and v.cell_cur and v.focused and not v.editing and v.select_mode != DVW_SELECT_ROWS:
+            rc = 2
+            if sticky and not sticky_slot:
+                rc = 1
+            _dvw_ring(v, x, y, w, v.row_h, rc)
+        if v.grid_lines and not v.r_sty:
+            lc2 = _dvw_line_col(ui)
+            ui.draw.rect(x + w - 1, y, 1, v.row_h, lc2, 0)
+    if _dvw_is_tree(v) and c == 0:
+        _dvw_tree_paint_col0(ui, v)

@@ -1,0 +1,4 @@
+from daomaiui.widgets.constants import DCL_BB_APPLY, DCL_BB_OK, DCL_BB_RETRY, DCL_BB_SAVE, DCL_BB_YES
+
+def _dcl_bb_affirmative(b: int) -> bool:
+    return b == DCL_BB_OK or b == DCL_BB_YES or b == DCL_BB_SAVE or b == DCL_BB_APPLY or b == DCL_BB_RETRY

@@ -1,0 +1,64 @@
+from daomaiui.views._shared.check_box import _dvw_check_box
+from daomaiui.views._shared.line_col import _dvw_line_col
+from daomaiui.views._shared.sheet_state import _dvw_sheet_state
+from daomaiui.views.model import DvwView
+from daomaiui.views.shared_state import _DVW_KIDS, _DVW_OPEN
+from daomaiui.theme.style_sheet import DSS_BORDER_C, DSS_CHECKED, DSS_COLOR, DSS_HOVER, DSS_UNSET, dss_begin, dss_get, dss_styled
+from daomaiui.core.context import Ui
+
+def _dvw_tree_paint_col0(ui: Ui, v: DvwView):
+    """Indentation guides, expand arrow and check box of the tree column;
+    the cell rectangle is narrowed to what is left for the text."""
+    n = v.it_node
+    d = v.t_depth[n]
+    x0 = v.cell_x
+    y = v.cell_y
+    rh = v.cell_h
+    lc = _dvw_line_col(ui)
+    f = v.t_flags[n]
+    col = ui.style.col_text_dim
+    # --- ONO-0452: `<type>::branch`: `color` is the arrow, `border-color` the guide lines; :checked = open ---
+    if v.sheet:
+        bst = _dvw_sheet_state(ui)
+        if (f & _DVW_OPEN) != 0:
+            bst = bst | DSS_CHECKED
+        if v.row == v.hover_row:
+            bst = bst | DSS_HOVER
+        dss_begin(ui, v.n_branch, v.cls, "", ui.anim_id(v.row_id, 999), bst)
+        if dss_styled():
+            if dss_get(DSS_COLOR) != DSS_UNSET:
+                col = dss_get(DSS_COLOR)
+            if dss_get(DSS_BORDER_C) != DSS_UNSET:
+                lc = dss_get(DSS_BORDER_C)
+    lv = 0
+    while lv < d:
+        gx = x0 + lv * v.ind + v.ind // 2
+        ui.draw.rect(gx, y, 1, rh, lc, 0)
+        lv += 1
+    ax = x0 + d * v.ind
+    if (f & _DVW_KIDS) != 0:
+        cx = (ax + v.ind // 2) * 256
+        cy = (y + rh // 2) * 256
+        s = (v.ind * 256) // 5
+        sw = ui.px(3) * 128
+        if (f & _DVW_OPEN) != 0:
+            xs: list[int] = [cx - s, cx, cx + s]
+            ys: list[int] = [cy - s // 2, cy + s // 2, cy - s // 2]
+            ui.paint_polyline(xs, ys, sw, False, col)
+        else:
+            xs2: list[int] = [cx - s // 2, cx + s // 2, cx - s // 2]
+            ys2: list[int] = [cy - s, cy, cy + s]
+            ui.paint_polyline(xs2, ys2, sw, False, col)
+    tx = ax + v.ind
+    if v.checkable:
+        cb = v.cb
+        hov = v.row == v.hover_row
+        # --- ONO-0477: `<type>::check` (:checked for some and all; the mark tells them apart) ---
+        if not _dvw_check_box(ui, v, tx, y + (rh - cb) // 2, cb, v.t_check[n], hov):
+            ui.paint_check(tx, y + (rh - cb) // 2, cb, v.t_check[n], hov)
+        tx = tx + cb + v.pad
+    nw = v.cell_x + v.cell_w - tx
+    if nw < 0:
+        nw = 0
+    v.cell_x = tx
+    v.cell_w = nw

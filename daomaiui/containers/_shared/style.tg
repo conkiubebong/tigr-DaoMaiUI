@@ -1,0 +1,10 @@
+from daomaiui.theme.style_sheet import dss_begin, dss_rule_count, dss_styled
+from daomaiui.core.context import Ui
+
+def _dct_style(ui: Ui, type_name: str, cls: str, label: str, wid: int, state: int) -> bool:
+    """Make the style of an element current (`dss_begin`) when a sheet is
+    loaded; True when a rule styles it (then the widget paints from it)."""
+    if dss_rule_count() == 0:
+        return False
+    dss_begin(ui, type_name, cls, label, wid, state)
+    return dss_styled()

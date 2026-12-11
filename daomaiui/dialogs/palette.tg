@@ -1,0 +1,321 @@
+from daomaiui.dialogs._shared.begin_chrome import _ddl_begin_chrome
+from daomaiui.dialogs._shared.end import _ddl_end
+from daomaiui.dialogs._shared.finish import _ddl_finish
+from daomaiui.dialogs._shared.focus_done import _ddl_focus_done
+from daomaiui.dialogs._shared.focus_widget import _ddl_focus_widget
+from daomaiui.dialogs._shared.is_top import _ddl_is_top
+from daomaiui.dialogs._shared.key import _ddl_key
+from daomaiui.dialogs._shared.note import _ddl_note
+from daomaiui.dialogs._shared.styled_on import _ddl_styled_on
+from daomaiui.dialogs.constants import DDL_RES_DISMISSED
+from daomaiui.dialogs.modal import ddl_open
+from daomaiui.dialogs.shared_state import _DDL_K_CLOSING, _DDL_K_OPEN
+from daomaiui.theme.style_sheet import dss_begin, dss_box_begin, dss_box_end, dss_color, dss_state, dss_styled
+from daomaiui.kit.search_field import dk_search_field
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_ENTER, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_UP
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, Ui
+
+# ------------------------------------------------------- command palette ---
+
+class DdlPalette:
+    """The commands of a command palette: a code (1 to 65535, what the
+    palette returns), a name and the text of its shortcut."""
+    codes: list[int]
+    names: list[str]
+    keys: list[str]
+    query: str
+    shown: list[int]
+    cached: str
+    cver: int
+    ver: int
+    sel: int
+    top: int
+
+    def __init__(self):
+        self.codes = []
+        self.names = []
+        self.keys = []
+        self.query = ""
+        self.shown = []
+        self.cached = "\n"
+        self.cver = -1
+        self.ver = 0
+        self.sel = 0
+        self.top = 0
+
+def ddl_palette_clear(st: DdlPalette):
+    st.codes = []
+    st.names = []
+    st.keys = []
+    st.ver = st.ver + 1
+
+def ddl_palette_add(st: DdlPalette, code: int, name: str, shortcut: str):
+    """A command: `code` (1 to 65535) is returned when it is run."""
+    st.codes.append(code)
+    st.names.append(name)
+    st.keys.append(shortcut)
+    st.ver = st.ver + 1
+
+def _ddl_fuzzy(query: str, text: str, pos: list[int]) -> int:
+    """Subsequence match of `query` in `text` ignoring case: -1 when the
+    letters of the query do not occur in order, else a score (more is better;
+    consecutive letters, the start of the text and of a word count more) and
+    the indexes of the matched letters appended to `pos`."""
+    nq = len(query)
+    nt = len(text)
+    if nq == 0:
+        return 0
+    q = query.lower()
+    t = text.lower()
+    qi = 0
+    score = 0
+    prev = -2
+    i = 0
+    while i < nt and qi < nq:
+        if t[i:i + 1] == q[qi:qi + 1]:
+            s = 10
+            if prev == i - 1:
+                s = s + 15
+            if i == 0:
+                s = s + 20
+            else:
+                pc = text[i - 1:i]
+                if pc == " " or pc == "-" or pc == "_" or pc == "." or pc == "/" or pc == ":":
+                    s = s + 20
+                elif pc == pc.lower() and text[i:i + 1] != t[i:i + 1]:
+                    s = s + 12
+            score = score + s
+            prev = i
+            pos.append(i)
+            qi += 1
+        elif qi > 0:
+            score = score - 1
+        i += 1
+    if qi < nq:
+        return -1
+    score = score - (nt - nq) // 4
+    if score < 0:
+        score = 0
+    return score
+
+def ddl_fuzzy_score(query: str, text: str) -> int:
+    """How well `query` matches `text` as a fuzzy (subsequence) search; -1
+    for no match; an empty query matches everything with 0."""
+    pos: list[int] = []
+    return _ddl_fuzzy(query, text, pos)
+
+def ddl_palette_update(st: DdlPalette):
+    """Recompute `st.shown` (indexes of the matching commands, best first;
+    equal scores keep the order they were added in) when the query or the
+    commands changed."""
+    if st.query == st.cached and st.ver == st.cver:
+        return
+    st.cached = st.query
+    st.cver = st.ver
+    st.shown = []
+    scores: list[int] = []
+    i = 0
+    while i < len(st.names):
+        pos: list[int] = []
+        sc = _ddl_fuzzy(st.query, st.names[i], pos)
+        if sc >= 0:
+            j = len(st.shown)
+            st.shown.append(i)
+            scores.append(sc)
+            while j > 0 and scores[j - 1] < sc:
+                scores[j] = scores[j - 1]
+                st.shown[j] = st.shown[j - 1]
+                j -= 1
+            scores[j] = sc
+            st.shown[j] = i
+        i += 1
+
+def ddl_palette_open(ui: Ui, id: str, st: DdlPalette):
+    """Open the palette `id` with an empty search."""
+    st.query = ""
+    st.sel = 0
+    st.top = 0
+    ddl_open(ui, id)
+
+def _ddl_palette_name(ui: Ui, name: str, query: str, x: int, y: int, w: int, font: int, color: int):
+    """The command name with the letters the query matched in the accent
+    colour."""
+    pos: list[int] = []
+    sc = _ddl_fuzzy(query, name, pos)
+    ui.push_clip(x, y - 2, w, dui_text_height(font) + 4)
+    if sc < 0 or len(pos) == 0:
+        ui.paint_text(x, y, name, font, color)
+        ui.pop_clip()
+        return
+    cx = x
+    run = ""
+    hit = False
+    i = 0
+    n = len(name)
+    pi = 0
+    while i <= n:
+        is_hit = False
+        ch = ""
+        if i < n:
+            ch = name[i:i + 1]
+            if pi < len(pos) and pos[pi] == i:
+                is_hit = True
+                pi += 1
+        if i == n or is_hit != hit:
+            if len(run) > 0:
+                col = color
+                if hit:
+                    col = ui.style.col_accent
+                ui.paint_text(cx, y, run, font, col)
+                cx = cx + dui_text_width(run, font)
+            run = ""
+            hit = is_hit
+        run = run + ch
+        i += 1
+    ui.pop_clip()
+
+def ddl_command_palette(ui: Ui, id: str, st: DdlPalette, placeholder: str, cls: str = "") -> int:
+    """A command palette (Ctrl+Shift+P style): a search field over the
+    commands, fuzzy matching with the matched letters highlighted, the
+    shortcut of each command on the right, Up / Down / Page Up / Page Down
+    move, Enter or a click runs the chosen command, Escape or a click
+    outside closes it. Returns the code of the command run, or
+    DDL_RES_DISMISSED when it was closed without one, or 0."""
+    k = _ddl_key(ui, id)
+    if ui.mem_get(k, _DDL_K_CLOSING, 0) == 1:
+        if not ui.modal_is_open(id):
+            ui.mem_set(k, _DDL_K_CLOSING, 0)
+        return 0
+    if not ui.modal_is_open(id):
+        if ui.mem_get(k, _DDL_K_OPEN, 0) == 1:
+            ui.mem_set(k, _DDL_K_OPEN, 0)
+            return DDL_RES_DISMISSED
+        return 0
+    if not _ddl_begin_chrome(ui, id, "", 560, "palette", cls, False):
+        return 0
+    bx = ui.cont_x
+    by = ui.cont_y
+    bw = ui.cont_w
+    bh = ui.cont_h
+    top = _ddl_is_top(ui, id)
+    fid = ui.make_id("##q")
+    _ddl_focus_widget(ui, id, fid)
+    ui.set_next_width_fill()
+    old = st.query
+    st.query = dk_search_field(ui, "##q", st.query, placeholder)
+    _ddl_focus_done(ui, id, fid)
+    ddl_palette_update(st)
+    n = len(st.shown)
+    if st.query != old:
+        st.sel = 0
+        st.top = 0
+    rows = 8
+    if top and n > 0:
+        d = ui.raw_key_downs(DUI_KEY_DOWN) - ui.raw_key_downs(DUI_KEY_UP)
+        d = d + rows * (ui.raw_key_downs(DUI_KEY_PAGE_DOWN) - ui.raw_key_downs(DUI_KEY_PAGE_UP))
+        if d != 0:
+            st.sel = st.sel + d
+            if st.sel < 0:
+                st.sel = 0
+            if st.sel >= n:
+                st.sel = n - 1
+    if st.sel >= n:
+        st.sel = n - 1
+    if st.sel < 0:
+        st.sel = 0
+    wy = 0
+    if ui.pointer_present and ui.pointer_x >= bx and ui.pointer_x < bx + bw and ui.pointer_y >= by and ui.pointer_y < by + bh:
+        wy = ui.take_wheel_y()
+    if wy != 0:
+        st.top = st.top - wy
+        ui.request_repaint(0)
+    if st.sel < st.top:
+        st.top = st.sel
+    if st.sel >= st.top + rows:
+        st.top = st.sel - rows + 1
+    if st.top > n - rows:
+        st.top = n - rows
+    if st.top < 0:
+        st.top = 0
+    font = ui.font
+    th = dui_text_height(font)
+    small = ui.font_of(ui.style.font_small_pt, False)
+    rowh = ui.px(ui.style.menu_row_h_pt)
+    ui.add_space(4)
+    ui.allocate(ui.available_width(), rowh * rows)
+    lx = ui.ax
+    ly = ui.ay
+    lw = ui.aw
+    pad = ui.px(10)
+    res = 0
+    if n == 0:
+        ui.paint_text(lx + pad, ly + ui.px(8), "No matching commands", font, ui.style.col_text2)
+    r = 0
+    while r < rows and st.top + r < n:
+        ci = st.shown[st.top + r]
+        ry = ly + r * rowh
+        ui.push_id_int(r)
+        rid = ui.make_id("row")
+        rsty = False
+        rink = ui.style.col_text
+        if _ddl_styled_on():
+            # --- ONO-0453: the row from the sheet (box before interact) ---
+            dss_begin(ui, "dialog::row", cls, "row", rid, dss_state(ui, rid, st.top + r == st.sel))
+            if dss_styled():
+                rsty = True
+                dss_box_begin(ui, lx, ry, lw, rowh)
+                rink = dss_color(ui)
+        ui.interact(rid, lx, ry, lw, rowh, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        rclick = ui.last.clicked
+        rhov = ui.last.hovered
+        if rsty:
+            dss_box_end(ui)
+        elif st.top + r == st.sel:
+            ui.paint_rrect(lx * 256, ry * 256, lw * 256, rowh * 256, ui.px(6) * 256, ui.style.col_select)
+        elif rhov:
+            ui.paint_rrect(lx * 256, ry * 256, lw * 256, rowh * 256, ui.px(6) * 256, ui.style.col_menu_hover)
+        kw = 0
+        if st.keys[ci] != "":
+            kw = dui_text_width(st.keys[ci], small) + ui.px(14)
+            kx = lx + lw - kw - pad
+            kky = ry + (rowh - dui_text_height(small) - ui.px(6)) // 2
+            kh = dui_text_height(small) + ui.px(6)
+            ksty = False
+            if _ddl_styled_on():
+                dss_begin(ui, "dialog::key", cls, "key", rid + 1, 0)
+                if dss_styled():
+                    ksty = True
+                    dss_box_begin(ui, kx, kky, kw, kh)
+                    dss_box_end(ui)
+            if ksty:
+                ui.paint_text(kx + ui.px(7), ry + (rowh - dui_text_height(small)) // 2, st.keys[ci], small, dss_color(ui))
+            else:
+                ui.paint_rrect(kx * 256, kky * 256, kw * 256, kh * 256, ui.px(4) * 256, ui.style.col_widget)
+                ui.paint_text(kx + ui.px(7), ry + (rowh - dui_text_height(small)) // 2, st.keys[ci], small, ui.style.col_text2)
+        _ddl_palette_name(ui, st.names[ci], st.query, lx + pad, ry + (rowh - th) // 2, lw - 2 * pad - kw - ui.px(8), font, rink)
+        if rclick and res == 0:
+            res = st.codes[ci]
+        ui.pop_id()
+        r += 1
+    if n > rows:
+        # a thin position bar
+        tr = rowh * rows
+        bh2 = tr * rows // n
+        if bh2 < ui.px(12):
+            bh2 = ui.px(12)
+        by2 = ly + (tr - bh2) * st.top // (n - rows)
+        ui.paint_rrect((lx + lw - ui.px(4)) * 256, by2 * 256, ui.px(3) * 256, bh2 * 256, ui.px(2) * 256, ui.style.col_border)
+    _ddl_note(ui, "Up / Down choose    Enter runs    Esc closes", ui.style.col_text_dim)
+    if res == 0 and top and n > 0 and ui.raw_key_downs(DUI_KEY_ENTER) > 0:
+        res = st.codes[st.shown[st.sel]]
+    outside = False
+    if top and ui.press_started:
+        if ui.press_x < bx or ui.press_x >= bx + bw or ui.press_y < by or ui.press_y >= by + bh:
+            outside = True
+    _ddl_end(ui)
+    if res != 0:
+        return _ddl_finish(ui, id, res)
+    if outside:
+        return _ddl_finish(ui, id, DDL_RES_DISMISSED)
+    return 0

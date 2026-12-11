@@ -1,0 +1,18 @@
+from daomaiui.views.shared_state import _DVW_LIST, _DVW_PROPS, _DVW_TREE
+
+# --- ONO-0452: style-sheet wiring (helpers) ---
+# Selector names: the view's type (`table`, `tree`, `list`, `property-grid`,
+# `column-view`) with the parts `::header`, `::header-cell`, `::row` (a list:
+# `list::item`), `::cell`, `::branch` (the tree's arrow and guides) and
+# `list::section`. Rows are styled with `dss_begin` (the engine walks the
+# rows in order, so a row costs a cursor hit), only the visible ones are
+# built, and nothing at all happens while no sheet is loaded.
+
+def _dvw_type_of(kind: int) -> str:
+    if kind == _DVW_TREE:
+        return "tree"
+    if kind == _DVW_LIST:
+        return "list"
+    if kind == _DVW_PROPS:
+        return "property-grid"
+    return "table"

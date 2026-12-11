@@ -1,0 +1,120 @@
+from daomaiui.kit._shared.text_in import _dk_text_in
+from daomaiui.kit.icon import dk_icon
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_fit_h, dss_font_or, dss_state, dss_text_in, dss_widget
+from daomaiui.render.paint import dui_color_tint
+from daomaiui.text.labels import dui_text_width
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, DUI_SHADOW_TOAST, Ui
+
+# ------------------------------------------------------------------- toasts ---
+
+def _dk_toast_paint(ui: Ui, x: int, y: int, w: int, h: int, text: str, color: int, icon: int):
+    r = ui.px(ui.style.radius_toast_pt) * 256
+    xf = x * 256
+    yf = y * 256
+    ui.paint_shadow_preset(xf, yf, w * 256, h * 256, r, DUI_SHADOW_TOAST, True)
+    ui.paint_rrect(xf, yf, w * 256, h * 256, r, ui.style.col_modal)
+    ui.paint_rrect4(xf, yf, ui.px(ui.style.toast_bar_pt) * 256, h * 256, r, 0, 0, r, color)
+    cx = (x + ui.px(24)) * 256
+    cy = yf + h * 128
+    tint = dui_color_tint(color, 160)
+    ui.paint_circle(cx, cy, ui.px(9) * 256, tint)
+    dk_icon(ui, icon, cx, cy, ui.px(12) * 256, color)
+    font = ui.font_of(13, False)
+    _dk_text_in(ui, x + ui.px(42), y, w, h, text, font, ui.style.col_text, 0)
+
+# --- ONO-0451: a toast drawn by the sheet (style `toast` current) ---
+def _dk_toast_sheet(ui: Ui, wid: int, x: int, y: int, w: int, h: int, text: str, color: int, icon: int) -> bool:
+    """Its box, the tinted icon disc in `color` and the text in the
+    style's `color`; the box's `border-left` makes the coloured bar (its
+    colour is the sheet's: use `border-left-color` per class). True when
+    clicked."""
+    font = dss_font_or(ui, ui.font_of(13, False))
+    ink = dss_color_or(ui.style.col_text)
+    dss_box_begin(ui, x, y, w, h)
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    clicked = ui.last.clicked
+    cx = dss_content_x()
+    cy = dss_content_y()
+    ch = dss_content_h()
+    dcx = (cx + ui.px(10)) * 256
+    dcy = cy * 256 + ch * 128
+    ui.paint_circle(dcx, dcy, ui.px(9) * 256, dui_color_tint(color, 160))
+    dk_icon(ui, icon, dcx, dcy, ui.px(12) * 256, color)
+    dss_text_in(ui, cx + ui.px(28), cy, dss_content_w(), ch, text, font, ink, 0)
+    dss_box_end(ui)
+    return clicked
+
+# --- end ONO-0451 ---
+
+
+def dk_toast(ui: Ui, label: str, text: str, color: int, icon: int, cls: str = "") -> bool:
+    """A toast card in the layout (44 high; width `ui.set_next_width` or
+    290 pt): radius 6, a 4 px bar in `color` on the left, a tinted icon
+    disc, the toast shadow. Returns True on the frame it is clicked (to
+    dismiss it). [ONO-0451] Sheet type `toast`."""
+    wid = ui.make_id(label)
+    # --- ONO-0451 ---
+    if dss_widget(ui, "toast", cls, label, wid, dss_state(ui, wid, False)):
+        sw = ui.take_width(ui.px(290))
+        sh = dss_fit_h(ui, 0, ui.px(44))
+        ui.allocate(sw, sh)
+        sx = ui.ax
+        sy = ui.ay
+        return _dk_toast_sheet(ui, wid, sx, sy, sw, sh, text, color, icon)
+    # --- end ONO-0451 ---
+    w = ui.take_width(ui.px(290))
+    h = ui.px(44)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    _dk_toast_paint(ui, x, y, w, h, text, color, icon)
+    return ui.last.clicked
+
+def dk_toast_overlay(ui: Ui, label: str, text: str, color: int, icon: int, shown_at_ms: int, duration_ms: int, cls: str = "") -> bool:
+    """A toast above everything at the bottom centre of the surface, from
+    `shown_at_ms` (the `ui.time_ms` when it was raised) for `duration_ms`
+    (`style.toast_ms`, or `toast_error_ms` for errors). It slides up and
+    fades in over `style.anim_ms` and out at the end, and asks for frames
+    only while it moves plus one at its expiry. A click dismisses it.
+    Returns True while it is shown: keep calling it until it returns False."""
+    el = ui.time_ms - shown_at_ms
+    if el < 0 or el >= duration_ms:
+        return False
+    wid = ui.make_id(label)
+    font = ui.font_of(13, False)
+    tw = dui_text_width(text, font)
+    w = tw + ui.px(62)
+    mw = ui.px(ui.style.toast_max_w_pt)
+    if w > mw:
+        w = mw
+    h = ui.px(44)
+    ui.begin_overlay()
+    am = ui.style.anim_ms
+    # Appearance: 0..1000 in, 1000 while shown, down to 0 over the last am ms.
+    k = 1000
+    if el < am:
+        k = (el * 1000) // am
+        ui.request_repaint(ui.style.anim_frame_ms)
+    elif duration_ms - el < am:
+        k = ((duration_ms - el) * 1000) // am
+        ui.request_repaint(ui.style.anim_frame_ms)
+    else:
+        ui.request_repaint(duration_ms - am - el)
+    x = (ui.screen_w - w) // 2
+    y = ui.screen_h - h - ui.px(24) + ((1000 - k) * ui.px(16)) // 1000
+    at = ui.draw.size()
+    # --- ONO-0451 ---
+    clicked = False
+    if dss_widget(ui, "toast", cls, label, wid, dss_state(ui, wid, False)):
+        clicked = _dk_toast_sheet(ui, wid, x, y, w, h, text, color, icon)
+    else:
+        # --- end ONO-0451 ---
+        ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+        clicked = ui.last.clicked
+        _dk_toast_paint(ui, x, y, w, h, text, color, icon)
+    if k < 1000:
+        end = ui.draw.size()
+        ui.draw.fade_range(at, end, k)
+    ui.end_overlay()
+    return not clicked

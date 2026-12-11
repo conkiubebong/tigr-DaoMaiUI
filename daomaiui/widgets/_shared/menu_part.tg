@@ -1,0 +1,33 @@
+from daomaiui.widgets._shared.arrow_glyph import _dcl_arrow_glyph
+from daomaiui.widgets._shared.clear import _dcl_clear
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.widgets._shared.press_t import _dcl_press_t
+from daomaiui.render.paint import DUI_CAP_BUTT, dui_color_mix, dui_color_with_alpha
+from daomaiui.text.labels import dui_hash_str
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, Ui
+
+# The separate drop-down part of a split / tool button: its own hit rectangle
+# at the right end of the button, its own face (`face`: 0 plain, 1 solid
+# accent, -1 none until hovered), a down arrow. True on click.
+def _dcl_menu_part(ui: Ui, wid: int, x: int, y: int, aw: int, h: int, r: int, fg: int, face: int) -> bool:
+    mid = dui_hash_str(wid, "menu")
+    ui.interact(mid, x, y, aw, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    hov = ui.last.hovered or ui.last.pressed
+    t1 = _dcl_hover_t(ui, mid, hov)
+    t2 = _dcl_press_t(ui, mid, ui.last.pressed)
+    b0 = ui.style.col_widget
+    b1 = ui.style.col_widget_hover
+    b2 = ui.style.col_widget_active
+    if face == 1:
+        b0 = ui.style.col_accent
+        b1 = ui.style.col_accent_strong
+        b2 = ui.style.col_accent_deep
+    elif face < 0:
+        b1 = ui.style.col_ghost_hover
+        b0 = _dcl_clear(b1)
+        b2 = ui.style.col_widget
+    bg = dui_color_mix(dui_color_mix(b0, b1, t1), b2, t2)
+    ui.paint_rrect4(x * 256, y * 256, aw * 256, h * 256, 0, r, r, 0, bg)
+    ui.paint_line(x * 256, (y + h // 5) * 256, x * 256, (y + h - h // 5) * 256, 256, DUI_CAP_BUTT, dui_color_with_alpha(fg, 90))
+    _dcl_arrow_glyph(ui, 1, (x + aw // 2) * 256, y * 256 + h * 128, ui.px(4) * 256, 288, fg)
+    return ui.last.clicked

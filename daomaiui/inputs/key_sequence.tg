@@ -1,0 +1,219 @@
+from daomaiui.inputs._shared.btn_hit import _din_btn_hit
+from daomaiui.inputs._shared.field_frame import _din_field_frame
+from daomaiui.inputs._shared.part_box import _din_part_box
+from daomaiui.inputs._shared.part_color import _din_part_color
+from daomaiui.inputs._shared.pn import _din_pn
+from daomaiui.inputs._shared.restore_last import _din_restore_last
+from daomaiui.inputs._shared.row_h import _din_row_h
+from daomaiui.inputs._shared.sbegin import _din_sbegin
+from daomaiui.inputs._shared.sbox import _din_sbox
+from daomaiui.inputs._shared.send import _din_send
+from daomaiui.inputs._shared.sfont import _din_sfont
+from daomaiui.inputs._shared.sh import _din_sh
+from daomaiui.inputs._shared.spad import _din_spad
+from daomaiui.inputs._shared.sstate import _din_sstate
+from daomaiui.inputs._shared.sw import _din_sw
+from daomaiui.inputs.constants import DIN_STATE_ACCEPTABLE
+from daomaiui.inputs.line_edit import _DIN_SLOT_BTN, _DIN_SLOT_HINT, _DIN_SLOT_PART, _din_paint_btn_icon
+from daomaiui.theme.style_sheet import DSS_COLOR, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_is_set, dss_rule_count
+from daomaiui.kit.constants import DK_ICON_CLOSE
+from daomaiui.render.paint import DUI_STROKE_INSIDE
+from daomaiui.text.labels import dui_hash_str, dui_label_text, dui_text_height, dui_text_width
+from daomaiui.text.layout import dui_text_ellipsis
+from daomaiui.core.types import DUI_KEY_BACKSPACE, DUI_KEY_DELETE, DUI_KEY_ESCAPE, DUI_KEY_F1, DUI_KEY_TAB, DUI_MOD_ALT, DUI_MOD_CMD, DUI_MOD_CTRL, DUI_MOD_SHIFT
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# ---------------------------------------------------------- key sequence ---
+
+def din_key_name(key: int) -> str:
+    """Name of a DUI_KEY_* / letter / digit key as shortcuts write it."""
+    if (key >= 65 and key <= 90) or (key >= 48 and key <= 57):
+        return chr(key)
+    if key >= DUI_KEY_F1 and key <= DUI_KEY_F1 + 11:
+        return "F" + str(key - DUI_KEY_F1 + 1)
+    names: list[str] = ["", "Tab", "Enter", "Space", "Esc", "Backspace", "Del", "Left", "Right", "Up", "Down", "Home", "End", "PgUp", "PgDown"]
+    if key >= 1 and key <= 14:
+        return names[key]
+    return ""
+
+def din_key_text(key: int, mods: int) -> str:
+    """"Ctrl+Shift+K": the modifiers (Ctrl, Alt, Shift, Meta) then the key."""
+    s = ""
+    if (mods & DUI_MOD_CTRL) != 0:
+        s = s + "Ctrl+"
+    if (mods & DUI_MOD_ALT) != 0:
+        s = s + "Alt+"
+    if (mods & DUI_MOD_SHIFT) != 0:
+        s = s + "Shift+"
+    if (mods & DUI_MOD_CMD) != 0:
+        s = s + "Meta+"
+    return s + din_key_name(key)
+
+def din_key_parse(s: str) -> int:
+    """A shortcut text back to key * 16 + modifiers (-1 if unknown)."""
+    mods = 0
+    rest = s
+    going = True
+    while going:
+        going = False
+        if rest.startswith("Ctrl+"):
+            mods = mods | DUI_MOD_CTRL
+            rest = rest[5:len(rest)]
+            going = True
+        elif rest.startswith("Alt+"):
+            mods = mods | DUI_MOD_ALT
+            rest = rest[4:len(rest)]
+            going = True
+        elif rest.startswith("Shift+"):
+            mods = mods | DUI_MOD_SHIFT
+            rest = rest[6:len(rest)]
+            going = True
+        elif rest.startswith("Meta+"):
+            mods = mods | DUI_MOD_CMD
+            rest = rest[5:len(rest)]
+            going = True
+    k = 1
+    while k <= 14:
+        if din_key_name(k) == rest:
+            return k * 16 + mods
+        k += 1
+    k = 0
+    while k < 12:
+        if din_key_name(DUI_KEY_F1 + k) == rest:
+            return (DUI_KEY_F1 + k) * 16 + mods
+        k += 1
+    if len(rest) == 1:
+        c = ord(rest)
+        if (c >= 65 and c <= 90) or (c >= 48 and c <= 57):
+            return c * 16 + mods
+    return -1
+
+def din_key_sequence(ui: Ui, label: str, seq: str, cls: str = "") -> str:
+    """A shortcut recorder (QKeySequenceEdit): while focused it shows
+    "Press a shortcut" and the next key pressed, with its modifiers,
+    becomes the value ("Ctrl+Shift+K", see din_key_text); Backspace or
+    Delete without modifiers clears it, Escape leaves without a change,
+    Tab moves on. The clear button empties it."""
+    wid = ui.make_id(label)
+    # --- ONO-0452: the sheet (type `key-sequence`) ---
+    sty = _din_sbegin(ui, "key-sequence", cls, label, wid, 0)
+    psty = sty or dss_rule_count() > 0   # parts apply even when the widget's own box has no rule
+    saved_font = ui.font
+    tcol = ui.style.col_text
+    if sty:
+        tcol = dss_color(ui)
+        saved_font = _din_sfont(ui)
+    shown = dui_label_text(label)
+    font = ui.font
+    tw = dui_text_width(shown, font)
+    th = dui_text_height(font)
+    gap = ui.px(ui.style.spacing_pt)
+    dw = ui.px(ui.style.edit_w_pt)
+    if sty:
+        dw = _din_sw(ui, dw)
+    fw = ui.take_width(dw)
+    h = _din_row_h(ui)
+    if sty:
+        h = _din_sh(ui, h)
+    w = fw
+    if tw > 0:
+        w = fw + gap + tw
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    _din_sbox(ui, sty, x, y, fw, h)
+    ui.interact(wid, x, y, fw, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hovered = ui.last.hovered
+    pressed = ui.last.pressed
+    focused = ui.last.focused
+    enabled = ui.last.enabled
+    v = seq
+    if focused:
+        i = 0
+        n = len(ui.key_ev)
+        while i < n:
+            if ui.key_ev[i] == 1:
+                a = ui.key_ev[i + 1]
+                b = ui.key_ev[i + 2]
+                if (a == DUI_KEY_BACKSPACE or a == DUI_KEY_DELETE) and b == 0:
+                    v = ""
+                elif a != DUI_KEY_ESCAPE and a != DUI_KEY_TAB and din_key_name(a) != "":
+                    v = din_key_text(a, b)
+            i += 3
+    bw = th + ui.px(10)
+    if bw > h:
+        bw = h
+    cf = 0
+    if v != "":
+        cf = _din_btn_hit(ui, dui_hash_str(wid, "##clear"), x + fw - bw, y, bw, h)
+        if (cf & 1) != 0:
+            v = ""
+            ui.request_focus(wid)
+    _din_field_frame(ui, x, y, fw, h, focused, hovered, DIN_STATE_ACCEPTABLE, False, sty)
+    pad = ui.px(ui.style.pad_x_pt)
+    if sty:
+        pad = _din_spad(ui, pad)
+    ty = y + (h - th) // 2
+    if focused and v == seq:
+        hint = "Press a shortcut"
+        if v != "":
+            hint = v
+        hc = ui.style.col_text_dim
+        if ui.style.kit_look:
+            hc = ui.style.col_hint
+        if v != "":
+            hc = ui.style.col_accent
+        if psty:
+            # --- ONO-0452: `key-sequence::placeholder` ---
+            hc = _din_part_color(ui, "key-sequence::placeholder", cls, label, wid, _DIN_SLOT_HINT, _din_sstate(ui, wid, 0), False, hc)
+        ui.paint_text(x + pad, ty, dui_text_ellipsis(hint, font, fw - 2 * pad - bw), font, hc)
+    elif v != "":
+        _din_key_chips(ui, x + pad, y, h, v, fw - 2 * pad - bw, _din_pn(psty, "key-sequence::key"), cls, label, wid, tcol)
+    if v != "":
+        _din_paint_btn_icon(ui, DK_ICON_CLOSE, x + fw - bw, y, bw, h, cf, _din_pn(psty, "key-sequence::button"), cls, label, wid, _DIN_SLOT_BTN)
+    if tw > 0:
+        ui.paint_text(x + fw + gap, ty, shown, font, tcol)
+    _din_restore_last(ui, wid, x, y, fw, h, hovered, pressed, False, focused, enabled)
+    _din_send(ui, sty)
+    ui.font = saved_font
+    ui.last.set_changed(v != seq)
+    if v != seq:
+        ui.request_repaint(0)
+    return v
+
+def _din_key_chips(ui: Ui, x: int, y: int, h: int, seq: str, max_w: int, pname: str = "", cls: str = "", label: str = "", wid: int = 0, tcol: int = 0):
+    """A shortcut drawn as key caps: "Ctrl" "+" "K"."""
+    sf = ui.font_of(ui.style.font_small_pt, False)
+    sth = dui_text_height(sf)
+    cp = ui.px(4)
+    ch = sth + ui.px(4)
+    cy = y + (h - ch) // 2
+    cx = x
+    part = ""
+    parts: list[str] = []
+    for c in seq:
+        if c == "+" and part != "":
+            parts.append(part)
+            part = ""
+        else:
+            part = part + c
+    if part != "":
+        parts.append(part)
+    r = ui.px(3) * 256
+    k = 0
+    for p in parts:
+        pw = dui_text_width(p, sf) + 2 * cp
+        if cx + pw > x + max_w:
+            return
+        if pname != "" and _din_part_box(ui, pname, cls, label, wid, _DIN_SLOT_PART + k, 0, cx, cy, pw, ch):
+            kcol = dss_color(ui)
+            if not dss_is_set(DSS_COLOR):
+                kcol = tcol
+            ui.paint_text(dss_content_x() + (dss_content_w() - (pw - 2 * cp)) // 2, dss_content_y() + (dss_content_h() - sth) // 2, p, sf, kcol)
+            dss_box_end(ui)
+        else:
+            ui.paint_rrect(cx * 256, cy * 256, pw * 256, ch * 256, r, ui.style.col_widget)
+            ui.paint_stroke(cx * 256, cy * 256, pw * 256, ch * 256, r, 256, DUI_STROKE_INSIDE, ui.style.col_border)
+            ui.paint_text(cx + cp, cy + ui.px(2), p, sf, ui.style.col_text)
+        cx += pw + ui.px(3)
+        k += 1

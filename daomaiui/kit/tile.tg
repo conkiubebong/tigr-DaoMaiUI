@@ -1,0 +1,134 @@
+from daomaiui.kit._shared.text_in import _dk_text_in
+from daomaiui.kit.constants import DK_TILE_OFFLINE, DK_TILE_RUNNING
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_state, dss_widget
+from daomaiui.render.paint import DUI_CAP_ROUND, DUI_STROKE_OUTSIDE, dui_color_with_alpha
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_HOVER, DUI_SHADOW_SMALL, DUI_SHADOW_TILE_HOVER, Ui
+
+# --------------------------------------------------------------- device tile ---
+
+def dk_tile(ui: Ui, label: str, w: int, h: int, state: int, number: str, name: str, selected: bool, cls: str = "") -> bool:
+    """A device tile `w` x `h` pixels: shadow by state, the picture (a
+    placeholder gradient here; a grey tile when offline), the number and
+    name over it, a connection badge, the state ring outside the tile
+    (green live, orange offline, amber while a task runs, purple while
+    hovered, accent when `selected`, with a soft glow) and the moving
+    highlight on the ring while hovered or running (it asks for frames only
+    then). Returns True on the frame it is clicked; everything else (double
+    click, right click, drag) is in `ui.last`."""
+    return dk_tile_image(ui, label, w, h, state, number, name, selected, 0, cls)
+
+def dk_tile_image(ui: Ui, label: str, w: int, h: int, state: int, number: str, name: str, selected: bool, image: int, cls: str = "") -> bool:
+    """[ONO-0407] `dk_tile` whose picture is image `image` of the
+    application's `UiImages` (0: the placeholder gradient), stretched over
+    the whole tile with its rounded corners, bilinear (supply frames at the
+    tile's aspect, or crop with `ui.paint_image_ex`). A new version of the
+    image repaints only the picture (dirty rectangles). [ONO-0451] Sheet
+    type `tile` (`:hover`, `:checked` = selected; class `offline` /
+    `running` from `state` when `cls` is empty): its box (shadow, the ring
+    as a border or outline, a hover lift) replaces the tile's shadow, ring
+    and sweep; the picture, texts and badge stay."""
+    wid = ui.make_id(label)
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    # --- ONO-0451 ---
+    tcls = cls
+    if len(cls) == 0:
+        if state == DK_TILE_OFFLINE:
+            tcls = "offline"
+        elif state == DK_TILE_RUNNING:
+            tcls = "running"
+    sty = dss_widget(ui, "tile", tcls, label, wid, dss_state(ui, wid, selected))
+    if sty:
+        dss_box_begin(ui, x, y, w, h)
+    # --- end ONO-0451 ---
+    ui.interact(wid, x, y, w, h, DUI_SENSE_HOVER | DUI_SENSE_CLICK)
+    hov = ui.last.hovered or ui.last.pressed
+    clicked = ui.last.clicked
+    rad = ui.px(ui.style.radius_tile_pt) * 256
+    bw = ui.px(2)
+    xf = x * 256
+    yf = y * 256
+    wf = w * 256
+    hf = h * 256
+    ring = ui.style.col_ok
+    if sty:
+        ring = 0                 # ONO-0451: the sheet's box-shadow and outline
+    elif selected:
+        ui.paint_shadow1(xf, yf, wf, hf, rad, 0, 0, ui.px(14) * 256, (2 + bw) * 256, ui.style.col_select, True)
+        ring = ui.style.col_accent
+    elif hov:
+        ui.paint_shadow_preset(xf, yf, wf, hf, rad, DUI_SHADOW_TILE_HOVER, True)
+        ring = ui.style.col_control
+    else:
+        ui.paint_shadow_preset(xf, yf, wf, hf, rad, DUI_SHADOW_SMALL, True)
+    fsmall = ui.font_of(11, False)
+    if state == DK_TILE_OFFLINE:
+        if not selected and not hov:
+            ring = ui.style.col_warn
+        ui.paint_rrect(xf, yf, wf, hf, rad, ui.style.col_tile)
+        cxo = xf + wf // 2
+        cyo = yf + hf // 2 - ui.px(14) * 256
+        ui.paint_circle_stroke(cxo, cyo, ui.px(11) * 256, ui.px(2) * 256, ui.style.col_warn)
+        ui.paint_line(cxo - ui.px(7) * 256, cyo + ui.px(7) * 256, cxo + ui.px(7) * 256, cyo - ui.px(7) * 256, ui.px(2) * 256, DUI_CAP_ROUND, ui.style.col_warn)
+        fo = ui.font_of(12, True)
+        _dk_text_in(ui, x, y + h // 2 + ui.px(4), w, ui.px(18), "Offline", fo, ui.style.col_warn, 1)
+    elif image > 0:
+        ui.paint_image(image, xf, yf, wf, hf, rad, 0xFFFFFFFF, 1)
+    else:
+        c2 = 0xFF7C5C8A
+        if state == DK_TILE_RUNNING:
+            c2 = 0xFF8A6A3C
+        g = ui.draw.gradient(xf, yf, wf, hf, 160 * 256, 0xFF1D2B53, c2)
+        ui.draw.rrect(xf, yf, wf, hf, rad, rad, rad, rad, 0xFFFFFFFF, g)
+        i = 0
+        while i < 8:
+            ix = x + ui.px(14) + (i % 4) * ((w - ui.px(28) - ui.px(16)) // 3)
+            iy = y + h - ui.px(64) + (i // 4) * ui.px(26)
+            ic = dui_color_with_alpha(0xFFFFFFFF, 0x30 + i * 12)
+            ui.paint_rrect(ix * 256, iy * 256, ui.px(16) * 256, ui.px(16) * 256, ui.px(5) * 256, ic)
+            i += 1
+    fnum = ui.font_of(20, True)
+    tc = 0xFFFFFFFF
+    if state == DK_TILE_OFFLINE:
+        tc = ui.style.col_text
+    else:
+        ui.paint_text(x + ui.px(9), y + ui.px(6), number, fnum, 0x90000000)
+        ui.paint_text(x + ui.px(9), y + ui.px(31), name, fsmall, 0x90000000)
+    ui.paint_text(x + ui.px(8), y + ui.px(5), number, fnum, tc)
+    ui.paint_text(x + ui.px(8), y + ui.px(30), name, fsmall, tc)
+    bwid = ui.px(30)
+    bx = x + w - bwid - ui.px(6)
+    by = y + ui.px(8)
+    bh = ui.px(15)
+    g2 = ui.draw.gradient(bx * 256, by * 256, bwid * 256, bh * 256, 90 * 256, ui.style.col_accent_deep, ui.style.col_accent)
+    br = bh * 128
+    ui.draw.rrect(bx * 256, by * 256, bwid * 256, bh * 256, br, br, br, br, 0xFFFFFFFF, g2)
+    fb = ui.font_of(9, True)
+    _dk_text_in(ui, bx, by - 1, bwid, bh, "USB", fb, 0xFFFFFFFF, 1)
+    # --- ONO-0451 ---
+    if sty:
+        dss_box_end(ui)
+        return clicked
+    # --- end ONO-0451 ---
+    if state == DK_TILE_RUNNING and not hov and not selected:
+        ring = ui.style.col_ring_running
+    ui.paint_stroke(xf, yf, wf, hf, rad, bw * 256, DUI_STROKE_OUTSIDE, ring)
+    if hov or state == DK_TILE_RUNNING:
+        edge = ui.style.col_sweep_control_edge
+        core = ui.style.col_sweep_control_core
+        period = ui.style.sweep_fast_ms
+        if state == DK_TILE_RUNNING and not hov:
+            edge = ui.style.col_sweep_running_edge
+            core = ui.style.col_sweep_running_core
+            period = ui.style.sweep_slow_ms
+        sweep = ((ui.time_ms % period) * 65536) // period
+        ex = xf - bw * 128
+        ey = yf - bw * 128
+        ew = wf + bw * 256
+        eh = hf + bw * 256
+        er = rad + bw * 128
+        ui.paint_sweep(ex, ey, ew, eh, er, (bw + 1) * 256, sweep, sweep + 14000, DUI_CAP_ROUND, edge)
+        ui.paint_sweep(ex, ey, ew, eh, er, (bw - 1) * 256 + 128, sweep + 5000, sweep + 13000, DUI_CAP_ROUND, core)
+        ui.request_repaint(33)
+    return clicked

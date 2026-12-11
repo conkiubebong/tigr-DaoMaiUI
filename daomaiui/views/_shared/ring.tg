@@ -1,0 +1,9 @@
+from daomaiui.views.model import DvwView
+
+def _dvw_ring(v: DvwView, x: int, y: int, w: int, h: int, clip: int):
+    v.ring_on = True
+    v.ring_x = x
+    v.ring_y = y
+    v.ring_w = w
+    v.ring_h = h
+    v.ring_clip = clip

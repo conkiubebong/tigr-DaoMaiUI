@@ -1,0 +1,208 @@
+from daomaiui.containers._shared.base import _dct_base
+from daomaiui.containers._shared.bottom import _dct_bottom
+from daomaiui.containers._shared.drop import _dct_drop
+from daomaiui.containers._shared.g import _dct_g
+from daomaiui.containers._shared.lay import _dct_lay
+from daomaiui.containers._shared.line import _dct_line
+from daomaiui.containers._shared.push import _dct_push
+from daomaiui.containers._shared.rect import _dct_rect
+from daomaiui.containers._shared.row_h import _dct_row_h
+from daomaiui.containers._shared.s import _dct_s
+from daomaiui.containers._shared.scope_begin import _dct_scope_begin
+from daomaiui.containers._shared.scope_end import _dct_scope_end
+from daomaiui.containers._shared.set_bottom import _dct_set_bottom
+from daomaiui.containers._shared.st import _dct_st
+from daomaiui.containers._shared.style import _dct_style
+from daomaiui.containers._shared.text import _dct_text
+from daomaiui.containers.shared_state import _DCT_K_A, _DCT_K_B, _DCT_K_STR, _DCT_M_SBAR
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font, dss_outer_h, dss_outer_w
+from daomaiui.text.labels import dui_hash_str, dui_text_width
+from daomaiui.text.layout import dui_text_ellipsis
+from daomaiui.core.types import DUI_CURSOR_RESIZE_NWSE
+from daomaiui.core.context import DUI_SENSE_DRAG, DUI_SENSE_HOVER, Ui
+
+# ---------------------------------------------------------- status bar ---
+
+def dct_status_show(ui: Ui, label: str, message: str, ms: int):
+    """Show `message` in status bar `label` for `ms` milliseconds (0: until
+    replaced or cleared) in place of its normal text (QStatusBar's
+    showMessage). May be called anywhere in the frame."""
+    sid = ui.make_id(label)
+    ui.mem_str_set(sid, _DCT_K_STR, message)
+    until = 0
+    if ms > 0:
+        until = ui.time_ms + ms
+    ui.mem_set(sid, _DCT_K_A, until)
+    ui.mem_set(sid, _DCT_K_B, 1)
+    ui.request_repaint(0)
+
+def dct_status_clear(ui: Ui, label: str):
+    sid = ui.make_id(label)
+    if ui.mem_get(sid, _DCT_K_B, 0) != 0:
+        ui.mem_set(sid, _DCT_K_B, 0)
+        ui.request_repaint(0)
+
+def dct_status_message(ui: Ui, label: str) -> str:
+    """The temporary message shown now ("" when none)."""
+    sid = ui.make_id(label)
+    if ui.mem_get(sid, _DCT_K_B, 0) == 0:
+        return ""
+    return ui.mem_str_get(sid, _DCT_K_STR, "")
+
+def dct_status_bar_begin(ui: Ui, label: str, text: str, cls: str):
+    """A status bar along the bottom of the current region (the surface, a
+    window...), whatever the layout cursor: call it before the content that
+    fills the room down to the bottom, which then stops above the bar.
+    `text` is the normal message at the left; a message given to
+    `dct_status_show` replaces it until it times out (a frame is asked for
+    at that time, none before). `dct_status_section` adds permanent
+    sections from the right end leftwards. Close with `dct_status_bar_end`.
+    Sizing: exact."""
+    sid = ui.make_id(label)
+    h = _dct_row_h(ui) + ui.px(2)
+    sbsty = _dct_style(ui, "status-bar", cls, label, sid, _dct_st(ui, sid, False))
+    if sbsty:
+        # --- ONO-0453: the sheet's `status-bar` (sections are `status-bar::section`)
+        h = dss_outer_h(ui, _dct_row_h(ui))
+    x = _dct_lay(ui, 1)
+    w = _dct_lay(ui, 7) - x
+    bottom = _dct_bottom(ui)
+    y = bottom - h
+    sp = ui.px(ui.style.spacing_pt)
+    _dct_set_bottom(ui, y - sp)
+    scx = x + ui.px(8)
+    scw = w - ui.px(16)
+    scy = y
+    sch = h
+    scol = ui.style.col_text
+    sfont = ui.font
+    if sbsty:
+        dss_box_begin(ui, x, y, w, h)
+        scx = dss_content_x()
+        scw = dss_content_w()
+        scy = dss_content_y()
+        sch = dss_content_h()
+        scol = dss_color(ui)
+        sfont = dss_font(ui)
+    else:
+        _dct_rect(ui, x, y, w, h, ui.style.col_panel)
+        t = ui.px(1)
+        if t < 1:
+            t = 1
+        _dct_rect(ui, x, y, w, t, _dct_line(ui))
+    _dct_scope_begin("status-bar", cls, label)
+    msg = text
+    if ui.mem_get(sid, _DCT_K_B, 0) != 0:
+        until = ui.mem_get(sid, _DCT_K_A, 0)
+        if until > 0 and ui.time_ms >= until:
+            ui.mem_set(sid, _DCT_K_B, 0)
+        else:
+            msg = ui.mem_str_get(sid, _DCT_K_STR, "")
+            if until > 0:
+                ui.request_repaint(until - ui.time_ms)
+    ui.push_clip(x, y, w, h)
+    bs = 0
+    if sbsty:
+        bs = 1
+    # sid, x, y, w, h, right edge, grip reserved, styled, content x / w / y / h, colour, font
+    rec: list[int] = [sid, x, y, w, h, x + w, 0, bs, scx, scw, scy, sch, scol, sfont]
+    _dct_push(ui, rec, _DCT_M_SBAR)
+    # the message is painted at the end, once the sections took their room
+    ui.mem_str_set(sid, _DCT_K_STR + 1, msg)
+
+def dct_status_section(ui: Ui, text: str, min_w_pt: int):
+    """A permanent section at the right (the first call is the right-most),
+    at least `min_w_pt` wide."""
+    b = _dct_base(ui, _DCT_M_SBAR)
+    y = _dct_g(ui, b + 2)
+    h = _dct_g(ui, b + 4)
+    right = _dct_g(ui, b + 5)
+    grip = _dct_g(ui, b + 6)
+    if grip == 0:
+        grip = 1
+        _dct_s(ui, b + 6, 1)
+        right -= h
+    pad = ui.px(8)
+    sw = dui_text_width(text, ui.font) + 2 * pad
+    ssty = False
+    if _dct_g(ui, b + 7) != 0:
+        # --- ONO-0453: `status-bar::section` (padding, border-left as the divider, colour)
+        ssty = _dct_style(ui, "status-bar::section", "", text, dui_hash_str(_dct_g(ui, b), text), 0)
+    if ssty:
+        sw = dss_outer_w(ui, dui_text_width(text, dss_font(ui)))
+    mw = ui.px(min_w_pt)
+    if sw < mw:
+        sw = mw
+    x = right - sw
+    t = ui.px(1)
+    if t < 1:
+        t = 1
+    if ssty:
+        sy0 = _dct_g(ui, b + 10)
+        sh0 = _dct_g(ui, b + 11)
+        dss_box_begin(ui, x, sy0, sw, sh0)
+        _dct_text(ui, dss_content_x(), dss_content_y(), dss_content_h(), text, dss_font(ui), dss_color(ui))
+        dss_box_end(ui)
+    else:
+        _dct_text(ui, x + pad, y, h, text, ui.font, ui.style.col_text)
+        _dct_rect(ui, x, y + ui.px(4), t, h - ui.px(8), _dct_line(ui))
+    _dct_s(ui, b + 5, x)
+    ui.last.reset(0, x, y, sw, h)
+
+def dct_status_bar_end(ui: Ui, grip: bool):
+    """Close the bar; with `grip`, a size grip at the right end: `ui.last`
+    is then the grip, whose `dragged`, `drag_dx` / `drag_dy` tell the
+    application how to resize its window."""
+    b = _dct_base(ui, _DCT_M_SBAR)
+    sid = _dct_g(ui, b)
+    x = _dct_g(ui, b + 1)
+    y = _dct_g(ui, b + 2)
+    w = _dct_g(ui, b + 3)
+    h = _dct_g(ui, b + 4)
+    right = _dct_g(ui, b + 5)
+    reserved = _dct_g(ui, b + 6)
+    bsty = _dct_g(ui, b + 7)
+    scx = _dct_g(ui, b + 8)
+    scy = _dct_g(ui, b + 10)
+    sch = _dct_g(ui, b + 11)
+    scol = _dct_g(ui, b + 12)
+    sfont = _dct_g(ui, b + 13)
+    _dct_drop(ui, _DCT_M_SBAR)
+    _dct_scope_end()
+    if reserved == 0:
+        right -= h
+    pad = ui.px(8)
+    msg = ui.mem_str_get(sid, _DCT_K_STR + 1, "")
+    room = right - x - 2 * pad
+    if bsty != 0:
+        room = right - scx
+    shown = msg
+    if dui_text_width(msg, sfont) > room:
+        shown = dui_text_ellipsis(msg, sfont, room)
+    if bsty != 0:
+        _dct_text(ui, scx, scy, sch, shown, sfont, scol)
+    else:
+        _dct_text(ui, x + pad, y, h, shown, ui.font, ui.style.col_text)
+    ui.pop_clip()
+    if grip:
+        gx = x + w - h
+        gid = dui_hash_str(sid, "##grip")
+        # drawn first: ui.last stays the grip's response
+        ui.interact(gid, gx, y, h, h, DUI_SENSE_HOVER | DUI_SENSE_DRAG)
+        if ui.last.hovered or ui.last.dragged:
+            ui.set_cursor(DUI_CURSOR_RESIZE_NWSE)
+        dot = ui.px(2)
+        step = ui.px(4)
+        k = 0
+        while k < 3:
+            j = 0
+            while j <= k:
+                dx = gx + h - step * (k - j + 1) - ui.px(2)
+                dy = y + h - step * (j + 1) - ui.px(2)
+                _dct_rect(ui, dx, dy, dot, dot, ui.style.col_text_dim)
+                j += 1
+            k += 1
+    else:
+        ui.last.reset(sid, x, y, w, h)
+    if bsty != 0:
+        dss_box_end(ui)

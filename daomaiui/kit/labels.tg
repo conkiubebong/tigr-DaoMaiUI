@@ -1,0 +1,80 @@
+from daomaiui.kit._shared.sheet_text import _dk_sheet_text
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_x, dss_content_y, dss_fit_h, dss_fit_w, dss_font_or, dss_widget
+from daomaiui.text.labels import dui_text_height, dui_text_width
+from daomaiui.core.context import Ui
+
+# ------------------------------------------------------------------- text ---
+
+def dk_label(ui: Ui, text: str, size_pt: int, bold: bool, color: int, cls: str = ""):
+    """A line of text in the kit's face at `size_pt` (points-as-pixels).
+    [ONO-0451] Sheet type `label`."""
+    font = ui.font_of(size_pt, bold)
+    if dss_widget(ui, "label", cls, text, ui.make_id(text), 0):    # ONO-0451
+        _dk_sheet_text(ui, text, font, color, 0)
+        return
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    ui.allocate(tw, th)
+    ui.paint_text(ui.ax, ui.ay, text, font, color)
+
+def dk_caption(ui: Ui, text: str, cls: str = ""):
+    """Section title: 15 px semibold in the label colour after a 3 px accent
+    bar. [ONO-0451] Sheet type `caption` (its box replaces the bar: give it a
+    `border-left`)."""
+    font = ui.font_of(15, True)
+    if dss_widget(ui, "caption", cls, text, ui.make_id(text), 0):  # ONO-0451
+        _dk_sheet_text(ui, text, font, ui.style.col_label, 0)
+        return
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    ui.allocate(tw + ui.px(10), th)
+    x = ui.ax
+    y = ui.ay
+    bh = ui.px(15)
+    ui.paint_rrect(x * 256, (y + (th - bh) // 2) * 256, ui.px(3) * 256, bh * 256, 384, ui.style.col_accent)
+    ui.paint_text(x + ui.px(10), y, text, font, ui.style.col_label)
+
+def dk_row_title(ui: Ui, title: str, desc: str, cls: str = ""):
+    """A settings row's text: semibold title over a muted description.
+    [ONO-0451] Sheet type `row-title` (the title's colour and font, a box
+    round both lines), part `row-title::desc` (the description's colour and
+    font)."""
+    f1 = ui.font_of(14, True)
+    f2 = ui.font_of(ui.style.font_small_pt, False)
+    # --- ONO-0451 ---
+    rid = ui.make_id(title)
+    if dss_widget(ui, "row-title", cls, title, rid, 0):
+        g1 = dss_font_or(ui, f1)
+        c1 = dss_color_or(ui.style.col_label)
+        dss_widget(ui, "row-title::desc", cls, title, ui.anim_id(rid, 1), 0)
+        g2 = dss_font_or(ui, f2)
+        c2 = dss_color_or(ui.style.col_text_dim)
+        dss_widget(ui, "row-title", cls, title, rid, 0)
+        a1 = dui_text_width(title, g1)
+        a2 = dui_text_width(desc, g2)
+        if a2 > a1:
+            a1 = a2
+        e1 = dui_text_height(g1)
+        e2 = dui_text_height(g2)
+        bw = dss_fit_w(ui, a1, a1)
+        bh = dss_fit_h(ui, e1 + ui.px(2) + e2, 0)
+        ui.allocate(bw, bh)
+        dss_box_begin(ui, ui.ax, ui.ay, bw, bh)
+        cx = dss_content_x()
+        cy = dss_content_y()
+        ui.paint_text(cx, cy, title, g1, c1)
+        ui.paint_text(cx, cy + e1 + ui.px(2), desc, g2, c2)
+        dss_box_end(ui)
+        return
+    # --- end ONO-0451 ---
+    w1 = dui_text_width(title, f1)
+    w2 = dui_text_width(desc, f2)
+    h1 = dui_text_height(f1)
+    h2 = dui_text_height(f2)
+    w = w1
+    if w2 > w:
+        w = w2
+    gap = ui.px(2)
+    ui.allocate(w, h1 + gap + h2)
+    ui.paint_text(ui.ax, ui.ay, title, f1, ui.style.col_label)
+    ui.paint_text(ui.ax, ui.ay + h1 + gap, desc, f2, ui.style.col_text_dim)

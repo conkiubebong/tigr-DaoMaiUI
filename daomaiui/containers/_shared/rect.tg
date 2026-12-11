@@ -1,0 +1,5 @@
+from daomaiui.core.context import Ui
+
+def _dct_rect(ui: Ui, x: int, y: int, w: int, h: int, color: int):
+    if w > 0 and h > 0:
+        ui.draw.rect(x, y, w, h, color, 0)

@@ -1,0 +1,116 @@
+
+
+# --- ONO-0453: the style sheet of the containers ---------------------------
+#
+# `dct_sheet()` (light) and `dct_sheet_dark()` are complete sheets for every
+# container of this module; load one with `dss_load`. They differ only in the
+# `:root` variables, so an application can switch themes by loading the other
+# one. The selectors are listed in docs/css_types_boxes.md.
+
+def _dct_tokens(dark: bool) -> str:
+    if dark:
+        return ":root { --bg: #1c2133; --panel: #252c42; --line: #37405c; --ink: #e8ecf8; --muted: #9ba5c4; --accent: #7d95ff; --accent-ink: #0e1220; --hover: rgba(125,149,255,0.14); --select: rgba(125,149,255,0.24); --shadow: rgba(0,0,0,0.45); --scrim: rgba(5,8,18,0.62); --disabled: #5d6684; }\n"
+    return ":root { --bg: #ffffff; --panel: #f4f6fb; --line: #dde2ee; --ink: #1c2333; --muted: #667089; --accent: #4f6bff; --accent-ink: #ffffff; --hover: rgba(79,107,255,0.10); --select: rgba(79,107,255,0.17); --shadow: rgba(20,30,60,0.18); --scrim: rgba(15,20,35,0.45); --disabled: #a7aec1; }\n"
+
+def _dct_rules() -> str:
+    s = "group-box { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 14px 14px 12px 14px; transition: border-color 150ms ease-out, background 150ms ease-out, opacity 150ms linear; }\n"
+    s = s + "group-box.flat { background: transparent; border-color: transparent; }\n"
+    s = s + "group-box:checked { border-color: var(--accent); }\n"
+    s = s + "group-box:disabled { opacity: 0.5; }\n"
+    s = s + "group-box::title { color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 6px 0 6px; }\n"
+    # --- ONO-0477: the title's check box ---
+    s = s + "group-box::check { width: 16px; background: var(--bg); border: 1.5px solid var(--muted); border-radius: 4px; color: var(--accent-ink); transition: background 140ms ease-out, border-color 140ms ease-out; }\n"
+    s = s + "group-box::check:hover { border-color: var(--accent); }\n"
+    s = s + "group-box::check:checked { background: var(--accent); border-color: var(--accent); }\n"
+    s = s + "group-box::check:focus { outline: 2px solid var(--select); outline-offset: 1px; }\n"
+    s = s + "group-box::check:disabled { background: var(--panel); border-color: var(--disabled); color: var(--disabled); }\n"
+    # --- end ONO-0477 ---
+    s = s + "tab-bar { background: transparent; border-bottom: 1px solid var(--line); height: 38px; padding: 0 2px 0 2px; }\n"
+    s = s + "tab-bar.bottom { border-bottom: 0; border-top: 1px solid var(--line); }\n"
+    s = s + "tab-bar.left { border-bottom: 0; border-right: 1px solid var(--line); }\n"
+    s = s + "tab-bar.right { border-bottom: 0; border-left: 1px solid var(--line); }\n"
+    s = s + "tab-bar::tab { color: var(--muted); font-size: 14px; padding: 0 16px 0 16px; border-bottom: 2px solid transparent; border-radius: 7px 7px 0 0; transition: background 140ms ease-out, color 140ms ease-out, border-color 160ms ease-out; }\n"
+    s = s + "tab-bar::tab:hover { background: var(--hover); color: var(--ink); }\n"
+    s = s + "tab-bar::tab:checked { color: var(--accent); font-weight: 600; border-bottom: 2px solid var(--accent); }\n"
+    s = s + "tab-bar::tab:disabled { color: var(--disabled); }\n"
+    s = s + "tab-bar::close { color: var(--muted); border-radius: 5px; transition: background 120ms linear, color 120ms linear; }\n"
+    s = s + "tab-bar::close:hover { background: var(--select); color: var(--ink); }\n"
+    s = s + "tab-bar::button { color: var(--muted); border-radius: 6px; transition: background 120ms linear, color 120ms linear; }\n"
+    s = s + "tab-bar::button:hover { background: var(--hover); color: var(--ink); }\n"
+    s = s + "tab-bar::button:pressed { background: var(--select); }\n"
+    s = s + "tab-widget::pane { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 0 8px 8px 8px; padding: 14px; }\n"
+    s = s + "tab-page { color: var(--ink); padding: 10px; }\n"
+    s = s + "splitter::handle { background: var(--line); border-radius: 2px; transition: background 140ms ease-out; }\n"
+    s = s + "splitter::handle:hover { background: var(--accent); }\n"
+    s = s + "splitter::handle:pressed { background: var(--accent); }\n"
+    s = s + "frame { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }\n"
+    s = s + "frame.panel { background: var(--panel); }\n"
+    s = s + "frame.card { box-shadow: 0 2px 10px var(--shadow); border-color: transparent; }\n"
+    s = s + "frame.raised { box-shadow: 0 3px 10px var(--shadow); }\n"
+    s = s + "frame.sunken { background: var(--panel); border-color: var(--line); }\n"
+    s = s + "hline { height: 1px; background: var(--line); margin: 6px 0 6px 0; }\n"
+    s = s + "vline { width: 1px; background: var(--line); margin: 0 6px 0 6px; }\n"
+    s = s + "tool-box::header { background: var(--panel); color: var(--ink); font-weight: 600; padding: 9px 12px 9px 12px; border-radius: 8px; transition: background 140ms ease-out, color 140ms ease-out; }\n"
+    s = s + "tool-box::header:hover { background: var(--select); }\n"
+    s = s + "tool-box::header:checked { color: var(--accent); }\n"
+    s = s + "tool-box::page { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 10px 12px; }\n"
+    s = s + "stack { background: var(--panel); color: var(--ink); border-radius: 8px; padding: 12px; }\n"
+    s = s + "menu-bar { background: var(--bg); border-bottom: 1px solid var(--line); padding: 3px 6px 3px 6px; }\n"
+    s = s + "menu-bar::item { color: var(--ink); padding: 6px 12px 6px 12px; border-radius: 6px; transition: background 120ms linear, color 120ms linear; }\n"
+    s = s + "menu-bar::item:hover { background: var(--hover); }\n"
+    s = s + "menu-bar::item:checked { background: var(--select); color: var(--accent); }\n"
+    s = s + "menu { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px; min-width: 190px; box-shadow: 0 12px 30px var(--shadow), 0 2px 6px var(--shadow); animation: dct-pop 140ms out-cubic; }\n"
+    s = s + "menu::item { color: var(--ink); padding: 7px 12px 7px 12px; border-radius: 6px; transition: background 100ms linear, color 100ms linear; }\n"
+    s = s + "menu::item:hover { background: var(--hover); color: var(--accent); }\n"
+    s = s + "menu::item:checked { color: var(--accent); font-weight: 600; }\n"
+    s = s + "menu::item:disabled { color: var(--disabled); }\n"
+    s = s + "menu::separator { height: 1px; background: var(--line); margin: 5px 6px 5px 6px; }\n"
+    s = s + "tool-bar { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px 4px 6px; }\n"
+    s = s + "tool-bar::button { color: var(--ink); padding: 6px 10px 6px 10px; border-radius: 6px; transition: background 120ms ease-out, color 120ms ease-out, transform 120ms ease-out; }\n"
+    s = s + "tool-bar::button:hover { background: var(--hover); }\n"
+    s = s + "tool-bar::button:pressed { background: var(--select); transform: scale(0.96); }\n"
+    s = s + "tool-bar::button:checked { background: var(--select); color: var(--accent); }\n"
+    s = s + "tool-bar::button:disabled { color: var(--disabled); }\n"
+    s = s + "tool-separator { width: 1px; background: var(--line); margin: 4px 5px 4px 5px; }\n"
+    s = s + "tool-bar::more { color: var(--muted); border-radius: 6px; transition: background 120ms linear; }\n"
+    s = s + "tool-bar::more:hover { background: var(--hover); color: var(--ink); }\n"
+    s = s + "status-bar { background: var(--panel); border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; padding: 4px 12px 4px 12px; }\n"
+    s = s + "status-bar::section { color: var(--muted); border-left: 1px solid var(--line); padding: 0 10px 0 10px; }\n"
+    s = s + "dock-area { background: transparent; }\n"
+    s = s + "dock { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px 8px 10px; box-shadow: 0 1px 4px var(--shadow); }\n"
+    s = s + "dock::title { background: var(--panel); color: var(--ink); font-weight: 600; font-size: 13px; padding: 6px 10px 6px 12px; border-radius: 7px 7px 0 0; }\n"
+    s = s + "dock::button { color: var(--muted); border-radius: 5px; transition: background 120ms linear; }\n"
+    s = s + "dock::button:hover { background: var(--hover); color: var(--ink); }\n"
+    s = s + "dock::handle { background: transparent; transition: background 140ms ease-out; }\n"
+    s = s + "dock::handle:hover { background: var(--accent); }\n"
+    s = s + "dock::strip { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; transition: background 140ms ease-out; }\n"
+    s = s + "dock::strip:hover { background: var(--select); color: var(--ink); }\n"
+    s = s + "drawer { background: var(--bg); color: var(--ink); border-radius: 0 12px 12px 0; padding: 14px; box-shadow: 0 0 36px var(--shadow); }\n"
+    s = s + "drawer.right { border-radius: 12px 0 0 12px; }\n"
+    s = s + "drawer::scrim { background: var(--scrim); }\n"
+    s = s + "nav-rail { background: var(--panel); border-right: 1px solid var(--line); padding: 8px 6px 8px 6px; }\n"
+    s = s + "nav-rail::menu { color: var(--muted); border-radius: 10px; transition: background 120ms linear, color 120ms linear; }\n"
+    s = s + "nav-rail::menu:hover { background: var(--hover); color: var(--ink); }\n"
+    s = s + "nav-rail::item { color: var(--muted); font-size: 12px; border-radius: 10px; transition: background 140ms ease-out, color 140ms ease-out; }\n"
+    s = s + "nav-rail::item:hover { background: var(--hover); color: var(--ink); }\n"
+    s = s + "nav-rail::item:checked { color: var(--accent); font-weight: 600; }\n"
+    s = s + "nav-rail::indicator { background: var(--select); border-radius: 10px; }\n"
+    s = s + "carousel { background: var(--panel); border-radius: 10px; }\n"
+    s = s + "carousel::arrow { background: var(--bg); color: var(--ink); border-radius: 50%; box-shadow: 0 2px 8px var(--shadow); transition: background 140ms ease-out, color 140ms ease-out, transform 140ms ease-out; }\n"
+    s = s + "carousel::arrow:hover { background: var(--accent); color: var(--accent-ink); }\n"
+    s = s + "carousel::arrow:pressed { transform: scale(0.92); }\n"
+    s = s + "carousel::dot { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: background 160ms ease-out, width 160ms ease-out; }\n"
+    s = s + "carousel::dot:hover { background: var(--muted); }\n"
+    s = s + "carousel::dot:checked { background: var(--accent); width: 20px; }\n"
+    s = s + "@keyframes dct-pop { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: translateY(0) } }\n"
+    return s
+
+def dct_sheet(dark: bool = False) -> str:
+    """The style sheet of the containers, light or `dark` (load with
+    `dss_load`)."""
+    return _dct_tokens(dark) + _dct_rules()
+
+def dct_sheet_dark() -> str:
+    """The dark variant: the same rules over dark `:root` colours
+    (`dct_sheet(True)`, kept for older callers)."""
+    return dct_sheet(True)

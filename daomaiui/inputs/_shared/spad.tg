@@ -1,0 +1,8 @@
+from daomaiui.theme.style_sheet import DSS_BORDER_W, DSS_PADDING, dss_is_set, dss_px
+from daomaiui.core.context import Ui
+
+def _din_spad(ui: Ui, dflt: int) -> int:
+    """Left inset of the text: the style's padding-left + border, else `dflt`."""
+    if dss_is_set(DSS_PADDING + 3):
+        return dss_px(ui, DSS_PADDING + 3) + dss_px(ui, DSS_BORDER_W + 3)
+    return dflt

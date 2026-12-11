@@ -1,0 +1,51 @@
+from daomaiui.widgets._shared.hover_t import _dcl_hover_t
+from daomaiui.theme.style_sheet import dss_box_begin, dss_box_end, dss_color_or, dss_content_x, dss_content_y, dss_fit_h, dss_fit_w, dss_font_or, dss_state, dss_widget
+from daomaiui.render.paint import DUI_CAP_BUTT, dui_color_mix
+from daomaiui.text.labels import dui_label_text, dui_text_height, dui_text_width
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+def dcl_link(ui: Ui, text: str, visited: bool, cls: str = "") -> bool:
+    """A hyperlink: accent text (the visited colour when `visited`), an
+    underline while hovered or focused, the hand cursor. True on the frame it
+    is clicked (Enter or Space with focus too)."""
+    wid = ui.make_id(text)
+    label = dui_label_text(text)
+    font = ui.font_of(ui.style.font_button_pt, False)
+    # --- ONO-0451: type `link`; `:checked` is a visited link ---
+    sty = dss_widget(ui, "link", cls, text, wid, dss_state(ui, wid, visited))
+    if sty:
+        font = dss_font_or(ui, font)
+    tw = dui_text_width(label, font)
+    th = dui_text_height(font)
+    aw = tw
+    ah = th + ui.px(2)
+    if sty:
+        aw = dss_fit_w(ui, tw, tw)
+        ah = dss_fit_h(ui, th + ui.px(2), th + ui.px(2))
+    ui.allocate(aw, ah)
+    x = ui.ax
+    y = ui.ay
+    if sty:
+        dss_box_begin(ui, x, y, aw, ah)
+        x = dss_content_x()
+        y = dss_content_y()
+    # --- end ONO-0451 ---
+    ui.interact(wid, ui.ax, ui.ay, aw, ah, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hov = ui.last.hovered or ui.last.pressed
+    t1 = _dcl_hover_t(ui, wid, hov)
+    base = ui.style.col_accent
+    if visited:
+        base = ui.style.col_control
+    col = dui_color_mix(base, ui.style.col_accent_strong, t1)
+    if visited:
+        col = dui_color_mix(base, ui.style.col_control, t1)
+    if sty:
+        col = dss_color_or(col)      # ONO-0451
+    ui.paint_text(x, y, label, font, col)
+    if hov or ui.last.focused:
+        ui.paint_line(x * 256, (y + th) * 256 + 128, (x + tw) * 256, (y + th) * 256 + 128, 256, DUI_CAP_BUTT, col)
+    if sty:
+        dss_box_end(ui)              # ONO-0451
+    else:
+        ui.focus_ring()
+    return ui.last.clicked

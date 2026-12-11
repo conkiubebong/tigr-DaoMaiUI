@@ -1,0 +1,138 @@
+from daomaiui.kit._shared.t256 import _dk_t256
+from daomaiui.theme.style_sheet import DSS_HEIGHT, DSS_WIDTH, dss_box_begin, dss_box_end, dss_box_fx, dss_color_or, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_font_or, dss_size_or, dss_state, dss_widget
+from daomaiui.render.paint import dui_color_mix
+from daomaiui.text.labels import dui_label_text, dui_text_height, dui_text_width
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, DUI_SHADOW_KNOB, Ui
+
+# ----------------------------------------------------------------- toggles ---
+
+# --- ONO-0451: the switch drawn by the sheet: track `switch`, knob `switch::knob` ---
+def _dk_switch_sheet(ui: Ui, wid: int, label: str, cls: str, on: bool, sw: int, sh: int) -> bool:
+    text = dui_label_text(label)
+    font = dss_font_or(ui, ui.font)
+    ink = dss_color_or(ui.style.col_text)
+    tsw = dss_size_or(ui, DSS_WIDTH, sw)
+    tsh = dss_size_or(ui, DSS_HEIGHT, sh)
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    gap = ui.px(ui.style.spacing_pt)
+    w = tsw
+    if tw > 0:
+        w = tsw + gap + tw
+    rh = tsh
+    if tw > 0 and th > rh:
+        rh = th
+    ui.allocate(w, rh)
+    x = ui.ax
+    y = ui.ay
+    sy = y + (rh - tsh) // 2
+    dss_box_begin(ui, x, sy, tsw, tsh)
+    ui.interact(wid, x, y, w, rh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    value = on
+    if ui.last.clicked:
+        value = not on
+    a1 = ui.anim_id(wid, 1)
+    tp = ui.animate_bool(a1, value, ui.style.anim_fast_ms)
+    t = _dk_t256(tp)
+    cx = dss_content_x()
+    cy = dss_content_y()
+    cw = dss_content_w()
+    ch = dss_content_h()
+    kid = ui.anim_id(wid, 5)
+    kst = dss_state(ui, wid, value)
+    if dss_widget(ui, "switch::knob", cls, label, kid, kst):
+        kw = dss_size_or(ui, DSS_WIDTH, ch)
+        kh = dss_size_or(ui, DSS_HEIGHT, ch)
+        kx = cx * 256 + ((cw - kw) * 256 * t) // 256
+        ky = cy * 256 + (ch - kh) * 128
+        dss_box_fx(ui, kx, ky, kw * 256, kh * 256)
+        dss_box_end(ui)
+    else:
+        d = ch
+        kx2 = cx * 256 + ((cw - d) * 256 * t) // 256
+        ky2 = cy * 256
+        ui.paint_shadow_preset(kx2, ky2, d * 256, d * 256, d * 128, DUI_SHADOW_KNOB, True)
+        ui.paint_circle(kx2 + d * 128, ky2 + d * 128, d * 128, 0xFFFFFFFF)
+    dss_box_end(ui)
+    if tw > 0:
+        ui.paint_text(x + tsw + gap, y + (rh - th) // 2, text, font, ink)
+    chg = value != on
+    ui.last.set_changed(chg)
+    return value
+
+# --- end ONO-0451 ---
+
+
+def _dk_switch(ui: Ui, label: str, on: bool, sw: int, sh: int, cls: str) -> bool:
+    wid = ui.make_id(label)
+    # --- ONO-0451 ---
+    if dss_widget(ui, "switch", cls, label, wid, dss_state(ui, wid, on)):
+        return _dk_switch_sheet(ui, wid, label, cls, on, sw, sh)
+    # --- end ONO-0451 ---
+    text = dui_label_text(label)
+    font = ui.font
+    tw = dui_text_width(text, font)
+    th = dui_text_height(font)
+    gap = ui.px(ui.style.spacing_pt)
+    w = sw
+    if tw > 0:
+        w = sw + gap + tw
+    rh = sh
+    if tw > 0 and th > rh:
+        rh = th
+    ui.allocate(w, rh)
+    x = ui.ax
+    y = ui.ay
+    ui.interact(wid, x, y, w, rh, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    value = on
+    if ui.last.clicked:
+        value = not on
+    a1 = ui.anim_id(wid, 1)
+    tp = ui.animate_bool(a1, value, ui.style.anim_fast_ms)
+    t = _dk_t256(tp)
+    hov = ui.last.hovered
+    sy = y + (rh - sh) // 2
+    off_col = ui.style.col_border
+    if hov:
+        off_col = ui.style.col_field_border_hover
+    track = dui_color_mix(off_col, ui.style.col_accent, t)
+    ui.paint_rrect(x * 256, sy * 256, sw * 256, sh * 256, sh * 128, track)
+    d = sh - 4
+    kx = (x + 2) * 256 + ((sw - 4 - d) * 256 * t) // 256
+    ky = (sy + 2) * 256
+    ui.paint_shadow_preset(kx, ky, d * 256, d * 256, d * 128, DUI_SHADOW_KNOB, True)
+    ui.paint_circle(kx + d * 128, ky + d * 128, d * 128, 0xFFFFFFFF)
+    if tw > 0:
+        ui.paint_text(x + sw + gap, y + (rh - th) // 2, text, font, ui.style.col_text)
+    ui.focus_ring()
+    chg = value != on
+    ui.last.set_changed(chg)
+    return value
+
+# --- end ONO-0451 ---
+
+
+def dk_switch(ui: Ui, label: str, on: bool, cls: str = "") -> bool:
+    """An on/off switch (40 x 22): the knob slides and the track turns from
+    `line2` to the accent over `style.anim_fast_ms`. The visible part of
+    `label` is drawn to the right ("##id" for none). Pass the value, store
+    the result; `ui.last.changed` on the frame it flips. [ONO-0451] Sheet
+    type `switch` (the track, `:checked` while on, `color` / `font-size` of
+    the label), part `switch::knob` (its `width` / `height`, default the
+    track's content height)."""
+    sw = ui.px(ui.style.switch_w_pt)
+    sh = ui.px(ui.style.switch_h_pt)
+    return _dk_switch(ui, label, on, sw, sh, cls)
+
+def dk_switch_small(ui: Ui, label: str, on: bool, cls: str = "") -> bool:
+    """`dk_switch` at the small size (30 x 17). [ONO-0477] Under a sheet it
+    is `switch.small` (the class `small` is added to `cls`), so the sheet
+    can give it its own size."""
+    sw = ui.px(ui.style.switch_small_w_pt)
+    sh = ui.px(ui.style.switch_small_h_pt)
+    # --- ONO-0477: class `small` (a literal when `cls` is empty: no allocation per frame) ---
+    scls = "small"
+    if cls != "":
+        scls = cls + " small"
+    # --- end ONO-0477 ---
+    return _dk_switch(ui, label, on, sw, sh, scls)

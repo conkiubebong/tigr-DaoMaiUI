@@ -1,0 +1,13 @@
+from daomaiui.core.context import DUI_SHADOW_KNOB, Ui
+
+def _dcl_knob(ui: Ui, cx: int, cy: int, d: int, hov: bool, prs: bool):
+    """The slider knob centred on (cx, cy) (24.8), `d` pixels across."""
+    ui.paint_shadow_preset(cx - d * 128, cy - d * 128, d * 256, d * 256, d * 128, DUI_SHADOW_KNOB, True)
+    kcol = 0xFFFFFFFF
+    if prs:
+        kcol = ui.style.col_accent_light
+    ui.paint_circle(cx, cy, d * 128, kcol)
+    dot = ui.px(ui.style.slider_dot_pt) * 128
+    if hov or prs:
+        dot = dot + 64
+    ui.paint_circle(cx, cy, dot, ui.style.col_accent)

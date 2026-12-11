@@ -1,0 +1,413 @@
+from daomaiui.inputs._shared.btn_hit import _din_btn_hit
+from daomaiui.inputs._shared.cal_nav_paint import _din_cal_nav_paint
+from daomaiui.inputs._shared.part_box import _din_part_box
+from daomaiui.inputs._shared.part_color import _din_part_color
+from daomaiui.inputs._shared.pn import _din_pn
+from daomaiui.inputs._shared.restore_last import _din_restore_last
+from daomaiui.inputs._shared.row_h import _din_row_h
+from daomaiui.inputs._shared.sbegin import _din_sbegin
+from daomaiui.inputs._shared.sbox import _din_sbox
+from daomaiui.inputs._shared.send import _din_send
+from daomaiui.inputs._shared.sfont import _din_sfont
+from daomaiui.inputs._shared.spad import _din_spad
+from daomaiui.inputs.date_time import din_add_days, din_add_months, din_add_years, din_date, din_date_d, din_date_m, din_date_y, din_days_in_month, din_iso_week, din_month_name, din_weekday, din_weekday_short
+from daomaiui.inputs.line_edit import _DIN_MEM_CAL_CUR, _DIN_MEM_CAL_STAGE, _DIN_MEM_CAL_YM, _DIN_SLOT_BTN, _DIN_SLOT_PART
+from daomaiui.theme.style_sheet import DSS_ALT, DSS_CHECKED, DSS_COLOR, DSS_DISABLED, DSS_FOCUS, DSS_HOVER, DSS_TODAY, dss_box_end, dss_color, dss_content_h, dss_content_w, dss_content_x, dss_content_y, dss_is_set, dss_rule_count
+from daomaiui.render.paint import DUI_STROKE_INSIDE, dui_color_fade
+from daomaiui.text.labels import dui_hash_str, dui_text_height, dui_text_width
+from daomaiui.core.types import DUI_KEY_DOWN, DUI_KEY_END, DUI_KEY_ENTER, DUI_KEY_HOME, DUI_KEY_LEFT, DUI_KEY_PAGE_DOWN, DUI_KEY_PAGE_UP, DUI_KEY_RIGHT, DUI_KEY_SPACE, DUI_KEY_UP, DUI_MOD_CTRL, DUI_MOD_SHIFT
+from daomaiui.core.context import DUI_SENSE_CLICK, DUI_SENSE_FOCUS, DUI_SENSE_HOVER, Ui
+
+# -------------------------------------------------------------- calendar ---
+
+class DinCalOpts:
+    """Options of `din_calendar` (and of a date edit's popup calendar)."""
+
+    today: int               # the current date, from the application (0: none)
+    week_start: int          # DIN_MONDAY (default) or DIN_SUNDAY
+    week_numbers: bool       # ISO week numbers in a first column
+    lo: int                  # earliest selectable date (0: none)
+    hi: int                  # latest selectable date (0: none)
+    disabled: list[int]      # dates that cannot be selected
+    disable_weekends: bool
+    range_mode: bool         # two picks select range_a .. range_b
+    range_a: int             # in/out: the range (0: none)
+    range_b: int
+
+    picked: bool             # out: a day was clicked or chosen with Enter/Space
+    changed: bool            # out
+    focused: bool            # out
+    shown: int               # out: first day of the month shown
+    wid: int                 # out: the widget id
+    grid_x: int              # out: geometry of the last frame, pixels (hit tests,
+    grid_y: int              #   tooltips, tests): the day grid's corner,
+    cell: int                #   a day cell's size,
+    head_y: int              #   the header row's top and height,
+    head_h: int
+    left_x: int              #   the left edge of the first header button
+    right_x: int             #   and the right edge of the last one
+
+    def __init__(self):
+        self.today = 0
+        self.week_start = 0
+        self.week_numbers = False
+        self.lo = 0
+        self.hi = 0
+        self.disabled = []
+        self.disable_weekends = False
+        self.range_mode = False
+        self.range_a = 0
+        self.range_b = 0
+        self.picked = False
+        self.changed = False
+        self.focused = False
+        self.shown = 0
+        self.wid = 0
+        self.grid_x = 0
+        self.grid_y = 0
+        self.cell = 0
+        self.head_y = 0
+        self.head_h = 0
+        self.left_x = 0
+        self.right_x = 0
+
+def din_cal_day_enabled(o: DinCalOpts, dt: int) -> bool:
+    """Whether `dt` can be selected under `o`'s limits."""
+    if o.lo != 0 and dt < o.lo:
+        return False
+    if o.hi != 0 and dt > o.hi:
+        return False
+    if o.disable_weekends and din_weekday(dt) >= 5:
+        return False
+    for d in o.disabled:
+        if d == dt:
+            return False
+    return True
+
+def din_cal_grid_start(year: int, month: int, week_start: int) -> int:
+    """The first date of the 6 x 7 grid that shows `month`."""
+    first = din_date(year, month, 1)
+    off = ((din_weekday(first) - week_start) % 7 + 7) % 7
+    return din_add_days(first, 0 - off)
+
+def _din_cal_pick(ui: Ui, wid: int, o: DinCalOpts, d: int) -> bool:
+    """Select `d` (range mode: as the next end of the range)."""
+    if not din_cal_day_enabled(o, d):
+        return False
+    o.picked = True
+    if o.range_mode:
+        stage = ui.mem_get(wid, _DIN_MEM_CAL_STAGE, 0)
+        if stage == 0 or o.range_a == 0:
+            o.range_a = d
+            o.range_b = 0
+            ui.mem_set(wid, _DIN_MEM_CAL_STAGE, 1)
+        else:
+            if d < o.range_a:
+                o.range_b = o.range_a
+                o.range_a = d
+            else:
+                o.range_b = d
+            ui.mem_set(wid, _DIN_MEM_CAL_STAGE, 0)
+    return True
+
+def din_calendar(ui: Ui, label: str, date: int, o: DinCalOpts, cls: str = "") -> int:
+    """A month calendar (QCalendarWidget): `day = din_calendar(ui, "##c",
+    day, o)`. A header with the month and buttons for the previous / next
+    month and year, a weekday row (from `o.week_start`), a 6 x 7 grid of
+    days with `o.today` marked, the selected day filled, days outside
+    `o.lo .. o.hi`, in `o.disabled` or (with `o.disable_weekends`) on a
+    weekend faded and not selectable, optional ISO week numbers.
+
+    Mouse: click a day (one of a neighbouring month too). Keyboard while
+    focused: arrows move a cursor by a day or a week, PageUp/PageDown by a
+    month (with Ctrl or Shift by a year), Home/End to the month's first /
+    last day, Enter or Space selects. With `o.range_mode` two picks set
+    `o.range_a .. o.range_b` (shown as a band). `o.picked` is True on the
+    frame a day was chosen; the returned date is the last day picked."""
+    wid = ui.make_id(label)
+    o.wid = wid
+    # --- ONO-0452: the sheet (type `calendar`) ---
+    sty = _din_sbegin(ui, "calendar", cls, label, wid, 0)
+    psty = sty or dss_rule_count() > 0   # parts apply even when the widget's own box has no rule
+    saved_font = ui.font
+    ccol = ui.style.col_text
+    if sty:
+        ccol = dss_color(ui)
+        saved_font = _din_sfont(ui)
+    font = ui.font
+    th = dui_text_height(font)
+    sf = ui.font_of(ui.style.font_small_pt, False)
+    sth = dui_text_height(sf)
+    cell = dui_text_width("00", font) + ui.px(12)
+    if cell < ui.px(30):
+        cell = ui.px(30)
+    wn_w = 0
+    if o.week_numbers:
+        wn_w = cell
+    head_h = _din_row_h(ui)
+    wd_h = sth + ui.px(8)
+    pad = ui.px(4)
+    if sty:
+        pad = _din_spad(ui, pad)
+    w = wn_w + 7 * cell + 2 * pad
+    h = head_h + wd_h + 6 * cell + 2 * pad
+    ui.allocate(w, h)
+    x = ui.ax
+    y = ui.ay
+    _din_sbox(ui, sty, x, y, w, h)
+    gx = x + pad + wn_w
+    gy = y + pad + head_h + wd_h
+    ui.interact(wid, gx, gy, 7 * cell, 6 * cell, DUI_SENSE_HOVER | DUI_SENSE_CLICK | DUI_SENSE_FOCUS)
+    hovered = ui.last.hovered
+    pressed = ui.last.pressed
+    clicked = ui.last.clicked
+    focused = ui.last.focused
+    enabled = ui.last.enabled
+    o.picked = False
+    base = date
+    if base == 0:
+        base = o.today
+    if base == 0:
+        base = 20000101
+    ym = ui.mem_get(wid, _DIN_MEM_CAL_YM, 0)
+    if ym == 0:
+        ym = din_date_y(base) * 100 + din_date_m(base)
+    cur = ui.mem_get(wid, _DIN_MEM_CAL_CUR, 0)
+    if cur == 0 or not focused:
+        cur = base
+        if din_date_y(cur) * 100 + din_date_m(cur) != ym:
+            cur = din_date(ym // 100, ym % 100, 1)
+    result = date
+    # navigation buttons
+    bw = head_h
+    by = y + pad
+    py_id = dui_hash_str(wid, "##py")
+    pm_id = dui_hash_str(wid, "##pm")
+    nm_id = dui_hash_str(wid, "##nm")
+    ny_id = dui_hash_str(wid, "##ny")
+    f_py = _din_btn_hit(ui, py_id, x + pad, by, bw, head_h)
+    f_pm = _din_btn_hit(ui, pm_id, x + pad + bw, by, bw, head_h)
+    f_nm = _din_btn_hit(ui, nm_id, x + w - pad - 2 * bw, by, bw, head_h)
+    f_ny = _din_btn_hit(ui, ny_id, x + w - pad - bw, by, bw, head_h)
+    nav = 0
+    if (f_py & 1) != 0:
+        nav = -12
+    if (f_pm & 1) != 0:
+        nav = -1
+    if (f_nm & 1) != 0:
+        nav = 1
+    if (f_ny & 1) != 0:
+        nav = 12
+    if nav != 0:
+        first = din_add_months(din_date(ym // 100, ym % 100, 1), nav)
+        ym = din_date_y(first) * 100 + din_date_m(first)
+        cur = din_add_months(cur, nav)
+        ui.request_repaint(0)
+    # keyboard (Enter / Space also "click" a focused widget: not a pointer pick)
+    key_act = False
+    if focused:
+        i = 0
+        n = len(ui.key_ev)
+        while i < n:
+            kind = ui.key_ev[i]
+            a = ui.key_ev[i + 1]
+            b = ui.key_ev[i + 2]
+            if kind == 1:
+                big = (b & DUI_MOD_CTRL) != 0 or (b & DUI_MOD_SHIFT) != 0
+                if a == DUI_KEY_LEFT:
+                    cur = din_add_days(cur, -1)
+                elif a == DUI_KEY_RIGHT:
+                    cur = din_add_days(cur, 1)
+                elif a == DUI_KEY_UP:
+                    cur = din_add_days(cur, -7)
+                elif a == DUI_KEY_DOWN:
+                    cur = din_add_days(cur, 7)
+                elif a == DUI_KEY_PAGE_UP:
+                    if big:
+                        cur = din_add_years(cur, -1)
+                    else:
+                        cur = din_add_months(cur, -1)
+                elif a == DUI_KEY_PAGE_DOWN:
+                    if big:
+                        cur = din_add_years(cur, 1)
+                    else:
+                        cur = din_add_months(cur, 1)
+                elif a == DUI_KEY_HOME:
+                    cur = din_date(din_date_y(cur), din_date_m(cur), 1)
+                elif a == DUI_KEY_END:
+                    cur = din_date(din_date_y(cur), din_date_m(cur), din_days_in_month(din_date_y(cur), din_date_m(cur)))
+                elif a == DUI_KEY_ENTER or a == DUI_KEY_SPACE:
+                    key_act = True
+                    if _din_cal_pick(ui, wid, o, cur):
+                        result = cur
+                ym = din_date_y(cur) * 100 + din_date_m(cur)
+            i += 3
+    # the grid
+    start = din_cal_grid_start(ym // 100, ym % 100, o.week_start)
+    hov = -1
+    if hovered and enabled:
+        hx = ui.pointer_x - gx
+        hy = ui.pointer_y - gy
+        if hx >= 0 and hy >= 0 and hx < 7 * cell and hy < 6 * cell:
+            hov = (hy // cell) * 7 + hx // cell
+    if clicked and hov >= 0 and not key_act:
+        d = din_add_days(start, hov)
+        if _din_cal_pick(ui, wid, o, d):
+            result = d
+            cur = d
+            if din_date_y(d) * 100 + din_date_m(d) != ym:
+                ym = din_date_y(d) * 100 + din_date_m(d)
+                start = din_cal_grid_start(ym // 100, ym % 100, o.week_start)
+    ui.mem_set(wid, _DIN_MEM_CAL_YM, ym)
+    ui.mem_set(wid, _DIN_MEM_CAL_CUR, cur)
+    o.shown = ym * 100 + 1
+    o.focused = focused
+    o.grid_x = gx
+    o.grid_y = gy
+    o.cell = cell
+    o.head_y = by
+    o.head_h = head_h
+    o.left_x = x + pad
+    o.right_x = x + w - pad
+    o.changed = result != date or (o.picked and o.range_mode)
+    if o.changed:
+        ui.request_repaint(0)
+    # paint: card, header, weekday row
+    r = ui.px(ui.style.radius_pt) * 256
+    head_col = ccol
+    dim = ui.style.col_text_dim
+    band_col = ui.style.col_select
+    if psty:
+        # --- ONO-0452: parts ---
+        head_col = _din_part_color(ui, "calendar::header", cls, label, wid, _DIN_SLOT_PART, 0, False, head_col)
+        dim = _din_part_color(ui, "calendar::weekday", cls, label, wid, _DIN_SLOT_PART + 1, 0, False, dim)
+        band_col = _din_part_color(ui, "calendar::range", cls, label, wid, _DIN_SLOT_PART + 2, 0, True, band_col)
+    if not sty:
+        ui.paint_rrect(x * 256, y * 256, w * 256, h * 256, r, ui.style.col_field)
+        bc = ui.style.col_border
+        if focused:
+            bc = ui.style.col_accent
+        ui.paint_stroke(x * 256, y * 256, w * 256, h * 256, r, 256, DUI_STROKE_INSIDE, bc)
+    title = din_month_name(ym % 100) + " " + str(ym // 100)
+    tw = dui_text_width(title, font)
+    ui.paint_text(x + (w - tw) // 2, by + (head_h - th) // 2, title, font, head_col)
+    npart = _din_pn(psty, "calendar::nav")
+    _din_cal_nav_paint(ui, x + pad, by, bw, head_h, f_py, True, True, npart, cls, label, wid, _DIN_SLOT_BTN)
+    _din_cal_nav_paint(ui, x + pad + bw, by, bw, head_h, f_pm, True, False, npart, cls, label, wid, _DIN_SLOT_BTN + 1)
+    _din_cal_nav_paint(ui, x + w - pad - 2 * bw, by, bw, head_h, f_nm, False, False, npart, cls, label, wid, _DIN_SLOT_BTN + 2)
+    _din_cal_nav_paint(ui, x + w - pad - bw, by, bw, head_h, f_ny, False, True, npart, cls, label, wid, _DIN_SLOT_BTN + 3)
+    wy = y + pad + head_h + (wd_h - sth) // 2
+    k = 0
+    while k < 7:
+        wdn = din_weekday_short(o.week_start + k)
+        ww = dui_text_width(wdn, sf)
+        ui.paint_text(gx + k * cell + (cell - ww) // 2, wy, wdn, sf, dim)
+        k += 1
+    if o.week_numbers:
+        ww2 = dui_text_width("Wk", sf)
+        ui.paint_text(x + pad + (wn_w - ww2) // 2, wy, "Wk", sf, dim)
+    lc = ui.style.col_line
+    if not sty:
+        ui.paint_rrect((x + pad) * 256, (gy - ui.px(2)) * 256, (w - 2 * pad) * 256, 256, 0, lc)
+    # days
+    ra = o.range_a
+    rb = o.range_b
+    if o.range_mode and ra != 0 and rb == 0 and hov >= 0 and ui.mem_get(wid, _DIN_MEM_CAL_STAGE, 0) == 1:
+        # preview of the range under the pointer
+        hd = din_add_days(start, hov)
+        if hd < ra:
+            rb = ra
+            ra = hd
+        else:
+            rb = hd
+    inset = ui.px(2)
+    rad = ((cell - 2 * inset) * 256) // 2
+    k = 0
+    while k < 42:
+        d = din_add_days(start, k)
+        row = k // 7
+        col = k % 7
+        cx = gx + col * cell
+        cy = gy + row * cell
+        in_month = din_date_y(d) * 100 + din_date_m(d) == ym
+        ok_day = din_cal_day_enabled(o, d)
+        sel = (not o.range_mode) and d == date
+        in_range = o.range_mode and ra != 0 and rb != 0 and d >= ra and d <= rb
+        is_end = o.range_mode and (d == ra or d == rb) and d != 0
+        if in_range:
+            ui.paint_rrect(cx * 256, (cy + inset) * 256, cell * 256, (cell - 2 * inset) * 256, 0, band_col)
+        if psty:
+            # --- ONO-0452: the day is the part `calendar::day` ---
+            dst = 0
+            if k == hov and ok_day:
+                dst = DSS_HOVER
+            if sel or is_end:
+                dst = dst | DSS_CHECKED
+            if not in_month:
+                dst = dst | DSS_ALT
+            if not ok_day:
+                dst = dst | DSS_DISABLED
+            if focused and d == cur:
+                dst = dst | DSS_FOCUS
+            if d == o.today:
+                dst = dst | DSS_TODAY
+            if _din_part_box(ui, "calendar::day", cls, label, wid, _DIN_SLOT_PART + 3 + k, dst, cx + inset, cy + inset, cell - 2 * inset, cell - 2 * inset):
+                dcol = dss_color(ui)
+                if not dss_is_set(DSS_COLOR):
+                    dcol = ccol
+                    if sel or is_end:
+                        dcol = ui.style.col_on_accent
+                    elif not in_month:
+                        dcol = dim
+                ds2 = str(din_date_d(d))
+                dw3 = dui_text_width(ds2, font)
+                ui.paint_text(dss_content_x() + (dss_content_w() - dw3) // 2, dss_content_y() + (dss_content_h() - th) // 2, ds2, font, dcol)
+                dss_box_end(ui)
+                if col == 0 and o.week_numbers:
+                    thu2 = din_add_days(d, ((3 - o.week_start) % 7 + 7) % 7)
+                    wn2 = str(din_iso_week(thu2))
+                    wnw2 = dui_text_width(wn2, sf)
+                    ui.paint_text(x + pad + (wn_w - wnw2) // 2, cy + (cell - sth) // 2, wn2, sf, dim)
+                k += 1
+                continue
+        if k == hov and ok_day and not sel and not is_end:
+            ui.paint_rrect((cx + inset) * 256, (cy + inset) * 256, (cell - 2 * inset) * 256, (cell - 2 * inset) * 256, rad, ui.style.col_widget_hover)
+        tcol = ui.style.col_text
+        if sel or is_end:
+            fill = ui.style.col_accent
+            ui.paint_rrect((cx + inset) * 256, (cy + inset) * 256, (cell - 2 * inset) * 256, (cell - 2 * inset) * 256, rad, fill)
+            tcol = ui.style.col_on_accent
+        elif not in_month:
+            tcol = dim
+        if not ok_day:
+            tcol = dui_color_fade(dim, 300)
+        if d == o.today:
+            tc = ui.style.col_accent
+            if sel or is_end:
+                tc = ui.style.col_on_accent
+            ui.paint_stroke((cx + inset) * 256, (cy + inset) * 256, (cell - 2 * inset) * 256, (cell - 2 * inset) * 256, rad, 384, DUI_STROKE_INSIDE, tc)
+        if focused and d == cur:
+            ui.paint_stroke((cx + 1) * 256, (cy + 1) * 256, (cell - 2) * 256, (cell - 2) * 256, rad, 256, DUI_STROKE_INSIDE, ui.style.col_focus)
+        ds = str(din_date_d(d))
+        dw2 = dui_text_width(ds, font)
+        ui.paint_text(cx + (cell - dw2) // 2, cy + (cell - th) // 2, ds, font, tcol)
+        if not ok_day and in_month:
+            # struck through, so it reads as unavailable without colour
+            ly = cy + cell // 2
+            ui.paint_rrect((cx + (cell - dw2) // 2 - 1) * 256, ly * 256, (dw2 + 2) * 256, 256, 0, tcol)
+        if col == 0 and o.week_numbers:
+            thu = din_add_days(d, ((3 - o.week_start) % 7 + 7) % 7)
+            wn = str(din_iso_week(thu))
+            wnw = dui_text_width(wn, sf)
+            ui.paint_text(x + pad + (wn_w - wnw) // 2, cy + (cell - sth) // 2, wn, sf, dim)
+        k += 1
+    _din_restore_last(ui, wid, gx, gy, 7 * cell, 6 * cell, hovered, pressed, clicked, focused, enabled)
+    _din_send(ui, sty)
+    ui.font = saved_font
+    ui.last.reset(wid, x, y, w, h)
+    if not enabled:
+        ui.last.set_enabled(False)
+    else:
+        ui.last.set_state(hovered, pressed, clicked, focused)
+    ui.last.set_changed(o.changed)
+    return result

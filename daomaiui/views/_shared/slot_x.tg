@@ -1,0 +1,8 @@
+from daomaiui.views._shared.sticky import _dvw_sticky
+from daomaiui.views.model import DvwView
+
+def _dvw_slot_x(v: DvwView, k: int) -> int:
+    """Screen x of visual slot k."""
+    if k == 0 and _dvw_sticky(v):
+        return v.bx + v.c_x[0]
+    return v.bx + v.c_x[k] - v.scroll_x

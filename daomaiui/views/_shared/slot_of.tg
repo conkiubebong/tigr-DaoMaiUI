@@ -1,0 +1,10 @@
+from daomaiui.views.model import DvwView
+
+def _dvw_slot_of(v: DvwView, col: int) -> int:
+    k = 0
+    n = len(v.c_log)
+    while k < n:
+        if v.c_log[k] == col:
+            return k
+        k += 1
+    return -1

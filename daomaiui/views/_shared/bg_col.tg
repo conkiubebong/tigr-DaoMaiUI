@@ -1,0 +1,4 @@
+from daomaiui.core.context import Ui
+
+def _dvw_bg_col(ui: Ui) -> int:
+    return ui.style.col_field
