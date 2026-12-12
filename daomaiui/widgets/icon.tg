@@ -11,7 +11,7 @@ def dcl_icon(ui: Ui, kind: int, cx: int, cy: int, size: int, color: int):
     DK_ICON_* below 20, the DCL_ICON_* below."""
     h = size // 2
     sw = size // 12 + 64
-    if kind < 20:
+    if kind < 20 or kind >= 0xE000:
         dk_icon(ui, kind, cx, cy, size, color)
     elif kind == DCL_ICON_STAR:
         _dcl_star(ui, cx, cy, (h * 11) // 10, color, color)

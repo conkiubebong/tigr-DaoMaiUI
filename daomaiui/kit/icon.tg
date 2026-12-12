@@ -1,12 +1,21 @@
 from daomaiui.kit.constants import DK_ICON_CHECK, DK_ICON_CHEVRON, DK_ICON_CLOSE, DK_ICON_COPY, DK_ICON_GEAR, DK_ICON_INFO, DK_ICON_MINUS, DK_ICON_PIN, DK_ICON_PLUS, DK_ICON_SEARCH, DK_ICON_TRASH
+from daomaiui.kit.icon_font import dui_icon_font_loaded, dui_icon_resolve_cp, dui_icon_glyph_fx
 from daomaiui.render.paint import DUI_CAP_BUTT, DUI_CAP_ROUND, DUI_STROKE_INSIDE
 from daomaiui.core.context import Ui
 
 # -------------------------------------------------------------------- icons ---
 
 def dk_icon(ui: Ui, kind: int, cx: int, cy: int, size: int, color: int):
-    """A painted stand-in for an icon-font glyph centred on (cx, cy), `size`
-    across, all 24.8; strokes of the icon font's weight."""
+    """An icon centred on (cx, cy), `size` across, all 24.8. When an icon font
+    is loaded (`dui_icon_font_load`), a `DK_ICON_*` id with a Lucide equivalent
+    and any raw Lucide code point (>= 0xE000) is drawn as a real glyph; the
+    hand-painted stand-ins below are the fallback (and still used for ids with
+    no Lucide equivalent, e.g. DK_ICON_INFO)."""
+    if dui_icon_font_loaded():
+        cp = dui_icon_resolve_cp(kind)
+        if cp >= 0xE000:
+            dui_icon_glyph_fx(ui, cp, cx, cy, size, color)
+            return
     h = size // 2
     sw = size // 12 + 64
     if kind == DK_ICON_PLUS:

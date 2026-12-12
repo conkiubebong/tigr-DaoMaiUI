@@ -1,0 +1,65 @@
+# [ONO-0540] PNG decode path -> UiImages. Decodes a small PNG fixture through
+# the tigr-image module and registers it in a kit image store, then checks the
+# dimensions and that the pixels are not empty. No brand assets: the fixture is
+# a plain 8x8 gradient under tests/fixtures/ (not packed into the module).
+#
+# Build/run (from the repo root, with the dependency repos checked out beside
+# it; see README "Test"):
+#   daomai run --path . --path ../tigr-image --path ../tigr-checksums \
+#     --path ../tigr-deflate --path ../tigr-bytesutil \
+#     --path ../tigr-bytesutil/bytes_utils/exports tests/test_png_image.tg
+
+from daomaiui.render.images import UiImages
+from daomaiui.render.images_png import dui_image_load_png, dui_image_load_png_bytes
+import fs as test_fs
+
+
+def check_i(label: str, got: int, want: int):
+    assert got == want, label + " got " + str(got) + " want " + str(want)
+    print(label + ": OK (" + str(got) + ")")
+
+
+def check_b(label: str, got: bool):
+    assert got, label
+    print(label + ": OK")
+
+
+def main():
+    print("-- png decode -> UiImages")
+    images = UiImages()
+    iid = dui_image_load_png(images, "tests/fixtures/dui_png8.png")
+    check_b("image registered (id >= 1)", iid >= 1)
+    check_i("width", images.width(iid), 8)
+    check_i("height", images.height(iid), 8)
+    nonzero = 0
+    opaque = 0
+    y = 0
+    while y < 8:
+        x = 0
+        while x < 8:
+            p = images.pixel(iid, x, y)
+            if p != 0:
+                nonzero += 1
+            if ((p >> 24) & 255) == 255:
+                opaque += 1
+            x += 1
+        y += 1
+    check_i("all 64 pixels non-empty", nonzero, 64)
+    check_i("all 64 pixels opaque (alpha 255)", opaque, 64)
+
+    # The bytes path registers the same image from raw file bytes.
+    raw = test_fs.read_bytes("tests/fixtures/dui_png8.png")
+    jid = dui_image_load_png_bytes(images, raw)
+    check_b("bytes path registered (id >= 1)", jid >= 1)
+    check_i("bytes path width", images.width(jid), 8)
+    check_i("bytes path height", images.height(jid), 8)
+
+    # A corrupt buffer fails cleanly (id 0), no trap.
+    bad: list[int] = [137, 80, 78, 71, 0, 0, 0]
+    kid = dui_image_load_png_bytes(images, bad)
+    check_i("corrupt bytes -> id 0", kid, 0)
+
+    print("ALL CHECKS PASSED")
+
+
+main()

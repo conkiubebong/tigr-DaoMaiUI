@@ -1,0 +1,66 @@
+# [ONO-0540] PNG decode path feeding `UiImages`. Decodes a PNG through the
+# `tigr-image` module (package `image`) and registers the RGBA pixels in a
+# kit image store, so the result draws with `ui.paint_image` /
+# `paint_image_ex`. This module is the ONLY place that depends on `tigr-image`;
+# a build that never imports it does not need the dependency.
+#
+#   images = UiImages()
+#   icon = dui_image_load_png(images, "logo.png")   # id >= 1, or 0 on failure
+#   ui.paint_image(icon, x * 256, y * 256, w * 256, h * 256, 0, 0xFFFFFFFF, 1)
+#
+# Pixel format: the store holds 0xAARRGGBB, straight alpha, row-major (the
+# `UiFramebuffer.pix` layout). `tigr-image` reports channels at the file's
+# sample depth (8 or 16 bits); 16-bit samples are reduced to 8 bits here.
+
+from image import decode_png, decode_png_file, PngImage
+from daomaiui.render.images import UiImages
+
+
+def _dui_png_to_rgba(img: PngImage) -> list[int]:
+    """Convert a decoded `PngImage` to a 0xAARRGGBB pixel list (empty when the
+    image failed to decode)."""
+    px: list[int] = []
+    w = img.width
+    h = img.height
+    if img.error != 0 or w <= 0 or h <= 0:
+        return px
+    shift = 0
+    if img.sample_depth == 16:
+        shift = 8
+    y = 0
+    while y < h:
+        x = 0
+        while x < w:
+            r = img.pixel_r(x, y) >> shift
+            g = img.pixel_g(x, y) >> shift
+            b = img.pixel_b(x, y) >> shift
+            a = img.pixel_a(x, y) >> shift
+            px.append((a << 24) | (r << 16) | (g << 8) | b)
+            x += 1
+        y += 1
+    return px
+
+
+def dui_image_register_png(images: UiImages, img: PngImage) -> int:
+    """Register an already-decoded `PngImage` into `images` and return its id
+    (>= 1), or 0 when the image is empty or failed to decode."""
+    if img.error != 0 or img.width <= 0 or img.height <= 0:
+        return 0
+    px = _dui_png_to_rgba(img)
+    if len(px) == 0:
+        return 0
+    return images.register(img.width, img.height, px)
+
+
+def dui_image_load_png_bytes(images: UiImages, data: list[int]) -> int:
+    """Decode PNG bytes and register them in `images`; returns the image id
+    (>= 1) or 0 on failure."""
+    img = decode_png(data)
+    return dui_image_register_png(images, img)
+
+
+def dui_image_load_png(images: UiImages, path: str) -> int:
+    """Read and decode a PNG file and register it in `images`; returns the
+    image id (>= 1) or 0 on failure."""
+    img = decode_png_file(path)
+    return dui_image_register_png(images, img)

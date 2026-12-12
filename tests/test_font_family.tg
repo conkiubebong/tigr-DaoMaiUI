@@ -1,0 +1,105 @@
+# [ONO-0540] Multi-font family / fallback-chain test. Builds a family from two
+# faces with disjoint coverage -- a hand-made test font (Latin A/B/C, no icons)
+# and the Lucide icon font (PUA icons, no Latin) -- and checks that:
+#   (a) a glyph the first face lacks is taken from the next face in the chain;
+#   (b) an icon code point in the chain resolves to the icon font and draws ink;
+#   (c) the measured width equals the sum of the per-code-point chosen faces.
+#
+# Build/run from the repo root:
+#   daomai run --path . tests/test_font_family.tg
+
+from daomaiui.text.font_registry import dui_fonts_load_bytes, dui_fonts_load_file, dui_font_family, dui_font_family_add, dui_font_family_at, dui_font_family_len, dui_font_family_pick, dui_font_family_by_name, dui_font_family_handle, dui_fonts_text_advance, dui_fonts_ascent, dui_fonts_descent, dui_fonts_draw_text
+from daomaiui.text.labels import dui_font_handle, dui_text_width, dui_text_height
+from tests.demo.test_font import dui_ttf_test_font_bytes
+
+_SETTINGS = 0xE158          # a Lucide icon the test font does not have
+_HIRAGANA = 0x3042          # a code point NEITHER face has
+
+
+def check_i(label: str, got: int, want: int):
+    assert got == want, label + " got " + str(got) + " want " + str(want)
+    print(label + ": OK (" + str(got) + ")")
+
+
+def check_b(label: str, got: bool):
+    assert got, label
+    print(label + ": OK")
+
+
+def _ink(pix: list[int], w: int, h: int, bg: int) -> int:
+    c = 0
+    i = 0
+    n = w * h
+    while i < n:
+        if pix[i] != bg:
+            c += 1
+        i += 1
+    return c
+
+
+def _draw_ink(handle: int, s: str) -> int:
+    w = 64
+    h = 64
+    bg = 0xFF000000
+    pix: list[int] = []
+    pix.resize(w * h)
+    pix.fill(bg)
+    dui_fonts_draw_text(pix, w, h, 0, 0, w, h, 2, 2, s, handle, 0xFFFFFFFF)
+    return _ink(pix, w, h, bg)
+
+
+def main():
+    print("-- predefined families")
+    check_i("Proportional is family 1", dui_font_family_by_name("Proportional"), 1)
+    check_i("Monospace is family 2", dui_font_family_by_name("Monospace"), 2)
+    check_i("Icon is family 3", dui_font_family_by_name("Icon"), 3)
+
+    print("-- build a chain [testfont, lucide]")
+    fa = dui_fonts_load_bytes(dui_ttf_test_font_bytes())
+    fb = dui_fonts_load_file("daomaiui/resources/lucide.ttf")
+    check_b("test font registered", fa >= 1)
+    check_b("lucide registered", fb >= 1)
+    fam = dui_font_family("TestChain")
+    check_b("family add A", dui_font_family_add(fam, fa))
+    check_b("family add B", dui_font_family_add(fam, fb))
+    check_i("chain length", dui_font_family_len(fam), 2)
+    check_i("chain[0] == A", dui_font_family_at(fam, 0), fa)
+    check_i("chain[1] == B", dui_font_family_at(fam, 1), fb)
+
+    print("-- (a) per-code-point fallback picks the right face")
+    check_i("'A' -> face A (A has it)", dui_font_family_pick(fam, 65), fa)
+    check_i("settings icon -> face B (A lacks it)", dui_font_family_pick(fam, _SETTINGS), fb)
+    check_i("code point neither has -> first face", dui_font_family_pick(fam, _HIRAGANA), fa)
+
+    print("-- (c) width matches the face chosen per code point")
+    S = 32
+    hfam = dui_font_family_handle(fam, S)
+    ha = dui_font_handle(fa, S)
+    hb = dui_font_handle(fb, S)
+    got = dui_fonts_text_advance("A" + chr(_SETTINGS), hfam)
+    want = dui_text_width("A", ha) + dui_text_width(chr(_SETTINGS), hb)
+    check_i("width('A'+settings) via family", got, want)
+    # The line box holds the taller of the two faces.
+    fam_asc = dui_fonts_ascent(hfam)
+    a_asc = dui_fonts_ascent(ha)
+    b_asc = dui_fonts_ascent(hb)
+    exp_asc = a_asc
+    if b_asc > exp_asc:
+        exp_asc = b_asc
+    check_i("family ascent == max(face ascents)", fam_asc, exp_asc)
+
+    print("-- (b) icon glyph resolves from the icon font in the chain")
+    ink_icon = _draw_ink(hfam, chr(_SETTINGS))
+    check_b("settings via family draws ink (ink=" + str(ink_icon) + ")", ink_icon >= 40)
+    ink_b = _draw_ink(hb, chr(_SETTINGS))
+    check_i("family icon ink == icon-face ink (same face chosen)", ink_icon, ink_b)
+    ink_latin = _draw_ink(hfam, "A")
+    check_b("Latin 'A' via family draws ink (ink=" + str(ink_latin) + ")", ink_latin >= 10)
+
+    print("-- no regression: a plain face handle still measures")
+    check_b("face handle width('ABC') > 0", dui_text_width("ABC", ha) > 0)
+
+    print("ALL CHECKS PASSED")
+
+
+main()

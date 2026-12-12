@@ -13,12 +13,19 @@ Install with `daomai install tigr-daomaiui`. Imports: `daomaiui` and its subpack
 | Lay out widgets and collect per-frame input and draw commands | `Ui`, `UiInput`, `dct_row_begin`, `dct_row_end` | `daomaiui/core/context.tg`, `daomaiui/core/types.tg`, `daomaiui/containers/row.tg` |
 | Build buttons, line editors, message dialogs and tables | `dcl_push_button`, `din_line_edit`, `ddl_message`, `dvw_table_begin` | `daomaiui/widgets/push_button.tg`, `daomaiui/inputs/line_edit.tg`, `daomaiui/dialogs/message.tg`, `daomaiui/views/table.tg` |
 | Rasterize drawing commands into a framebuffer or present them in a Win32 window | `UiFramebuffer`, `dui_render`, `dui_render_region`, `UiWindow` | `daomaiui/render/raster.tg`, `daomaiui/platform/win32.tg` |
+| Load fonts into named families with a per-code-point fallback chain, and draw icon-font (Lucide) glyphs | `dui_font_family`, `dui_font_family_add`, `dui_icon_font_load`, `dui_icon_name`, `dui_lucide_cp` | `daomaiui/text/font_registry.tg`, `daomaiui/kit/icon_font.tg`, `daomaiui/kit/icons_lucide.tg` |
+| Decode a PNG (via `tigr-image`) into a kit image store | `dui_image_load_png`, `dui_image_load_png_bytes` | `daomaiui/render/images_png.tg` |
 
 The core sample and fixture are headless on Windows x64 and Linux x64. The Win32 window backend uses Windows system APIs.
 
 ## Source ownership
 
 - `daomaiui/__init__.tg`
+- `daomaiui/kit/icon_font.tg`
+- `daomaiui/kit/icons_lucide.tg`
+- `daomaiui/render/images_png.tg`
+- `daomaiui/resources/lucide.ttf` (Lucide icon font, ISC; `daomaiui/resources/LICENSE-lucide`)
+- `daomaiui/resources/fonts/README.md` (bundled fonts + drop-in slots; see Dependencies note)
 - `daomaiui/containers/align.tg`
 - `daomaiui/containers/carousel.tg`
 - `daomaiui/containers/column.tg`
@@ -1653,8 +1660,77 @@ The core sample and fixture are headless on Windows x64 and Linux x64. The Win32
 - `daomaiui/widgets/status_light.tg` — `dcl_status_light(ui: Ui, state: int, text: str, cls: str = "")`
 - `daomaiui/widgets/tool_button.tg` — `dcl_tool_button(ui: Ui, label: str, icon: int, opts: int, checked: bool, cls: str = "")`
 
+## Multi-font families, icon atlas and PNG loading (ONO-0540)
+
+### Named font families and the fallback chain — `daomaiui.text.font_registry`
+
+A **family** is an ordered list of face ids (a fallback chain, like egui's
+`FontFamily`). Measuring, laying out (width / fit / caret) and drawing text
+through a *family handle* resolves each code point to the first face in the
+chain that actually has a glyph for it; a code point no face covers uses the
+first face's `.notdef`. So one run can mix Latin, Vietnamese, CJK, Thai, emoji
+and the Lucide icon PUA, each drawn from the face that owns it. Face handles
+(`(font_id << 16) | size_px`, ids 1..16) keep working unchanged; a family handle
+is distinct and also accepted by every `dui_text_*` metric and `paint_text`.
+
+- `dui_fonts_load_file(path: str) -> int` — load a .ttf and register it; returns its face id (1..16) or 0. Re-loading a path returns the same id.
+- `dui_fonts_load_bytes(data: list[int]) -> int` — register a face from font bytes; returns its face id or 0.
+- `dui_fonts_count() -> int`, `dui_fonts_has(font_id: int) -> bool` — registered faces (ids 1..count).
+- `dui_fonts_handle(font_id, font_pt, scale_permille) -> int` — a face handle sized in points at a DPI scale.
+- `DUI_FAMILY_PROPORTIONAL = 1`, `DUI_FAMILY_MONOSPACE = 2`, `DUI_FAMILY_ICON = 3` — predefined family ids (empty until an app fills them).
+- `dui_font_family(name: str) -> int` — family id for `name`, creating an empty family if none exists.
+- `dui_font_family_by_name(name: str) -> int` — family id for `name`, or 0.
+- `dui_font_family_name(family_id) -> str`, `dui_font_family_count() -> int`.
+- `dui_font_family_add(family_id, font_id) -> bool` — append a registered face to the end (lowest priority) of a family's chain.
+- `dui_font_family_add_file(family_id, path) -> int` — load `path` and append it in one call; returns the face id or 0 when the file is missing/unusable (so optional drop-in / add-on fonts are skipped cleanly).
+- `dui_font_family_add_bytes(family_id, data) -> int` — register bytes and append; how an **add-on font module** (e.g. a CJK pack) joins a core-kit family at runtime.
+- `dui_font_family_len(family_id) -> int`, `dui_font_family_at(family_id, index) -> int` — inspect a chain.
+- `dui_font_family_pick(family_id, cp) -> int` — the face id the chain uses for code point `cp` (first with a glyph, else the first face, else 0).
+- `dui_font_family_handle(family_id, size_px) -> int`, `dui_font_family_select(family_id, font_pt, scale_permille) -> int` — a text handle that selects a family; pass it anywhere a face handle is accepted.
+- `dui_font_is_family(font: int) -> bool` — whether a handle is a family handle.
+- The existing `dui_fonts_text_advance / ascent / descent / text_height / line_height / text_index_at / text_fit / draw_text` all accept a family handle (per-code-point fallback) or a face handle (one face); family line metrics are the max over the chain so the line box fits every face.
+
+### Icon-font atlas (Lucide) — `daomaiui.kit.icon_font`, `daomaiui.kit.icons_lucide`
+
+Loads an external icon TrueType and paints named icons by PUA code point through
+the kit's own TTF engine (glyph cache + rasterizer). The bundled
+`daomaiui/resources/lucide.ttf` (ISC) supplies ~120 Lucide glyphs.
+
+- `dui_icon_font_load(path: str) -> int` — load an icon .ttf (e.g. the bundled `resources/lucide.ttf`); returns its face id. Appends it to `DUI_FAMILY_ICON` and, as the lowest-priority link, to `DUI_FAMILY_PROPORTIONAL`.
+- `dui_icon_font_load_bytes(data: list[int]) -> int`, `dui_icon_font_id() -> int`, `dui_icon_font_loaded() -> bool`.
+- `dui_icon_glyph(ui: Ui, cp: int, cx: int, cy: int, size: int, color: int) -> bool` — paint the icon-font glyph for `cp`, centred on pixel (cx, cy), `size` px per em.
+- `dui_icon_name(ui: Ui, name: str, cx, cy, size, color) -> bool` — the same by Lucide name (kebab case).
+- `dui_icon_glyph_fx(ui, cp, cx, cy, size, color) -> bool` — 24.8 coordinates (the convention `dk_icon` uses).
+- `dui_icon_resolve_cp(kind) -> int`, `dui_icon_dk_to_lucide(kind) -> int` — map a `DK_ICON_*` id (or pass through a raw PUA code point) to a Lucide code point.
+- `dui_lucide_cp(name: str) -> int` — Lucide glyph name (kebab case) → code point, or 0. `dui_lucide_count() -> int`. Integer constants `DUI_LIC_*` (e.g. `DUI_LIC_CROWN`, `DUI_LIC_SETTINGS`) mirror the app's `icons.rs` names.
+- `dk_icon` / `dcl_icon` now draw a real Lucide glyph when an icon font is loaded (for `DK_ICON_*` ids with an equivalent, and for any raw PUA code point passed as the `icon` argument to the container / widget APIs); the hand-painted stand-ins remain the fallback.
+
+### PNG decode into the image store — `daomaiui.render.images_png`
+
+Decodes a PNG through the `tigr-image` module (package `image`) and registers
+the RGBA pixels in a `UiImages`, so it draws with `ui.paint_image` /
+`paint_image_ex`. This is the **only** module that imports `tigr-image`; a build
+that never imports it does not pull the dependency in.
+
+- `dui_image_load_png(images: UiImages, path: str) -> int` — decode a PNG file and register it; returns the image id (>= 1) or 0.
+- `dui_image_load_png_bytes(images: UiImages, data: list[int]) -> int` — the same from raw bytes.
+- `dui_image_register_png(images: UiImages, img: PngImage) -> int` — register an already-decoded `PngImage`.
+
+### Bundled fonts, drop-in slots and the CJK split
+
+DaoMaiUI owns the multi-font **mechanism** and bundles only the small scripts.
+Bundled: `resources/lucide.ttf` (icons, ISC). Drop-in slots (coordinator to
+supply the OFL .ttf; missing files are skipped by `dui_font_family_add_file`):
+Be Vietnam Pro / Noto Sans (Latin + Vietnamese + Portuguese), Noto Sans Thai,
+Noto Emoji, Noto Sans Mono — see `daomaiui/resources/fonts/README.md`. Large CJK
+fonts are **not** bundled; ship them as a separate installable font module (e.g.
+`tigr-fonts-noto-cjk`) that registers its face into a family at runtime via
+`dui_font_family_add_bytes` — the fallback chain behaves identically whether a
+face lives in the core kit or an add-on.
+
 ## Dependencies
 
+- `tigr-image` (package `image`) — optional at the module level: required only to build code that imports `daomaiui.render.images_png`. Declared in `update.json` under v0.2.7.
 - `daomaiui/__init__.tg` → `daomaiui.core.context`
 - `daomaiui/__init__.tg` → `daomaiui.core.types`
 - `daomaiui/__init__.tg` → `daomaiui.widgets.push_button`

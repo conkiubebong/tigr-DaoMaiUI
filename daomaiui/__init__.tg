@@ -2,3 +2,9 @@
 from .core.context import Ui
 from .core.types import UiInput
 from .widgets.push_button import dcl_push_button
+# Multi-font families + fallback chain, and the Lucide icon atlas (ONO-0540).
+# (The PNG loader daomaiui.render.images_png is NOT re-exported here so that a
+# plain `from daomaiui import ...` does not require the tigr-image dependency.)
+from .text.font_registry import dui_font_family, dui_font_family_add, dui_font_family_add_file, dui_font_family_add_bytes, dui_font_family_handle, DUI_FAMILY_PROPORTIONAL, DUI_FAMILY_MONOSPACE, DUI_FAMILY_ICON
+from .kit.icon_font import dui_icon_font_load, dui_icon_name, dui_icon_glyph
+from .kit.icons_lucide import dui_lucide_cp

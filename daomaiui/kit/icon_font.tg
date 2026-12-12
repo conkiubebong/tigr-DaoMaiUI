@@ -1,0 +1,132 @@
+# [ONO-0540] Icon-font atlas: load an external icon TrueType (Lucide) as a
+# face in the font registry and paint named icons by their PUA code point,
+# reusing the kit's own TrueType engine (glyph cache + rasterizer). This is the
+# asset-layer piece the hand-painted `dk_icon` placeholders stood in for: once
+# an icon font is loaded, `dk_icon` and the container/widget APIs that take a
+# `DK_ICON_*` id (or a raw Lucide code point) draw real glyphs.
+#
+#   fid = dui_icon_font_load("resources/lucide.ttf")   # once, at start-up
+#   dui_icon_name(ui, "crown", cx, cy, 20, col)        # by Lucide name
+#   dui_icon_glyph(ui, DUI_LIC_RADAR, cx, cy, 20, col) # by code point
+#
+# The loaded face is appended to the `DUI_FAMILY_ICON` family and, as the
+# lowest-priority link, to `DUI_FAMILY_PROPORTIONAL`, so an icon code point
+# mixed into a proportional text run falls through to the icon font.
+
+from daomaiui.core.context import Ui
+from daomaiui.text.labels import dui_font_handle, dui_text_width, dui_text_height
+from daomaiui.text.font_registry import dui_fonts_load_file, dui_fonts_load_bytes, dui_font_family_add, DUI_FAMILY_ICON, DUI_FAMILY_PROPORTIONAL
+from daomaiui.kit.icons_lucide import dui_lucide_cp
+from daomaiui.kit.constants import DK_ICON_PLUS, DK_ICON_MINUS, DK_ICON_CLOSE, DK_ICON_CHECK, DK_ICON_SEARCH, DK_ICON_CHEVRON, DK_ICON_GEAR, DK_ICON_TRASH, DK_ICON_COPY, DK_ICON_PIN
+
+_DUI_ICON_PUA_LO = 0xE000     # below this a `kind` is a DK_ICON_* id, not a glyph
+
+
+class _DuiIconFontState:
+    fid: int                  # registry face id of the icon font, 0 = none
+
+    def __init__(self):
+        self.fid = 0
+
+
+_DUI_ICON = _DuiIconFontState()
+
+
+def dui_icon_font_load(path: str) -> int:
+    """Load an icon TrueType file (e.g. the bundled `resources/lucide.ttf`) as
+    the icon font and return its face id (0 on failure). Registers it into the
+    Icon family and as the proportional fallback for the icon PUA range."""
+    fid = dui_fonts_load_file(path)
+    if fid > 0:
+        _DUI_ICON.fid = fid
+        dui_font_family_add(DUI_FAMILY_ICON, fid)
+        dui_font_family_add(DUI_FAMILY_PROPORTIONAL, fid)
+    return fid
+
+
+def dui_icon_font_load_bytes(data: list[int]) -> int:
+    """`dui_icon_font_load` from font bytes (for an embedded or downloaded icon
+    font)."""
+    fid = dui_fonts_load_bytes(data)
+    if fid > 0:
+        _DUI_ICON.fid = fid
+        dui_font_family_add(DUI_FAMILY_ICON, fid)
+        dui_font_family_add(DUI_FAMILY_PROPORTIONAL, fid)
+    return fid
+
+
+def dui_icon_font_id() -> int:
+    """The icon font's face id, or 0 when none is loaded."""
+    return _DUI_ICON.fid
+
+
+def dui_icon_font_loaded() -> bool:
+    return _DUI_ICON.fid > 0
+
+
+def dui_icon_glyph(ui: Ui, cp: int, cx: int, cy: int, size: int, color: int) -> bool:
+    """Paint the icon-font glyph for code point `cp`, centred on the pixel
+    (cx, cy) and `size` pixels per em, in `color` (0xAARRGGBB). Returns False
+    (painting nothing) when no icon font is loaded or `cp` is 0."""
+    if _DUI_ICON.fid == 0 or cp <= 0:
+        return False
+    s = size
+    if s < 1:
+        s = 1
+    handle = dui_font_handle(_DUI_ICON.fid, s)
+    ch = chr(cp)
+    tw = dui_text_width(ch, handle)
+    th = dui_text_height(handle)
+    ui.paint_text(cx - tw // 2, cy - th // 2, ch, handle, color)
+    return True
+
+
+def dui_icon_name(ui: Ui, name: str, cx: int, cy: int, size: int, color: int) -> bool:
+    """`dui_icon_glyph` for the Lucide icon named `name` (kebab case). Returns
+    False when the name is unknown or no icon font is loaded."""
+    cp = dui_lucide_cp(name)
+    if cp == 0:
+        return False
+    return dui_icon_glyph(ui, cp, cx, cy, size, color)
+
+
+def dui_icon_glyph_fx(ui: Ui, cp: int, cx: int, cy: int, size: int, color: int) -> bool:
+    """`dui_icon_glyph` with 24.8 fixed-point coordinates (the convention
+    `dk_icon` and the kit containers pass). Used by `dk_icon` to upgrade a
+    `DK_ICON_*` placeholder to a real glyph."""
+    return dui_icon_glyph(ui, cp, (cx + 128) >> 8, (cy + 128) >> 8, (size + 128) >> 8, color)
+
+
+def dui_icon_dk_to_lucide(kind: int) -> int:
+    """The Lucide code point that replaces a `DK_ICON_*` placeholder, or 0 when
+    the placeholder has no close Lucide equivalent (keep the painted one)."""
+    if kind == DK_ICON_PLUS:
+        return 0xE141
+    if kind == DK_ICON_MINUS:
+        return 0xE120
+    if kind == DK_ICON_CLOSE:
+        return 0xE1B2
+    if kind == DK_ICON_CHECK:
+        return 0xE070
+    if kind == DK_ICON_SEARCH:
+        return 0xE155
+    if kind == DK_ICON_CHEVRON:
+        return 0xE073
+    if kind == DK_ICON_GEAR:
+        return 0xE158
+    if kind == DK_ICON_TRASH:
+        return 0xE18E
+    if kind == DK_ICON_COPY:
+        return 0xE0A2
+    if kind == DK_ICON_PIN:
+        return 0xE259
+    return 0
+
+
+def dui_icon_resolve_cp(kind: int) -> int:
+    """Resolve an icon `kind` to a Lucide code point to paint, or 0 for the
+    painted placeholder. `kind` >= 0xE000 is already a Lucide code point; a
+    smaller `kind` is a `DK_ICON_*` id, mapped when an equivalent exists."""
+    if kind >= _DUI_ICON_PUA_LO:
+        return kind
+    return dui_icon_dk_to_lucide(kind)

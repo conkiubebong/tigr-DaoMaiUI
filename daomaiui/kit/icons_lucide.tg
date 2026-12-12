@@ -1,0 +1,193 @@
+# [ONO-0540] Lucide icon name -> PUA code point mapping, reproduced from the
+# Lucide static icon font (lucide-static 0.460.0, the same build the egui app
+# used). Each code point addresses one glyph in `resources/lucide.ttf`; paint
+# it with `dui_icon_glyph` / `dui_icon_name` (kit/icon_font.tg), which render it
+# through the kit's TrueType engine. The font is ISC-licensed (see
+# resources/LICENSE-lucide).
+#
+# Two ways to name an icon:
+#   - the integer constants `DUI_LIC_*` below (the Rust `icons.rs` constant
+#     names: DUI_LIC_CROWN, DUI_LIC_EYE, ...), for compile-time use;
+#   - `dui_lucide_cp("crown")`, a lookup by the Lucide glyph name (kebab case),
+#     returning the code point or 0.
+# Both give the same code points as the app's `app/native/src/icons.rs`.
+
+DUI_LIC_ACCESSIBILITY = 0xE297
+DUI_LIC_ALARM_CLOCK = 0xE03A
+DUI_LIC_APP_WINDOW = 0xE42B
+DUI_LIC_ARROW_DOWN = 0xE046
+DUI_LIC_ARROW_DOWN_WIDE_NARROW = 0xE04B
+DUI_LIC_ARROW_LEFT = 0xE04C
+DUI_LIC_ARROW_RIGHT = 0xE04D
+DUI_LIC_ARROW_RIGHT_TO_LINE = 0xE45E
+DUI_LIC_ARROW_UP = 0xE04E
+DUI_LIC_ARROW_UP_FROM_LINE = 0xE45F
+DUI_LIC_ARROW_UP_NARROW_WIDE = 0xE050
+DUI_LIC_BELL_RING = 0xE224
+DUI_LIC_CABLE = 0xE4E8
+DUI_LIC_CAMERA = 0xE068
+DUI_LIC_CHECK = 0xE070
+DUI_LIC_CHECK_SQUARE = 0xE16E
+DUI_LIC_CHEVRON_DOWN = 0xE071
+DUI_LIC_CHEVRON_RIGHT = 0xE073
+DUI_LIC_CHEVRONS_DOWN_UP = 0xE228
+DUI_LIC_CHEVRONS_LEFT = 0xE076
+DUI_LIC_CHEVRONS_RIGHT = 0xE077
+DUI_LIC_CHEVRONS_UP = 0xE078
+DUI_LIC_CHEVRONS_UP_DOWN = 0xE211
+DUI_LIC_CIRCLE_ALERT = 0xE07B
+DUI_LIC_CIRCLE_CHECK = 0xE226
+DUI_LIC_CIRCLE_DOT = 0xE349
+DUI_LIC_CIRCLE_HELP = 0xE082
+DUI_LIC_CIRCLE_X = 0xE088
+DUI_LIC_CLIPBOARD_COPY = 0xE225
+DUI_LIC_COG = 0xE30B
+DUI_LIC_COPY = 0xE0A2
+DUI_LIC_CROWN = 0xE1D6
+DUI_LIC_DOWNLOAD = 0xE0B6
+DUI_LIC_ERASER = 0xE28F
+DUI_LIC_EYE = 0xE0BE
+DUI_LIC_EYE_OFF = 0xE0BF
+DUI_LIC_FILE = 0xE0C4
+DUI_LIC_FILE_PLUS_2 = 0xE0CE
+DUI_LIC_FILE_STACK = 0xE4A6
+DUI_LIC_FOLDER = 0xE0DC
+DUI_LIC_FOLDER_PLUS = 0xE0DE
+DUI_LIC_GLOBE = 0xE0EB
+DUI_LIC_GRIP_VERTICAL = 0xE0EE
+DUI_LIC_HASH = 0xE0F2
+DUI_LIC_HELP_CIRCLE = 0xE082
+DUI_LIC_HOME = 0xE0F8
+DUI_LIC_IMAGE_DOWN = 0xE541
+DUI_LIC_INBOX = 0xE0FA
+DUI_LIC_KEY_ROUND = 0xE4A8
+DUI_LIC_KEYBOARD = 0xE284
+DUI_LIC_LANGUAGES = 0xE103
+DUI_LIC_LAYOUT_GRID = 0xE105
+DUI_LIC_LIST_TODO = 0xE4C8
+DUI_LIC_LOADER = 0xE10D
+DUI_LIC_LOADER_CIRCLE = 0xE10E
+DUI_LIC_LOCK = 0xE10F
+DUI_LIC_LOCK_KEYHOLE = 0xE536
+DUI_LIC_LOG_OUT = 0xE112
+DUI_LIC_MAXIMIZE_2 = 0xE117
+DUI_LIC_FULLSCREEN = 0xE539
+DUI_LIC_GAMEPAD_2 = 0xE0E2
+DUI_LIC_MESSAGE_SQUARE_QUOTE = 0xE577
+DUI_LIC_MINUS = 0xE120
+DUI_LIC_MONITOR = 0xE121
+DUI_LIC_MONITOR_SMARTPHONE = 0xE3A6
+DUI_LIC_MONITOR_X = 0xE48C
+DUI_LIC_MOON = 0xE122
+DUI_LIC_MOON_STAR = 0xE415
+DUI_LIC_MORE_HORIZONTAL = 0xE0BA
+DUI_LIC_MOUSE_POINTER_CLICK = 0xE124
+DUI_LIC_NETWORK = 0xE129
+DUI_LIC_OCTAGON_X = 0xE12C
+DUI_LIC_PACKAGE_PLUS = 0xE268
+DUI_LIC_PANEL_TOP_CLOSE = 0xE43B
+DUI_LIC_PANEL_TOP_OPEN = 0xE43D
+DUI_LIC_PENCIL = 0xE1F9
+DUI_LIC_PIN = 0xE259
+DUI_LIC_PIN_OFF = 0xE2B6
+DUI_LIC_PLAY = 0xE140
+DUI_LIC_PLAY_CIRCLE = 0xE085
+DUI_LIC_PLUG = 0xE383
+DUI_LIC_PLUS = 0xE141
+DUI_LIC_POINTER = 0xE1E8
+DUI_LIC_POWER = 0xE144
+DUI_LIC_POWER_OFF = 0xE209
+DUI_LIC_RADAR = 0xE49C
+DUI_LIC_REFRESH_CW = 0xE149
+DUI_LIC_ROTATE_CCW = 0xE14C
+DUI_LIC_ROTATE_CW = 0xE14D
+DUI_LIC_SCROLL_TEXT = 0xE464
+DUI_LIC_SEARCH = 0xE155
+DUI_LIC_SEND = 0xE156
+DUI_LIC_SHIELD_CHECK = 0xE1FF
+DUI_LIC_SETTINGS = 0xE158
+DUI_LIC_SETTINGS_2 = 0xE245
+DUI_LIC_SMARTPHONE = 0xE167
+DUI_LIC_SQUARE = 0xE16B
+DUI_LIC_SUN = 0xE17C
+DUI_LIC_TAG = 0xE183
+DUI_LIC_TERMINAL = 0xE185
+DUI_LIC_TEXT_CURSOR_INPUT = 0xE265
+DUI_LIC_TRASH_2 = 0xE18E
+DUI_LIC_TRIANGLE = 0xE192
+DUI_LIC_TRIANGLE_ALERT = 0xE193
+DUI_LIC_UNDO_2 = 0xE2A1
+DUI_LIC_UNLINK = 0xE19C
+DUI_LIC_WRENCH = 0xE1B1
+DUI_LIC_UPLOAD = 0xE19E
+DUI_LIC_USB = 0xE35A
+DUI_LIC_USER_ROUND = 0xE46D
+DUI_LIC_VIDEO = 0xE1A5
+DUI_LIC_VOLUME_1 = 0xE1AA
+DUI_LIC_VOLUME_2 = 0xE1AB
+DUI_LIC_VOLUME_X = 0xE1AC
+DUI_LIC_WIFI = 0xE1AE
+DUI_LIC_FLASHLIGHT = 0xE0D8
+DUI_LIC_FLASHLIGHT_OFF = 0xE0D9
+DUI_LIC_WIFI_OFF = 0xE1AF
+DUI_LIC_X = 0xE1B2
+DUI_LIC_ZOOM_IN = 0xE1B6
+
+# Lucide glyph name (kebab case) -> code point, for `dui_lucide_cp`.
+_DUI_LUCIDE_NAMES: list[str] = [
+    "accessibility", "alarm-clock", "app-window", "arrow-down",
+    "arrow-down-wide-narrow", "arrow-left", "arrow-right", "arrow-right-to-line",
+    "arrow-up", "arrow-up-from-line", "arrow-up-narrow-wide", "bell-ring",
+    "cable", "camera", "check", "square-check-big", "chevron-down",
+    "chevron-right", "chevrons-down-up", "chevrons-left", "chevrons-right",
+    "chevrons-up", "chevrons-up-down", "circle-alert", "circle-check",
+    "circle-dot", "circle-help", "circle-x", "clipboard-copy", "cog", "copy",
+    "crown", "download", "eraser", "eye", "eye-off", "file", "file-plus-2",
+    "file-stack", "folder", "folder-plus", "globe", "grip-vertical", "hash",
+    "house", "image-down", "inbox", "key-round", "keyboard", "languages",
+    "layout-grid", "list-todo", "loader", "loader-circle", "lock",
+    "lock-keyhole", "log-out", "maximize-2", "fullscreen", "gamepad-2",
+    "message-square-quote", "minus", "monitor", "monitor-smartphone",
+    "monitor-x", "moon", "moon-star", "ellipsis", "mouse-pointer-click",
+    "network", "octagon-x", "package-plus", "panel-top-close", "panel-top-open",
+    "pencil", "pin", "pin-off", "play", "circle-play", "plug", "plus",
+    "pointer", "power", "power-off", "radar", "refresh-cw", "rotate-ccw",
+    "rotate-cw", "scroll-text", "search", "send", "shield-check", "settings",
+    "settings-2", "smartphone", "square", "sun", "tag", "terminal",
+    "text-cursor-input", "trash-2", "triangle", "triangle-alert", "undo-2",
+    "unlink", "wrench", "upload", "usb", "user-round", "video", "volume-1",
+    "volume-2", "volume-x", "wifi", "flashlight", "flashlight-off", "wifi-off",
+    "x", "zoom-in"]
+
+_DUI_LUCIDE_CPS: list[int] = [
+    0xE297, 0xE03A, 0xE42B, 0xE046, 0xE04B, 0xE04C, 0xE04D, 0xE45E, 0xE04E,
+    0xE45F, 0xE050, 0xE224, 0xE4E8, 0xE068, 0xE070, 0xE16E, 0xE071, 0xE073,
+    0xE228, 0xE076, 0xE077, 0xE078, 0xE211, 0xE07B, 0xE226, 0xE349, 0xE082,
+    0xE088, 0xE225, 0xE30B, 0xE0A2, 0xE1D6, 0xE0B6, 0xE28F, 0xE0BE, 0xE0BF,
+    0xE0C4, 0xE0CE, 0xE4A6, 0xE0DC, 0xE0DE, 0xE0EB, 0xE0EE, 0xE0F2, 0xE0F8,
+    0xE541, 0xE0FA, 0xE4A8, 0xE284, 0xE103, 0xE105, 0xE4C8, 0xE10D, 0xE10E,
+    0xE10F, 0xE536, 0xE112, 0xE117, 0xE539, 0xE0E2, 0xE577, 0xE120, 0xE121,
+    0xE3A6, 0xE48C, 0xE122, 0xE415, 0xE0BA, 0xE124, 0xE129, 0xE12C, 0xE268,
+    0xE43B, 0xE43D, 0xE1F9, 0xE259, 0xE2B6, 0xE140, 0xE085, 0xE383, 0xE141,
+    0xE1E8, 0xE144, 0xE209, 0xE49C, 0xE149, 0xE14C, 0xE14D, 0xE464, 0xE155,
+    0xE156, 0xE1FF, 0xE158, 0xE245, 0xE167, 0xE16B, 0xE17C, 0xE183, 0xE185,
+    0xE265, 0xE18E, 0xE192, 0xE193, 0xE2A1, 0xE19C, 0xE1B1, 0xE19E, 0xE35A,
+    0xE46D, 0xE1A5, 0xE1AA, 0xE1AB, 0xE1AC, 0xE1AE, 0xE0D8, 0xE0D9, 0xE1AF,
+    0xE1B2, 0xE1B6]
+
+
+def dui_lucide_cp(name: str) -> int:
+    """Code point of the Lucide icon named `name` (kebab case, e.g. "crown",
+    "arrow-left", "square-check-big"), or 0 when the name is unknown."""
+    i = 0
+    n = len(_DUI_LUCIDE_NAMES)
+    while i < n:
+        if _DUI_LUCIDE_NAMES[i] == name:
+            return _DUI_LUCIDE_CPS[i]
+        i += 1
+    return 0
+
+
+def dui_lucide_count() -> int:
+    """How many Lucide icon names are mapped."""
+    return len(_DUI_LUCIDE_NAMES)

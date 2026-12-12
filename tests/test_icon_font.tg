@@ -1,0 +1,105 @@
+# [ONO-0540] Icon-font atlas test. Loads the bundled Lucide font, rasterizes a
+# strip of named icons into a pixel buffer, writes it as a PPM for inspection,
+# and asserts every icon left real ink (not an empty .notdef box). Also checks
+# the name->code-point table and the DK_ICON_* -> Lucide mapping.
+#
+# Build/run from the repo root:
+#   daomai run --path . tests/test_icon_font.tg
+
+from daomaiui.kit.icon_font import dui_icon_font_load, dui_icon_font_loaded, dui_icon_font_id, dui_icon_resolve_cp
+from daomaiui.kit.icons_lucide import dui_lucide_cp, dui_lucide_count, DUI_LIC_CROWN, DUI_LIC_SETTINGS, DUI_LIC_RADAR, DUI_LIC_WIFI, DUI_LIC_EYE, DUI_LIC_PIN
+from daomaiui.kit.constants import DK_ICON_GEAR, DK_ICON_TRASH, DK_ICON_PLUS, DK_ICON_INFO
+from daomaiui.text.labels import dui_font_handle, dui_text_width, dui_text_height
+from daomaiui.text.font_registry import dui_fonts_draw_text
+import fs as test_fs
+
+
+def check_i(label: str, got: int, want: int):
+    assert got == want, label + " got " + str(got) + " want " + str(want)
+    print(label + ": OK (" + str(got) + ")")
+
+
+def check_b(label: str, got: bool):
+    assert got, label
+    print(label + ": OK")
+
+
+def main():
+    print("-- icon font load + rasterize")
+    fid = dui_icon_font_load("daomaiui/resources/lucide.ttf")
+    check_b("lucide.ttf loaded (face id >= 1)", fid >= 1)
+    check_b("dui_icon_font_loaded()", dui_icon_font_loaded())
+    check_i("dui_icon_font_id()", dui_icon_font_id(), fid)
+    check_b("name table has ~120 entries", dui_lucide_count() >= 115)
+
+    # Name -> code point table.
+    check_i("dui_lucide_cp(crown)", dui_lucide_cp("crown"), DUI_LIC_CROWN)
+    check_i("dui_lucide_cp(radar)", dui_lucide_cp("radar"), DUI_LIC_RADAR)
+    check_i("dui_lucide_cp(square-check-big)", dui_lucide_cp("square-check-big"), 0xE16E)
+    check_i("dui_lucide_cp(unknown) -> 0", dui_lucide_cp("not-an-icon"), 0)
+
+    # DK_ICON_* -> Lucide mapping (and raw code points pass through).
+    check_i("DK_ICON_GEAR -> settings", dui_icon_resolve_cp(DK_ICON_GEAR), DUI_LIC_SETTINGS)
+    check_i("DK_ICON_TRASH -> trash-2", dui_icon_resolve_cp(DK_ICON_TRASH), 0xE18E)
+    check_i("DK_ICON_PLUS -> plus", dui_icon_resolve_cp(DK_ICON_PLUS), 0xE141)
+    check_i("DK_ICON_INFO has no Lucide equiv (keeps painted)", dui_icon_resolve_cp(DK_ICON_INFO), 0)
+    check_i("raw Lucide code point passes through", dui_icon_resolve_cp(DUI_LIC_EYE), DUI_LIC_EYE)
+
+    # Rasterize six icons into a strip and measure the ink in each cell.
+    cps: list[int] = [DUI_LIC_CROWN, DUI_LIC_EYE, DUI_LIC_PIN, DUI_LIC_RADAR, DUI_LIC_WIFI, DUI_LIC_SETTINGS]
+    names: list[str] = ["crown", "eye", "pin", "radar", "wifi", "settings"]
+    cell = 48
+    S = 40
+    n = len(cps)
+    w = cell * n
+    h = cell
+    pix: list[int] = []
+    pix.resize(w * h)
+    pix.fill(0xFF101014)
+    handle = dui_font_handle(fid, S)
+    i = 0
+    while i < n:
+        ch = chr(cps[i])
+        tw = dui_text_width(ch, handle)
+        th = dui_text_height(handle)
+        cx = i * cell + cell // 2
+        cy = cell // 2
+        dui_fonts_draw_text(pix, w, h, i * cell, 0, (i + 1) * cell, h, cx - tw // 2, cy - th // 2, ch, handle, 0xFFFFFFFF)
+        i += 1
+
+    # Each cell must have real ink: count pixels that differ from the
+    # background (an empty box would stay all background).
+    i = 0
+    while i < n:
+        ink = 0
+        y = 0
+        while y < h:
+            x = i * cell
+            while x < (i + 1) * cell:
+                if pix[y * w + x] != 0xFF101014:
+                    ink += 1
+                x += 1
+            y += 1
+        check_b(names[i] + " glyph is non-empty (ink=" + str(ink) + ")", ink >= 40)
+        i += 1
+
+    # Save the strip as a PPM for visual inspection.
+    out: list[int] = []
+    head = "P6\n" + str(w) + " " + str(h) + "\n255\n"
+    for c in head:
+        out.append(ord(c))
+    k = 0
+    tot = w * h
+    while k < tot:
+        p = pix[k]
+        out.append((p >> 16) & 255)
+        out.append((p >> 8) & 255)
+        out.append(p & 255)
+        k += 1
+    test_fs.write_bytes("icons_strip.ppm", out)
+    print("wrote icons_strip.ppm (" + str(w) + "x" + str(h) + ")")
+
+    print("ALL CHECKS PASSED")
+
+
+main()
